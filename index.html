@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v13.00)</title>
+  <title>領航者 (v13.01)</title>
   <script>
     (function () {
       try {
@@ -3693,6 +3693,50 @@
     .holiday-sheet.is-swiping { transition: none !important; }
     .holiday-sheet.is-returning { transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
     .holiday-sheet.is-closing { transition: transform 0.18s ease-out; }
+    .holiday-live-clock-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 10px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      color: #1e3a8a;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .holiday-live-clock-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .holiday-live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+      flex-shrink: 0;
+    }
+    .holiday-live-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+    .h-cd-live {
+      margin-top: 3px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #0369a1;
+      font-variant-numeric: tabular-nums;
+    }
+    .h-cd-card.is-today .h-cd-live { color: #15803d; }
     .holiday-import-bar {
       background: #ffffff;
       border-radius: 12px;
@@ -5638,6 +5682,17 @@
       border-color: #38383a;
       color: #f2f2f7;
     }
+    html[data-theme="dark"] .holiday-live-clock-bar {
+      background: #132238;
+      border-color: #2563eb;
+      color: #dbeafe;
+    }
+    html[data-theme="dark"] .holiday-live-tag {
+      background: #1e3a8a;
+      color: #93c5fd;
+    }
+    html[data-theme="dark"] .h-cd-live { color: #7dd3fc; }
+    html[data-theme="dark"] .h-cd-card.is-today .h-cd-live { color: #86efac; }
     html[data-theme="dark"] .focus-item,
     html[data-theme="dark"] .stock-item,
     html[data-theme="dark"] .report-pick-item {
@@ -5930,7 +5985,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v13.00，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v13.00 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v13.01，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v13.01 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -5983,9 +6038,28 @@
           </div>
         </div>
       </div>
-      <div id="wbDbRow" class="wb-db-row hidden">
-        <span id="wbDbBadge" class="wb-db-badge">💾 已自動保存 30 天（可安心刪除手機原檔）</span>
-        <button id="wbDbToggleBtn" type="button" class="wb-db-toggle-btn">📚 30天資料庫 (0)</button>
+      <div id="wbDbRow" class="wb-db-row">
+        <span id="wbDbBadge" class="wb-db-badge">💾 上傳後自動提取訂單頁保存 30 天</span>
+        <div style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <button id="driveSyncBtn" type="button" class="wb-db-toggle-btn" title="同步 Google 雲端硬碟新檔案">☁️ 雲端同步</button>
+          <button id="driveSyncCfgBtn" type="button" class="wb-db-toggle-btn" title="設定 Google 雲端硬碟自動同步" aria-label="設定雲端同步">⚙️</button>
+          <button id="wbDbToggleBtn" type="button" class="wb-db-toggle-btn">📚 30天資料庫 (0)</button>
+        </div>
+      </div>
+      <div id="driveSyncPanel" class="wb-db-drawer hidden">
+        <div style="font-size:12.5px;font-weight:800;line-height:1.5;margin-bottom:6px;">
+          ☁️ <strong>Google 雲端硬碟自動同步設定</strong><br/>
+          <span style="font-weight:600;opacity:0.85;">自動偵測雲端硬碟內嘅 <code>xxxxxxxx.xlsx</code> → 存入工作表資料庫；<code>YYYY-MM假期表.xlsx</code> → 存入假表資料庫。</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+          <input id="driveSyncUrlInput" type="url" class="extra-phone-input" placeholder="貼上 Google Apps Script Web App 網址 (https://script.google.com/...)" autocomplete="off" />
+          <button id="driveSyncSaveBtn" type="button" class="extra-phone-save-btn">儲存並同步</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button id="driveCopyScriptBtn" type="button" class="wb-db-toggle-btn">📋 複製 Apps Script 程式碼</button>
+          <button id="driveSyncClearBtn" type="button" class="wb-db-del-btn">清除連結</button>
+          <span id="driveSyncStatusTxt" style="font-size:11.5px;font-weight:700;opacity:0.8;"></span>
+        </div>
       </div>
       <div id="wbDbDrawer" class="wb-db-drawer hidden"></div>
       <div id="statusMsg" class="status-msg"></div>
@@ -9422,6 +9496,9 @@
       wbArchiveList: [],       // 30-day IndexedDB workbook archive index
       wbArchiveOpen: false,
       activeArchiveId: "",
+      holidayArchiveList: [],  // 1-month (30-day) IndexedDB holiday archive index
+      holidayArchiveOpen: false,
+      activeHolidayArchiveId: "",
       focusStopKey: null,
       focusUnloadFilter: "ALL", // "ALL" | "TODO" | "DONE"
       stockModalOpen: false,
@@ -9468,6 +9545,14 @@
       wbDbBadge: document.getElementById("wbDbBadge"),
       wbDbToggleBtn: document.getElementById("wbDbToggleBtn"),
       wbDbDrawer: document.getElementById("wbDbDrawer"),
+      driveSyncBtn: document.getElementById("driveSyncBtn"),
+      driveSyncCfgBtn: document.getElementById("driveSyncCfgBtn"),
+      driveSyncPanel: document.getElementById("driveSyncPanel"),
+      driveSyncUrlInput: document.getElementById("driveSyncUrlInput"),
+      driveSyncSaveBtn: document.getElementById("driveSyncSaveBtn"),
+      driveCopyScriptBtn: document.getElementById("driveCopyScriptBtn"),
+      driveSyncClearBtn: document.getElementById("driveSyncClearBtn"),
+      driveSyncStatusTxt: document.getElementById("driveSyncStatusTxt"),
       statusMsg: document.getElementById("statusMsg"),
       truckPanel: document.getElementById("truckPanel"),
       truckSearch: document.getElementById("truckSearch"),
@@ -15094,7 +15179,8 @@
         });
       } catch (_e) { idbRec = null; }
       const lsRec = loadLastWorkbookFromLs();
-      if (idbRec && idbRec.data && idbRec.name) {
+      const hasIdbPayload = Boolean(idbRec && idbRec.name && ((idbRec.mode === "sheet_rows" && Array.isArray(idbRec.rows)) || idbRec.data));
+      if (hasIdbPayload) {
         if (lsRec && (lsRec.savedAt || 0) > (idbRec.savedAt || 0)) return lsRec;
         return idbRec;
       }
@@ -15181,12 +15267,54 @@
       return kept;
     }
 
+    async function saveExtractedOrderSheetToArchive({ fileName, sheetName, rows, serviceDate = "", truckCount = 0, rowCount = 0, driveKey = "" }) {
+      if (!fileName || !Array.isArray(rows) || !rows.length) return null;
+      const now = Date.now();
+      const list = await pruneAndLoadWbArchiveIndex();
+      let existing = list.find((x) =>
+        (driveKey && x.driveKey === driveKey) ||
+        (x.name === fileName && (!serviceDate || !x.serviceDate || x.serviceDate === serviceDate))
+      );
+      const id = existing ? existing.id : `wb_${now}_${Math.random().toString(36).slice(2, 7)}`;
+      let compactSize = 0;
+      try { compactSize = new Blob([JSON.stringify(rows)]).size; } catch (_e) { compactSize = rows.length * 180; }
+      const entry = {
+        id,
+        name: fileName,
+        sheetName: sheetName || (existing && existing.sheetName) || "訂單資料",
+        serviceDate: serviceDate || (existing && existing.serviceDate) || "",
+        truckCount: truckCount || 0,
+        rowCount: rowCount || rows.length,
+        size: compactSize,
+        mode: "sheet_rows",
+        driveKey: driveKey || (existing && existing.driveKey) || "",
+        savedAt: now,
+        expiresAt: now + WB_ARCHIVE_TTL_MS,
+      };
+      const ok = await idbPutVal(IDB_ARCHIVE_ITEM_PFX + id, { ...entry, rows });
+      if (!ok) return null;
+      // Also update last_workbook in IDB with the lightweight extracted sheet rows
+      await idbPutVal(IDB_KEY, {
+        name: fileName,
+        mode: "sheet_rows",
+        sheetName: entry.sheetName,
+        rows,
+        serviceDate: entry.serviceDate,
+        savedAt: now,
+      });
+      const nextList = [entry, ...list.filter((x) => x.id !== id)];
+      await idbPutVal(IDB_ARCHIVE_INDEX_KEY, nextList);
+      state.wbArchiveList = nextList;
+      state.activeArchiveId = id;
+      renderWbArchiveBar();
+      return entry;
+    }
+
     async function saveWorkbookToArchive(fileName, arrayBuffer, sheetName = "", serviceDate = "") {
       const u8 = toUint8Copy(arrayBuffer);
       if (!u8 || u8.byteLength < 32 || !fileName) return null;
       const now = Date.now();
       const list = await pruneAndLoadWbArchiveIndex();
-      // Reuse existing slot if same filename (and same serviceDate when known) so re-uploads update cleanly
       let existing = list.find((x) => x.name === fileName && (!serviceDate || !x.serviceDate || x.serviceDate === serviceDate));
       const id = existing ? existing.id : `wb_${now}_${Math.random().toString(36).slice(2, 7)}`;
       const entry = {
@@ -15222,18 +15350,23 @@
       }
     }
 
+    function createExtractedRowsWorkbook(sheetName, rows) {
+      const shName = sheetName || "訂單資料";
+      return {
+        sheets: [{ name: shName, _rows: rows }],
+        loadSheetRows: async (sh) => sh._rows || rows,
+      };
+    }
+
     async function loadArchivedWorkbookById(id) {
       const rec = await idbGetVal(IDB_ARCHIVE_ITEM_PFX + id);
-      if (!rec || !rec.data) {
+      if (!rec || (!rec.rows && !rec.data)) {
         showToast("搵唔到該工作表存檔，可能已過期");
         await pruneAndLoadWbArchiveIndex();
         return;
       }
-      const u8 = toUint8Copy(rec.data);
-      if (!u8 || u8.byteLength < 32) return;
       state.activeArchiveId = id;
       state.wbArchiveOpen = false;
-      await saveLastWorkbookToDb(rec.name, u8, rec.sheetName || "");
       state.fileName = rec.name;
       el.fileNameLabel.textContent = rec.name;
       el.dropzone.classList.add("compact");
@@ -15241,26 +15374,44 @@
       el.dropLoaded.classList.remove("hidden");
       setStatus(`正在從 30 天資料庫載入：${rec.name}…`, "info");
       try {
-        const ab = u8.buffer;
-        const isLegacyXls = /\.xls$/i.test(rec.name) && !/\.xlsx$/i.test(rec.name);
-        if (isLegacyXls) state.wb = await readWithSheetJsFallback(ab);
-        else {
-          try { state.wb = await readXlsxWorkbook(ab); }
-          catch (err) {
-            if (err && err.message === "NO_DECOMPRESSION_STREAM") state.wb = await readWithSheetJsFallback(ab);
-            else throw err;
+        if (rec.mode === "sheet_rows" && Array.isArray(rec.rows)) {
+          await idbPutVal(IDB_KEY, {
+            name: rec.name,
+            mode: "sheet_rows",
+            sheetName: rec.sheetName || "訂單資料",
+            rows: rec.rows,
+            serviceDate: rec.serviceDate || "",
+            savedAt: Date.now(),
+          });
+          state.wb = createExtractedRowsWorkbook(rec.sheetName, rec.rows);
+          el.sheetSelect.innerHTML = state.wb.sheets.map((s, i) => `<option value="${i}">${htmlEsc(s.name)}</option>`).join("");
+          el.sheetSelect.value = "0";
+          await loadSelectedSheet(0);
+        } else {
+          const u8 = toUint8Copy(rec.data);
+          if (!u8 || u8.byteLength < 32) return;
+          await saveLastWorkbookToDb(rec.name, u8, rec.sheetName || "");
+          const ab = u8.buffer;
+          const isLegacyXls = /\.xls$/i.test(rec.name) && !/\.xlsx$/i.test(rec.name);
+          if (isLegacyXls) state.wb = await readWithSheetJsFallback(ab);
+          else {
+            try { state.wb = await readXlsxWorkbook(ab); }
+            catch (err) {
+              if (err && err.message === "NO_DECOMPRESSION_STREAM") state.wb = await readWithSheetJsFallback(ab);
+              else throw err;
+            }
           }
+          el.sheetSelect.innerHTML = state.wb.sheets.map((s, i) => `<option value="${i}">${htmlEsc(s.name)}</option>`).join("");
+          let bestIdx = 0;
+          if (rec.sheetName) {
+            const found = state.wb.sheets.findIndex((s) => s.name === rec.sheetName);
+            if (found >= 0) bestIdx = found;
+          }
+          el.sheetSelect.value = String(bestIdx);
+          await loadSelectedSheet(bestIdx);
         }
-        el.sheetSelect.innerHTML = state.wb.sheets.map((s, i) => `<option value="${i}">${htmlEsc(s.name)}</option>`).join("");
-        let bestIdx = 0;
-        if (rec.sheetName) {
-          const found = state.wb.sheets.findIndex((s) => s.name === rec.sheetName);
-          if (found >= 0) bestIdx = found;
-        }
-        el.sheetSelect.value = String(bestIdx);
-        await loadSelectedSheet(bestIdx);
         renderWbArchiveBar();
-        showToast(`📚 已從資料庫載入「${rec.name}」`);
+        showToast(`📚 已從資料庫秒載「${rec.name}」`);
       } catch (err) {
         console.error(err);
         setStatus("載入存檔失敗：" + (err.message || err), "error");
@@ -15280,28 +15431,30 @@
     function renderWbArchiveBar() {
       if (!el.wbDbRow || !el.wbDbDrawer || !el.wbDbToggleBtn) return;
       const list = state.wbArchiveList || [];
-      if (!list.length) {
-        el.wbDbRow.classList.add("hidden");
-        el.wbDbDrawer.classList.add("hidden");
-        return;
-      }
+      const hasDriveUrl = Boolean(getDriveSyncUrl());
       el.wbDbRow.classList.remove("hidden");
-      const activeItem = list.find((x) => x.name === state.fileName) || list[0];
-      const daysLeft = Math.max(1, Math.ceil(((Number(activeItem.expiresAt) || (Date.now() + WB_ARCHIVE_TTL_MS)) - Date.now()) / 86400000));
-      if (el.wbDbBadge) {
-        el.wbDbBadge.textContent = `💾 已保存至本機資料庫（剩餘 ${daysLeft} 天・可安心刪除原檔）`;
+      if (list.length) {
+        const activeItem = list.find((x) => x.name === state.fileName) || list[0];
+        const daysLeft = Math.max(1, Math.ceil(((Number(activeItem.expiresAt) || (Date.now() + WB_ARCHIVE_TTL_MS)) - Date.now()) / 86400000));
+        const sheetNote = activeItem.sheetName ? `已提取「${activeItem.sheetName}」・` : "";
+        if (el.wbDbBadge) {
+          el.wbDbBadge.textContent = `💾 ${sheetNote}保存 30 天（剩 ${daysLeft} 天・可刪原檔）`;
+        }
+      } else if (el.wbDbBadge) {
+        el.wbDbBadge.textContent = hasDriveUrl ? "☁️ 雲端硬碟自動同步已啟用" : "💾 上傳後自動提取訂單頁保存 30 天";
       }
       el.wbDbToggleBtn.textContent = `${state.wbArchiveOpen ? "▲" : "📚"} 30天資料庫 (${list.length})`;
       el.wbDbDrawer.classList.toggle("hidden", !state.wbArchiveOpen);
       if (!state.wbArchiveOpen) return;
 
-      el.wbDbDrawer.innerHTML = list.map((item) => {
+      el.wbDbDrawer.innerHTML = list.length ? list.map((item) => {
         const rem = Math.max(1, Math.ceil(((Number(item.expiresAt) || (Date.now() + WB_ARCHIVE_TTL_MS)) - Date.now()) / 86400000));
         const isCurrent = item.name === state.fileName && (!state.activeArchiveId || state.activeArchiveId === item.id);
         const metaParts = [
+          item.sheetName ? `訂單頁：${item.sheetName}` : "",
           item.serviceDate ? `日期 ${item.serviceDate}` : "",
+          item.truckCount ? `${item.truckCount}車` : "",
           formatBytesCompact(item.size),
-          `保存於 ${formatArchiveDate(item.savedAt)}`,
           `剩 ${rem} 天`,
         ].filter(Boolean).join(" · ");
         return (
@@ -15313,7 +15466,7 @@
             `<button type="button" class="wb-db-del-btn" data-wb-del="${htmlEsc(item.id)}" aria-label="刪除存檔">刪除</button>` +
           `</div>`
         );
-      }).join("");
+      }).join("") : `<div style="font-size:12px;color:#64748b;font-weight:700;padding:6px 4px;">暫時未有已保存嘅工作表</div>`;
 
       el.wbDbDrawer.querySelectorAll("[data-wb-load]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -15335,6 +15488,182 @@
         renderWbArchiveBar();
       });
     }
+
+    // ===================== v13.01 Google Drive Auto-Sync (xxxxxxxx.xlsx & YYYY-MM假期表.xlsx) =====================
+    const STORAGE_DRIVE_SYNC_URL  = "dispatch_v13_drive_sync_url";
+    const STORAGE_DRIVE_SEEN_KEYS = "dispatch_v13_drive_seen_keys";
+    let driveSyncRunning = false;
+    let lastDriveSyncTs = 0;
+
+    const GOOGLE_APPS_SCRIPT_TEMPLATE = `function doGet(e) {
+  var p = (e && e.parameter) || {};
+  var action = p.action || "list";
+  if (action === "get" && p.id) {
+    var f = DriveApp.getFileById(p.id);
+    var b64 = Utilities.base64Encode(f.getBlob().getBytes());
+    return ContentService.createTextOutput(JSON.stringify({
+      ok: true, id: f.getId(), name: f.getName(), b64: b64
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+  var cutoff = Date.now() - 30 * 86400000;
+  var out = [];
+  var it = DriveApp.searchFiles("trashed = false and (title contains '.xlsx' or title contains '.xls')");
+  while (it.hasNext()) {
+    var file = it.next();
+    var mod = file.getLastUpdated().getTime();
+    if (mod < cutoff) continue;
+    var name = file.getName();
+    var type = "";
+    if (/^\\d{8}\\.xlsx?$/i.test(name)) type = "dispatch";
+    else if (/(?:假期表|假表|放假表)/i.test(name) || /^\\d{4}[-_年]\\d{1,2}.*假/i.test(name)) type = "holiday";
+    if (!type) continue;
+    out.push({ id: file.getId(), name: name, type: type, modifiedMs: mod });
+  }
+  out.sort(function(a, b) { return b.modifiedMs - a.modifiedMs; });
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, files: out.slice(0, 40) }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    function getDriveSyncUrl() {
+      return String(safeStorageGet(STORAGE_DRIVE_SYNC_URL) || "").trim();
+    }
+    function loadDriveSeenKeys() {
+      try {
+        const arr = JSON.parse(safeStorageGet(STORAGE_DRIVE_SEEN_KEYS) || "[]");
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch (_e) { return new Set(); }
+    }
+    function saveDriveSeenKeys(set) {
+      try { safeStorageSet(STORAGE_DRIVE_SEEN_KEYS, JSON.stringify(Array.from(set).slice(-200))); } catch (_e) {}
+    }
+
+    async function syncFromGoogleDrive({ silent = false } = {}) {
+      const url = getDriveSyncUrl();
+      if (!url) {
+        if (!silent && el.driveSyncPanel) {
+          el.driveSyncPanel.classList.remove("hidden");
+          if (el.driveSyncUrlInput) el.driveSyncUrlInput.focus();
+          showToast("請先設定 Google 雲端硬碟同步連結");
+        }
+        return;
+      }
+      if (driveSyncRunning) return;
+      if (silent && Date.now() - lastDriveSyncTs < 60000) return;
+      driveSyncRunning = true;
+      lastDriveSyncTs = Date.now();
+      if (el.driveSyncBtn) el.driveSyncBtn.textContent = "☁️ 同步中…";
+      if (el.driveSyncStatusTxt) el.driveSyncStatusTxt.textContent = "正在檢查雲端硬碟…";
+      try {
+        const sep = url.includes("?") ? "&" : "?";
+        const res = await fetch(`${url}${sep}action=list&_t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const json = await res.json();
+        const files = (json && Array.isArray(json.files)) ? json.files : [];
+        const seen = loadDriveSeenKeys();
+        let addedDispatch = 0;
+        let addedHoliday = 0;
+        let newestDispatchDone = false;
+
+        for (const f of files) {
+          if (!f || !f.id || !f.name) continue;
+          const driveKey = `${f.id}_${f.modifiedMs || 0}`;
+          const isHol = f.type === "holiday" || isHolidayFileName(f.name);
+          const isDisp = f.type === "dispatch" || isDispatchFileName(f.name);
+          if (!isHol && !isDisp) continue;
+
+          // Skip if already synced with same modifiedMs
+          const alreadyInWb = state.wbArchiveList.some((x) => x.driveKey === driveKey);
+          const alreadyInHol = state.holidayArchiveList.some((x) => x.driveKey === driveKey);
+          if (seen.has(driveKey) || alreadyInWb || alreadyInHol) continue;
+
+          const fRes = await fetch(`${url}${sep}action=get&id=${encodeURIComponent(f.id)}&_t=${Date.now()}`, { cache: "no-store" });
+          if (!fRes.ok) continue;
+          const fJson = await fRes.json();
+          if (!fJson || !fJson.b64) continue;
+          const u8 = base64ToUint8(fJson.b64);
+          if (!u8 || u8.byteLength < 32) continue;
+
+          if (isHol) {
+            const ok = await importHolidayArrayBuffer(f.name, u8.buffer, { activate: addedHoliday === 0, driveKey });
+            if (ok) { addedHoliday++; seen.add(driveKey); }
+          } else {
+            const shouldActivate = !newestDispatchDone && (!state.dataset || !silent);
+            try {
+              const { archived } = await importDispatchArrayBuffer(f.name, u8.buffer, { activate: shouldActivate, driveKey });
+              if (archived) {
+                addedDispatch++;
+                newestDispatchDone = true;
+                seen.add(driveKey);
+              }
+            } catch (_e) {}
+          }
+        }
+        saveDriveSeenKeys(seen);
+        const total = addedDispatch + addedHoliday;
+        if (total > 0) {
+          const parts = [];
+          if (addedDispatch) parts.push(`${addedDispatch} 份工作表`);
+          if (addedHoliday) parts.push(`${addedHoliday} 份假期表`);
+          const msg = `☁️ 雲端同步完成：已自動保存 ${parts.join("、")}`;
+          showToast(msg);
+          if (el.driveSyncStatusTxt) el.driveSyncStatusTxt.textContent = msg;
+        } else {
+          if (el.driveSyncStatusTxt) el.driveSyncStatusTxt.textContent = "✅ 已是最新，無新檔案";
+          if (!silent) showToast("☁️ 雲端硬碟已是最新，暫無新檔案");
+        }
+      } catch (err) {
+        console.error("Drive sync failed:", err);
+        if (el.driveSyncStatusTxt) el.driveSyncStatusTxt.textContent = "⚠️ 同步失敗，請檢查連結權限";
+        if (!silent) showToast("⚠️ 雲端同步失敗，請確認 Apps Script 權限已設為「任何人」");
+      } finally {
+        driveSyncRunning = false;
+        if (el.driveSyncBtn) el.driveSyncBtn.textContent = "☁️ 雲端同步";
+      }
+    }
+
+    if (el.driveSyncBtn) {
+      el.driveSyncBtn.addEventListener("click", () => syncFromGoogleDrive({ silent: false }));
+    }
+    if (el.driveSyncCfgBtn && el.driveSyncPanel) {
+      el.driveSyncCfgBtn.addEventListener("click", () => {
+        const opening = el.driveSyncPanel.classList.contains("hidden");
+        el.driveSyncPanel.classList.toggle("hidden", !opening);
+        if (opening && el.driveSyncUrlInput) {
+          el.driveSyncUrlInput.value = getDriveSyncUrl();
+        }
+      });
+    }
+    if (el.driveSyncSaveBtn && el.driveSyncUrlInput) {
+      el.driveSyncSaveBtn.addEventListener("click", () => {
+        const v = el.driveSyncUrlInput.value.trim();
+        if (!v || !/^https:\/\/script\.google\.com\//i.test(v)) {
+          showToast("請貼上有效嘅 Google Apps Script Web App 網址");
+          return;
+        }
+        safeStorageSet(STORAGE_DRIVE_SYNC_URL, v);
+        renderWbArchiveBar();
+        syncFromGoogleDrive({ silent: false });
+      });
+    }
+    if (el.driveSyncClearBtn) {
+      el.driveSyncClearBtn.addEventListener("click", () => {
+        safeStorageSet(STORAGE_DRIVE_SYNC_URL, "");
+        if (el.driveSyncUrlInput) el.driveSyncUrlInput.value = "";
+        if (el.driveSyncStatusTxt) el.driveSyncStatusTxt.textContent = "已清除連結";
+        renderWbArchiveBar();
+        showToast("已清除雲端同步連結");
+      });
+    }
+    if (el.driveCopyScriptBtn) {
+      el.driveCopyScriptBtn.addEventListener("click", () => {
+        copyText(GOOGLE_APPS_SCRIPT_TEMPLATE, "📋 已複製 Google Apps Script 程式碼！去 script.google.com 貼上並部署為 Web App 即可");
+      });
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && getDriveSyncUrl()) {
+        syncFromGoogleDrive({ silent: true });
+      }
+    });
 
     // Sync full-screen iframe modals to window.visualViewport on iOS so keyboard never shifts/desyncs input caret
     function syncEmbeddedModalViewport() {
@@ -16554,9 +16883,80 @@
     const IDB_HOLIDAY_KEY      = "last_holiday_workbook";
     const WK_ZH = ["日", "一", "二", "三", "四", "五", "六"];
 
+    function getRealtimeHkNow() {
+      const now = new Date();
+      try {
+        const parts = new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Asia/Hong_Kong",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false,
+        }).formatToParts(now);
+        const map = {};
+        for (const p of parts) map[p.type] = p.value;
+        const y = Number(map.year);
+        const m = Number(map.month);
+        const d = Number(map.day);
+        const hh = Number(map.hour === "24" ? "0" : map.hour);
+        const mi = Number(map.minute);
+        const ss = Number(map.second);
+        const iso = `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const wd = WK_ZH[new Date(Date.UTC(y, m - 1, d)).getUTCDay()] || "";
+        const hStr = String(hh).padStart(2, "0");
+        const mStr = String(mi).padStart(2, "0");
+        const sStr = String(ss).padStart(2, "0");
+        const nowHkUtcMs = Date.UTC(y, m - 1, d, hh, mi, ss);
+        return {
+          iso, y, m, d, hh, mi, ss,
+          weekdayZh: wd,
+          nowHkUtcMs,
+          displayStr: `${iso} (${wd}) ${hStr}:${mStr}:${sStr}`,
+        };
+      } catch (_e) {
+        const y = now.getFullYear();
+        const m = now.getMonth() + 1;
+        const d = now.getDate();
+        const hh = now.getHours();
+        const mi = now.getMinutes();
+        const ss = now.getSeconds();
+        const iso = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const wd = WK_ZH[now.getDay()] || "";
+        const nowHkUtcMs = Date.UTC(y, m - 1, d, hh, mi, ss);
+        return {
+          iso, y, m, d, hh, mi, ss,
+          weekdayZh: wd,
+          nowHkUtcMs,
+          displayStr: `${iso} (${wd}) ${String(hh).padStart(2, "0")}:${String(mi).padStart(2, "0")}:${String(ss).padStart(2, "0")}`,
+        };
+      }
+    }
+
     function getLocalTodayIso() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      return getRealtimeHkNow().iso;
+    }
+
+    function formatHolidayLiveCountdown(nowInfo, nextDateIso, daysLeft) {
+      if (!nowInfo || !nextDateIso || daysLeft === null || daysLeft === undefined) return "";
+      const [ty, tm, td] = nextDateIso.split("-").map(Number);
+      if (daysLeft === 0) {
+        const endTodayMs = Date.UTC(ty, tm - 1, td + 1, 0, 0, 0);
+        const diffSec = Math.max(0, Math.floor((endTodayMs - nowInfo.nowHkUtcMs) / 1000));
+        const h = Math.floor(diffSec / 3600);
+        const m = Math.floor((diffSec % 3600) / 60);
+        const s = diffSec % 60;
+        return `⏱ 今日假期尚餘 ${h} 小時 ${String(m).padStart(2, "0")} 分 ${String(s).padStart(2, "0")} 秒`;
+      }
+      const targetStartMs = Date.UTC(ty, tm - 1, td, 0, 0, 0);
+      const diffSec = Math.max(0, Math.floor((targetStartMs - nowInfo.nowHkUtcMs) / 1000));
+      const d = Math.floor(diffSec / 86400);
+      const h = Math.floor((diffSec % 86400) / 3600);
+      const m = Math.floor((diffSec % 3600) / 60);
+      const s = diffSec % 60;
+      return `⏱ 實時倒數：${d} 日 ${String(h).padStart(2, "0")} 小時 ${String(m).padStart(2, "0")} 分 ${String(s).padStart(2, "0")} 秒`;
     }
 
     function diffCalendarDays(fromIso, toIso) {
@@ -17006,18 +17406,30 @@
       if (!el.holidayContent) return;
       const preserveInput = Boolean(opts && opts.preserveInput);
       const data = state.holidayData;
-      const today = getLocalTodayIso();
+      const nowInfo = getRealtimeHkNow();
+      const today = nowInfo.iso;
+
+      const liveClockBarHtml =
+        `<div id="holidayLiveClockBar" class="holiday-live-clock-bar">` +
+          `<span class="holiday-live-clock-main"><span class="holiday-live-dot" aria-hidden="true"></span><span>實時時間：<strong id="holidayLiveClockVal">${htmlEsc(nowInfo.displayStr)}</strong></span></span>` +
+          `<span class="holiday-live-tag">獨立實時計算</span>` +
+        `</div>`;
+
+      const archiveBarHtml = renderHolidayArchiveBarHtml();
 
       if (!data || !data.entries) {
         el.holidayContent.innerHTML =
+          liveClockBarHtml +
+          archiveBarHtml +
           `<div class="h-empty-box">` +
             `<div style="font-size:38px;margin-bottom:8px;">📅</div>` +
             `<div style="font-size:16px;font-weight:800;color:var(--navy);margin-bottom:5px;">未匯入車隊假期表 Excel</div>` +
-            `<div style="font-size:12.5px;line-height:1.5;margin-bottom:14px;">支援自動辨識「車號×日期矩陣表」、「日期＋車號紀錄表」及「月曆排假表」，自動醒目標示 <strong>727</strong> 假期並計算倒數日數。<br/>匯入後關閉重啟唔會清空，直至匯入新表格先會覆蓋。</div>` +
+            `<div style="font-size:12.5px;line-height:1.5;margin-bottom:14px;">支援自動辨識「車號×日期矩陣表」、「日期＋車號紀錄表」及「月曆排假表」，自動醒目標示 <strong>727</strong> 假期並計算倒數日數。<br/>匯入後自動保存 1 個月至假表資料庫，關閉重啟唔會清空。</div>` +
             `<button type="button" class="btn btn-orange" id="holidayEmptyImportBtn">📅 揀選假期表 Excel</button>` +
           `</div>`;
         const b = document.getElementById("holidayEmptyImportBtn");
         if (b) b.addEventListener("click", () => el.holidayFileInput.click());
+        bindHolidayArchiveControls(el.holidayContent);
         return;
       }
 
@@ -17026,6 +17438,7 @@
         ? `<select id="holidaySheetSel" class="holiday-sheet-sel" aria-label="切換假期表工作表">${data.sheetNames.map((sn) => `<option value="${htmlEsc(sn)}"${sn === data.sheetName ? " selected" : ""}>${htmlEsc(sn)}</option>`).join("")}</select>`
         : "";
       const importBarHtml =
+        liveClockBarHtml +
         `<div class="holiday-import-bar">` +
           `<div class="holiday-import-meta">` +
             `<span>📅 ${htmlEsc(data.fileName || "假期表.xlsx")}</span>` +
@@ -17035,7 +17448,8 @@
             sheetOpts +
             `<button type="button" class="btn btn-outline btn-sm" id="holidayReimportBtn">📅 換新表</button>` +
           `</div>` +
-        `</div>`;
+        `</div>` +
+        archiveBarHtml;
 
       // 2) Countdown cards for 727 + highlighted trucks
       const hlTrucks = getHighlightedTruckList(data);
@@ -17045,16 +17459,20 @@
         let cardCls = "h-cd-card";
         let bigTxt = "";
         let subTxt = "";
+        let liveTxt = "";
         if (st.daysLeft === 0) {
           cardCls += " is-today";
           bigTxt = "🎉 今日放假！";
           subTxt = `${formatShortDateMd(st.next.date)} (${isoWeekdayZh(st.next.date)}) · ${st.next.type}${st.upcoming.length > 1 ? `｜餘 ${st.upcoming.length - 1} 日` : ""}`;
+          liveTxt = formatHolidayLiveCountdown(nowInfo, st.next.date, 0);
         } else if (st.daysLeft === 1) {
           bigTxt = "🔥 仲有 1 日放假";
           subTxt = `明日 ${formatShortDateMd(st.next.date)} (${isoWeekdayZh(st.next.date)}) · ${st.next.type}｜共餘 ${st.upcoming.length} 日`;
+          liveTxt = formatHolidayLiveCountdown(nowInfo, st.next.date, 1);
         } else if (st.daysLeft !== null) {
           bigTxt = `⏳ 仲有 ${st.daysLeft} 日放假`;
           subTxt = `下次 ${formatShortDateMd(st.next.date)} (${isoWeekdayZh(st.next.date)}) · ${st.next.type}｜共餘 ${st.upcoming.length} 日`;
+          liveTxt = formatHolidayLiveCountdown(nowInfo, st.next.date, st.daysLeft);
         } else {
           cardCls += " is-none";
           bigTxt = st.all.length ? "本表已無未來假期" : "本表未見此車假期";
@@ -17067,6 +17485,7 @@
             `<span>共 ${st.all.length} 日</span>` +
           `</div>` +
           `<div class="h-cd-big">${bigTxt}</div>` +
+          (liveTxt ? `<div class="h-cd-live" data-hcd-live="${htmlEsc(tk)}">${htmlEsc(liveTxt)}</div>` : "") +
           `<div class="h-cd-sub">${htmlEsc(subTxt)}</div>` +
         `</div>`;
       }).join("");
@@ -17220,6 +17639,7 @@
       if (!canReuseShell || !preserveInput) {
         const reimp = document.getElementById("holidayReimportBtn");
         if (reimp) reimp.addEventListener("click", () => el.holidayFileInput.click());
+        bindHolidayArchiveControls(el.holidayContent);
 
         const shSel = document.getElementById("holidaySheetSel");
         if (shSel) {
@@ -17360,43 +17780,204 @@
       }
     }
 
-    async function handleHolidayFile(file) {
-      if (!file) return;
-      try {
-        const ab = await file.arrayBuffer();
-        const isLegacyXls = /\.xls$/i.test(file.name) && !/\.xlsx$/i.test(file.name);
-        let wb;
-        if (isLegacyXls) wb = await readWithSheetJsFallback(ab);
-        else {
-          try { wb = await readXlsxWorkbook(ab); }
-          catch (err) {
-            if (err && err.message === "NO_DECOMPRESSION_STREAM") wb = await readWithSheetJsFallback(ab);
-            else throw err;
-          }
-        }
-        state.holidayWb = wb;
+    // ===================== v13.01 1-Month (30-Day) Holiday Archive Database =====================
+    const IDB_HOLIDAY_ARCHIVE_INDEX = "holiday_archive_index";
+    const IDB_HOLIDAY_ARCHIVE_PFX   = "holiday_archive_";
+    const HOLIDAY_ARCHIVE_TTL_MS    = 30 * 24 * 60 * 60 * 1000;
 
-        // Pick the sheet with the most parsed holiday entries
-        let bestData = null;
-        for (const sh of wb.sheets) {
-          const cand = await loadHolidaySheetByName(wb, sh.name, file.name);
-          if (cand && (!bestData || cand.entries.length > bestData.entries.length)) {
-            bestData = cand;
-          }
+    async function pruneAndLoadHolidayArchiveIndex() {
+      const now = Date.now();
+      let list = await idbGetVal(IDB_HOLIDAY_ARCHIVE_INDEX);
+      if (!Array.isArray(list)) list = [];
+      const kept = [];
+      let changed = false;
+      for (const item of list) {
+        if (!item || !item.id || !item.name) { changed = true; continue; }
+        const exp = Number(item.expiresAt) || ((Number(item.savedAt) || now) + HOLIDAY_ARCHIVE_TTL_MS);
+        if (exp <= now) {
+          changed = true;
+          await idbDeleteVal(IDB_HOLIDAY_ARCHIVE_PFX + item.id);
+        } else {
+          kept.push(item);
         }
-        if (!bestData || !bestData.entries.length) {
-          showToast("未喺表格中識別到假期紀錄，請確認包含車號同日期");
-          return;
+      }
+      kept.sort((a, b) => (Number(b.savedAt) || 0) - (Number(a.savedAt) || 0));
+      if (changed) await idbPutVal(IDB_HOLIDAY_ARCHIVE_INDEX, kept);
+      state.holidayArchiveList = kept;
+      // Auto-migrate currently loaded holidayData into the 1-month archive if not yet stored
+      if (state.holidayData && state.holidayData.entries && state.holidayData.entries.length) {
+        const curName = state.holidayData.fileName || "假期表.xlsx";
+        if (!kept.some((x) => x.name === curName)) {
+          await saveHolidayToArchive(state.holidayData);
         }
+      }
+      return state.holidayArchiveList;
+    }
+
+    async function saveHolidayToArchive(holidayData, { driveKey = "" } = {}) {
+      if (!holidayData || !Array.isArray(holidayData.entries) || !holidayData.entries.length) return null;
+      const fileName = holidayData.fileName || "假期表.xlsx";
+      const now = Date.now();
+      const list = Array.isArray(state.holidayArchiveList) ? state.holidayArchiveList : [];
+      const existing = list.find((x) => (driveKey && x.driveKey === driveKey) || x.name === fileName);
+      const id = existing ? existing.id : `hol_${now}_${Math.random().toString(36).slice(2, 7)}`;
+      const entry = {
+        id,
+        name: fileName,
+        sheetName: holidayData.sheetName || "",
+        months: Array.isArray(holidayData.months) ? holidayData.months : [],
+        truckCount: Array.isArray(holidayData.trucks) ? holidayData.trucks.length : 0,
+        entryCount: holidayData.entries.length,
+        driveKey: driveKey || (existing && existing.driveKey) || "",
+        savedAt: now,
+        expiresAt: now + HOLIDAY_ARCHIVE_TTL_MS,
+      };
+      const ok = await idbPutVal(IDB_HOLIDAY_ARCHIVE_PFX + id, { ...entry, data: holidayData });
+      if (!ok) return null;
+      const nextList = [entry, ...list.filter((x) => x.id !== id)];
+      await idbPutVal(IDB_HOLIDAY_ARCHIVE_INDEX, nextList);
+      state.holidayArchiveList = nextList;
+      state.activeHolidayArchiveId = id;
+      return entry;
+    }
+
+    async function loadArchivedHolidayById(id) {
+      const rec = await idbGetVal(IDB_HOLIDAY_ARCHIVE_PFX + id);
+      if (!rec || !rec.data || !Array.isArray(rec.data.entries)) {
+        showToast("搵唔到該假期表存檔，可能已過期");
+        await pruneAndLoadHolidayArchiveIndex();
+        if (state.holidayModalOpen) renderHolidayModal();
+        return;
+      }
+      state.activeHolidayArchiveId = id;
+      state.holidayArchiveOpen = false;
+      state.holidayData = rec.data;
+      state.holidaySelectedTruck = "";
+      state.holidaySearch = "";
+      state.holidayCalMonth = "";
+      state.holidayCalSelectedDate = "";
+      saveHolidayDataToStorage(rec.data);
+      updateTopbarHolidayPill();
+      renderHolidayModal();
+      showToast(`📅 已載入假表「${rec.name}」`);
+    }
+
+    async function deleteArchivedHolidayById(id) {
+      await idbDeleteVal(IDB_HOLIDAY_ARCHIVE_PFX + id);
+      const next = (state.holidayArchiveList || []).filter((x) => x.id !== id);
+      await idbPutVal(IDB_HOLIDAY_ARCHIVE_INDEX, next);
+      state.holidayArchiveList = next;
+      if (state.activeHolidayArchiveId === id) state.activeHolidayArchiveId = "";
+      renderHolidayModal();
+      showToast("已從假表資料庫移除該記錄");
+    }
+
+    function renderHolidayArchiveBarHtml() {
+      const list = state.holidayArchiveList || [];
+      if (!list.length) return "";
+      const activeItem = list.find((x) => state.holidayData && x.name === state.holidayData.fileName) || list[0];
+      const daysLeft = Math.max(1, Math.ceil(((Number(activeItem.expiresAt) || (Date.now() + HOLIDAY_ARCHIVE_TTL_MS)) - Date.now()) / 86400000));
+      const drawerHtml = state.holidayArchiveOpen
+        ? `<div class="wb-db-drawer">` + list.map((item) => {
+            const rem = Math.max(1, Math.ceil(((Number(item.expiresAt) || (Date.now() + HOLIDAY_ARCHIVE_TTL_MS)) - Date.now()) / 86400000));
+            const isCur = Boolean(state.holidayData && state.holidayData.fileName === item.name && (!state.activeHolidayArchiveId || state.activeHolidayArchiveId === item.id));
+            const meta = [
+              item.months && item.months.length ? item.months.join("/") : "",
+              `${item.truckCount || 0}車・${item.entryCount || 0}筆`,
+              `剩 ${rem} 天`,
+            ].filter(Boolean).join(" · ");
+            return (
+              `<div class="wb-db-item${isCur ? " is-active" : ""}">` +
+                `<button type="button" class="wb-db-item-main" data-hol-db-load="${htmlEsc(item.id)}">` +
+                  `<span class="wb-db-item-name">${isCur ? "✅ " : "📅 "}${htmlEsc(item.name)}</span>` +
+                  `<span class="wb-db-item-meta">${htmlEsc(meta)}</span>` +
+                `</button>` +
+                `<button type="button" class="wb-db-del-btn" data-hol-db-del="${htmlEsc(item.id)}" aria-label="刪除假表存檔">刪除</button>` +
+              `</div>`
+            );
+          }).join("") + `</div>`
+        : "";
+      return (
+        `<div class="wb-db-row" style="margin-top:0;">` +
+          `<span class="wb-db-badge">💾 假表資料庫保存 1 個月（剩 ${daysLeft} 天）</span>` +
+          `<button type="button" class="wb-db-toggle-btn" id="holDbToggleBtn">${state.holidayArchiveOpen ? "▲" : "📚"} 假表資料庫 (${list.length})</button>` +
+        `</div>` +
+        drawerHtml
+      );
+    }
+
+    function bindHolidayArchiveControls(root) {
+      if (!root) return;
+      const tog = root.querySelector("#holDbToggleBtn");
+      if (tog) {
+        tog.addEventListener("click", () => {
+          state.holidayArchiveOpen = !state.holidayArchiveOpen;
+          renderHolidayModal();
+        });
+      }
+      root.querySelectorAll("[data-hol-db-load]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-hol-db-load");
+          if (id) loadArchivedHolidayById(id);
+        });
+      });
+      root.querySelectorAll("[data-hol-db-del]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-hol-db-del");
+          if (id) deleteArchivedHolidayById(id);
+        });
+      });
+    }
+
+    async function importHolidayArrayBuffer(fileName, ab, { activate = true, driveKey = "" } = {}) {
+      const isLegacyXls = /\.xls$/i.test(fileName) && !/\.xlsx$/i.test(fileName);
+      let wb;
+      if (isLegacyXls) wb = await readWithSheetJsFallback(ab);
+      else {
+        try { wb = await readXlsxWorkbook(ab); }
+        catch (err) {
+          if (err && err.message === "NO_DECOMPRESSION_STREAM") wb = await readWithSheetJsFallback(ab);
+          else throw err;
+        }
+      }
+      // Pick the sheet with the most parsed holiday entries
+      let bestData = null;
+      for (const sh of wb.sheets) {
+        const cand = await loadHolidaySheetByName(wb, sh.name, fileName);
+        if (cand && (!bestData || cand.entries.length > bestData.entries.length)) {
+          bestData = cand;
+        }
+      }
+      if (!bestData || !bestData.entries.length) {
+        return null;
+      }
+      await saveHolidayToArchive(bestData, { driveKey });
+      if (activate) {
+        state.holidayWb = wb;
         state.holidayData = bestData;
         state.holidaySelectedTruck = "";
         state.holidaySearch = "";
         state.holidayCalMonth = "";
         state.holidayCalSelectedDate = "";
         saveHolidayDataToStorage(bestData);
-        saveHolidayWorkbookBytes(file.name, ab, bestData.sheetName);
+        saveHolidayWorkbookBytes(fileName, ab, bestData.sheetName);
         updateTopbarHolidayPill();
+        if (state.holidayModalOpen) renderHolidayModal();
+      }
+      return bestData;
+    }
+
+    async function handleHolidayFile(file) {
+      if (!file) return;
+      try {
+        const ab = await file.arrayBuffer();
+        const bestData = await importHolidayArrayBuffer(file.name, ab, { activate: true });
+        if (!bestData) {
+          showToast("未喺表格中識別到假期紀錄，請確認包含車號同日期");
+          return;
+        }
         renderHolidayModal();
+        showToast(`💾 已保存「${file.name}」至假表資料庫（1個月）`);
       } catch (err) {
         console.error(err);
         showToast("讀取假期表失敗：" + (err && err.message ? err.message : "請確認係有效 .xlsx"));
@@ -17416,15 +17997,78 @@
       el.holidayOverlay.style.background = "";
     }
 
+    let holidayLiveTicker = null;
+    let lastHolidayRealtimeIso = getLocalTodayIso();
+
+    function tickHolidayRealtimeClock() {
+      const nowInfo = getRealtimeHkNow();
+      const dateRolled = nowInfo.iso !== lastHolidayRealtimeIso;
+      if (dateRolled) {
+        lastHolidayRealtimeIso = nowInfo.iso;
+        updateTopbarHolidayPill();
+        if (state.holidayModalOpen) {
+          renderHolidayModal({ preserveInput: true });
+          return;
+        }
+      }
+      if (!state.holidayModalOpen) return;
+      const clockVal = document.getElementById("holidayLiveClockVal");
+      if (clockVal) clockVal.textContent = nowInfo.displayStr;
+      const data = state.holidayData;
+      if (data && data.entries) {
+        document.querySelectorAll("[data-hcd-live]").forEach((node) => {
+          const tk = node.getAttribute("data-hcd-live") || "";
+          if (!tk) return;
+          const st = getTruckHolidayStats(tk, data.entries);
+          if (st.next && st.daysLeft !== null) {
+            node.textContent = formatHolidayLiveCountdown(nowInfo, st.next.date, st.daysLeft);
+          }
+        });
+      }
+    }
+
+    function startHolidayLiveTicker() {
+      if (holidayLiveTicker) clearInterval(holidayLiveTicker);
+      tickHolidayRealtimeClock();
+      holidayLiveTicker = setInterval(tickHolidayRealtimeClock, 1000);
+    }
+
+    function stopHolidayLiveTicker() {
+      if (holidayLiveTicker) {
+        clearInterval(holidayLiveTicker);
+        holidayLiveTicker = null;
+      }
+    }
+
+    // Keep topbar holiday countdown accurate across midnight or when returning from background
+    setInterval(() => {
+      const iso = getLocalTodayIso();
+      if (iso !== lastHolidayRealtimeIso) {
+        lastHolidayRealtimeIso = iso;
+        updateTopbarHolidayPill();
+        if (state.holidayModalOpen) renderHolidayModal({ preserveInput: true });
+      }
+    }, 30000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        lastHolidayRealtimeIso = getLocalTodayIso();
+        updateTopbarHolidayPill();
+        if (state.holidayModalOpen) tickHolidayRealtimeClock();
+      }
+    });
+
     function openHolidayModal() {
       stopActiveVoiceRec(true);
       state.holidayModalOpen = true;
       el.holidayOverlay.classList.remove("hidden");
       syncModalBodyLock();
+      lastHolidayRealtimeIso = getLocalTodayIso();
       renderHolidayModal();
+      startHolidayLiveTicker();
     }
 
     function closeHolidayModal() {
+      stopHolidayLiveTicker();
       resetHolidaySheetMotion();
       state.holidayModalOpen = false;
       el.holidayOverlay.classList.add("hidden");
@@ -17754,9 +18398,18 @@
       bindLoadQtyInputs(el.stockBody, "data-s-load-qty", null);
     }
 
-    async function loadSelectedSheet(sheetIdx, { restoreSession = false } = {}) {
-      if (!state.wb) return;
-      const sheetObj = state.wb.sheets[sheetIdx]; if (!sheetObj) return;
+    function isHolidayFileName(name) {
+      const s = String(name || "").trim();
+      return /(?:假期表|假表|放假表)/i.test(s) || /^\d{4}[-_年]\d{1,2}.*假/i.test(s);
+    }
+    function isDispatchFileName(name) {
+      const s = String(name || "").trim();
+      return /^\d{8}\.xlsx?$/i.test(s);
+    }
+
+    async function loadSelectedSheet(sheetIdx, { restoreSession = false, persistExtracted = false, driveKey = "" } = {}) {
+      if (!state.wb) return null;
+      const sheetObj = state.wb.sheets[sheetIdx]; if (!sheetObj) return null;
       setStatus(`正在讀取「${sheetObj.name}」…`, "info");
       try {
         const rows = await state.wb.loadSheetRows(sheetObj);
@@ -17766,7 +18419,7 @@
           el.truckPanel.classList.add("hidden"); el.resultPanel.classList.add("hidden"); if (el.stickyBar) el.stickyBar.classList.add("hidden"); el.quickJumpDock.classList.add("hidden");
           document.body.classList.remove("has-sticky-bar");
           setStatus(`工作表「${sheetObj.name}」搵唔到派車明細欄（例如 Truck No. / Order No.），請切換「工作表」。`, "error");
-          return;
+          return null;
         }
         state.dataset = ds;
         el.serviceDateTag.textContent = ds.serviceDate ? `日期 ${ds.serviceDate}` : "";
@@ -17802,44 +18455,100 @@
           }
         }
         setStatus("", "");
-        updateArchiveMeta(state.fileName, sheetObj.name, ds.serviceDate || "");
-        loadLastWorkbookFromDb().then((rec) => {
-          if (rec && rec.data && rec.name === state.fileName) {
-            saveLastWorkbookToDb(rec.name, rec.data, sheetObj.name);
-          }
-        });
+        if (persistExtracted && state.fileName) {
+          await saveExtractedOrderSheetToArchive({
+            fileName: state.fileName,
+            sheetName: sheetObj.name,
+            rows,
+            serviceDate: ds.serviceDate || "",
+            truckCount: ds.trucks.length,
+            rowCount: ds.records.length,
+            driveKey,
+          });
+        } else {
+          updateArchiveMeta(state.fileName, sheetObj.name, ds.serviceDate || "");
+        }
+        return { ds, rows, sheetName: sheetObj.name };
       } catch (err) {
         console.error(err);
         setStatus("讀取失敗：" + (err.message || err), "error");
+        return null;
       }
+    }
+
+    async function extractBestValidOrderSheet(wb) {
+      let best = null;
+      for (let i = 0; i < wb.sheets.length; i++) {
+        const sh = wb.sheets[i];
+        const rows = await wb.loadSheetRows(sh);
+        const det = detectHeaderRowAndMap(rows);
+        if (det.colMap.truck === undefined || det.colMap.orderNo === undefined) continue;
+        const ds = buildParsedDataset(rows, sh.name);
+        if (!ds.valid) continue;
+        const score = (det.score || 0) * 1000 + ds.records.length;
+        if (!best || score > best.score) {
+          best = { idx: i, sheetName: sh.name, rows, ds, score };
+        }
+      }
+      return best;
+    }
+
+    async function importDispatchArrayBuffer(fileName, ab, { activate = true, driveKey = "" } = {}) {
+      const isLegacyXls = /\.xls$/i.test(fileName) && !/\.xlsx$/i.test(fileName);
+      let wb;
+      if (isLegacyXls) wb = await readWithSheetJsFallback(ab);
+      else {
+        try { wb = await readXlsxWorkbook(ab); }
+        catch (err) { if (err && err.message === "NO_DECOMPRESSION_STREAM") wb = await readWithSheetJsFallback(ab); else throw err; }
+      }
+      const best = await extractBestValidOrderSheet(wb);
+      if (!best) {
+        throw new Error("表格內搵唔到可正常操作嘅訂單資料頁（需含車號及單號欄）");
+      }
+      const archived = await saveExtractedOrderSheetToArchive({
+        fileName,
+        sheetName: best.sheetName,
+        rows: best.rows,
+        serviceDate: best.ds.serviceDate || "",
+        truckCount: best.ds.trucks.length,
+        rowCount: best.ds.records.length,
+        driveKey,
+      });
+      if (activate) {
+        state.fileName = fileName;
+        el.fileNameLabel.textContent = fileName;
+        el.dropzone.classList.add("compact"); el.dropEmpty.classList.add("hidden"); el.dropLoaded.classList.remove("hidden");
+        state.wb = createExtractedRowsWorkbook(best.sheetName, best.rows);
+        el.sheetSelect.innerHTML = state.wb.sheets.map((s, i) => `<option value="${i}">${htmlEsc(s.name)}</option>`).join("");
+        el.sheetSelect.value = "0";
+        await loadSelectedSheet(0, { persistExtracted: false });
+      }
+      return { archived, best };
     }
 
     async function handleFile(file) {
       if (!file) return;
-      state.fileName = file.name;
-      el.fileNameLabel.textContent = file.name;
-      el.dropzone.classList.add("compact"); el.dropEmpty.classList.add("hidden"); el.dropLoaded.classList.remove("hidden");
-      setStatus(`正在讀取 ${file.name}…`, "info");
       try {
         const ab = await file.arrayBuffer();
-        const savedAb = ab.slice(0);
-        await saveLastWorkbookToDb(file.name, savedAb, "");
-        const archived = await saveWorkbookToArchive(file.name, savedAb, "", "");
-        const isLegacyXls = /\.xls$/i.test(file.name) && !/\.xlsx$/i.test(file.name);
-        if (isLegacyXls) state.wb = await readWithSheetJsFallback(ab);
-        else {
-          try { state.wb = await readXlsxWorkbook(ab); }
-          catch (err) { if (err && err.message === "NO_DECOMPRESSION_STREAM") state.wb = await readWithSheetJsFallback(ab); else throw err; }
+        // Auto-route YYYY-MM假期表.xlsx directly into the 1-month Holiday Database
+        if (isHolidayFileName(file.name)) {
+          setStatus(`偵測到假期表「${file.name}」，自動存入假表資料庫…`, "info");
+          const ok = await importHolidayArrayBuffer(file.name, ab, { activate: true });
+          setStatus("", "");
+          if (ok) {
+            showToast(`📅 已自動分流並保存「${file.name}」至假表資料庫（1個月）`);
+            openHolidayModal();
+          }
+          return;
         }
-        el.sheetSelect.innerHTML = state.wb.sheets.map((s, i) => `<option value="${i}">${htmlEsc(s.name)}</option>`).join("");
-        let bestIdx = 0, bestScore = -1;
-        for (let i = 0; i < state.wb.sheets.length; i++) {
-          const det = detectHeaderRowAndMap(await state.wb.loadSheetRows(state.wb.sheets[i]));
-          if (det.colMap.truck !== undefined && det.colMap.orderNo !== undefined && det.score > bestScore) { bestScore = det.score; bestIdx = i; }
+        state.fileName = file.name;
+        el.fileNameLabel.textContent = file.name;
+        el.dropzone.classList.add("compact"); el.dropEmpty.classList.add("hidden"); el.dropLoaded.classList.remove("hidden");
+        setStatus(`正在分析並提取訂單資料頁：${file.name}…`, "info");
+        const { archived, best } = await importDispatchArrayBuffer(file.name, ab, { activate: true });
+        if (archived) {
+          showToast(`💾 已提取訂單頁「${best.sheetName}」保存 30 天（可安心刪除原檔）`);
         }
-        el.sheetSelect.value = String(bestIdx);
-        await loadSelectedSheet(bestIdx);
-        if (archived) showToast("💾 已自動保存 30 天，可安心刪除手機原檔");
       } catch (err) {
         console.error(err);
         state.wb = null; state.dataset = null;
@@ -19117,50 +19826,56 @@
     async function restoreLastWorkbookOnStartup() {
       try {
         const archiveList = await pruneAndLoadWbArchiveIndex();
+        await pruneAndLoadHolidayArchiveIndex();
         const saved = await loadLastWorkbookFromDb();
-        if (!saved || !saved.data || !saved.name || state.dataset) return;
-        const u8 = toUint8Copy(saved.data);
-        if (!u8 || u8.byteLength < 32) return;
-        // Migrate existing last_workbook into 30-day archive if not yet archived
-        if (!archiveList.some((x) => x.name === saved.name)) {
-          await saveWorkbookToArchive(saved.name, u8, saved.sheetName || "", "");
-        }
-        const ab = u8.buffer;
+        if (saved && saved.name && !state.dataset) {
+          state.fileName = saved.name;
+          el.fileNameLabel.textContent = saved.name;
+          el.dropzone.classList.add("compact");
+          el.dropEmpty.classList.add("hidden");
+          el.dropLoaded.classList.remove("hidden");
+          setStatus(`正在還原上次存檔：${saved.name}…`, "info");
 
-        state.fileName = saved.name;
-        el.fileNameLabel.textContent = saved.name;
-        el.dropzone.classList.add("compact");
-        el.dropEmpty.classList.add("hidden");
-        el.dropLoaded.classList.remove("hidden");
-        setStatus(`正在還原上次存檔：${saved.name}…`, "info");
-
-        const isLegacyXls = /\.xls$/i.test(saved.name) && !/\.xlsx$/i.test(saved.name);
-        if (isLegacyXls) state.wb = await readWithSheetJsFallback(ab);
-        else {
-          try { state.wb = await readXlsxWorkbook(ab); }
-          catch (err) {
-            if (err && err.message === "NO_DECOMPRESSION_STREAM") state.wb = await readWithSheetJsFallback(ab);
-            else throw err;
+          if (saved.mode === "sheet_rows" && Array.isArray(saved.rows)) {
+            state.wb = createExtractedRowsWorkbook(saved.sheetName, saved.rows);
+            el.sheetSelect.innerHTML = state.wb.sheets.map((s, i) => `<option value="${i}">${htmlEsc(s.name)}</option>`).join("");
+            el.sheetSelect.value = "0";
+            await loadSelectedSheet(0, { restoreSession: true });
+          } else if (saved.data) {
+            const u8 = toUint8Copy(saved.data);
+            if (u8 && u8.byteLength >= 32) {
+              const ab = u8.buffer;
+              const isLegacyXls = /\.xls$/i.test(saved.name) && !/\.xlsx$/i.test(saved.name);
+              if (isLegacyXls) state.wb = await readWithSheetJsFallback(ab);
+              else {
+                try { state.wb = await readXlsxWorkbook(ab); }
+                catch (err) {
+                  if (err && err.message === "NO_DECOMPRESSION_STREAM") state.wb = await readWithSheetJsFallback(ab);
+                  else throw err;
+                }
+              }
+              el.sheetSelect.innerHTML = state.wb.sheets.map((s, i) => `<option value="${i}">${htmlEsc(s.name)}</option>`).join("");
+              let bestIdx = 0;
+              if (saved.sheetName) {
+                const found = state.wb.sheets.findIndex((s) => s.name === saved.sheetName);
+                if (found >= 0) bestIdx = found;
+              } else {
+                const best = await extractBestValidOrderSheet(state.wb);
+                if (best) bestIdx = best.idx;
+              }
+              el.sheetSelect.value = String(bestIdx);
+              const needMigrate = !archiveList.some((x) => x.name === saved.name && x.mode === "sheet_rows");
+              await loadSelectedSheet(bestIdx, { restoreSession: true, persistExtracted: needMigrate });
+            }
           }
         }
-
-        el.sheetSelect.innerHTML = state.wb.sheets.map((s, i) => `<option value="${i}">${htmlEsc(s.name)}</option>`).join("");
-        let bestIdx = 0;
-        if (saved.sheetName) {
-          const found = state.wb.sheets.findIndex((s) => s.name === saved.sheetName);
-          if (found >= 0) bestIdx = found;
-        } else {
-          let bestScore = -1;
-          for (let i = 0; i < state.wb.sheets.length; i++) {
-            const det = detectHeaderRowAndMap(await state.wb.loadSheetRows(state.wb.sheets[i]));
-            if (det.colMap.truck !== undefined && det.colMap.orderNo !== undefined && det.score > bestScore) { bestScore = det.score; bestIdx = i; }
-          }
-        }
-        el.sheetSelect.value = String(bestIdx);
-        await loadSelectedSheet(bestIdx, { restoreSession: true });
       } catch (err) {
         console.error("Auto-restore failed:", err);
         setStatus("", "");
+      }
+      // Run silent Google Drive auto-sync if configured
+      if (typeof syncFromGoogleDrive === "function" && getDriveSyncUrl()) {
+        setTimeout(() => syncFromGoogleDrive({ silent: true }), 1200);
       }
     }
 
@@ -19230,8 +19945,8 @@
       }, { passive: false });
     })();
 
-    // ===================== v13.00 Automatic Background Update & One-Tap Refresh =====================
-    const APP_VERSION = "v13.00";
+    // ===================== v13.01 Automatic Background Update & One-Tap Refresh =====================
+    const APP_VERSION = "v13.01";
     (() => {
       try {
         const u = new URL(location.href);
