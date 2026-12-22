@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v12.94)</title>
+  <title>領航者 (v12.95)</title>
   <script>
     (function () {
       try {
@@ -5669,7 +5669,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v12.94，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v12.94 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v12.95，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v12.95 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -7270,6 +7270,83 @@
       return null;
     }
 
+    // ===================== v12.95 Live Auto-Sync HKNavEngine (from hk-navigator) =====================
+    const HK_NAV_ENGINE_BASE = "https://moses328.github.io/hk-navigator";
+    const HK_NAV_ENGINE_SRC_KEY = "hk_nav_engine_src_v1";
+    const HK_NAV_ENGINE_VER_KEY = "hk_nav_engine_ver_v1";
+    let hkNavEngineLastSyncAt = 0;
+
+    function bootCachedHkNavEngine() {
+      try {
+        if (window.HKNavEngine) return true;
+        const cachedSrc = localStorage.getItem(HK_NAV_ENGINE_SRC_KEY);
+        if (cachedSrc && cachedSrc.includes("HKNavEngine")) {
+          (0, eval)(cachedSrc);
+          return Boolean(window.HKNavEngine);
+        }
+      } catch (_e) {}
+      return false;
+    }
+    bootCachedHkNavEngine();
+
+    function reapplyLiveEngineToActiveModel() {
+      if (typeof state === "undefined" || !state.baseModel || !Array.isArray(state.baseModel.allStops)) return;
+      if (!window.HKNavEngine || typeof window.HKNavEngine.resolveSync !== "function") return;
+      let changed = false;
+      for (const s of state.baseModel.allStops) {
+        if (!s || !s.addr) continue;
+        const isCustom = Boolean(state.customGeoMap && state.customGeoMap.has(s.key));
+        if (isCustom) continue;
+        const nextGeo = extractEstateForMaps(s.addr, s.zone || "");
+        if (nextGeo && nextGeo.label && (!s.geo || s.geo.label !== nextGeo.label || (nextGeo.exactCoords && !s.geo.exactCoords))) {
+          s.geo = nextGeo;
+          s.origGeo = { ...nextGeo };
+          s.mapUrl = buildPinUrl(s.geo);
+          changed = true;
+        }
+      }
+      if (changed) {
+        state.baseModel.autoKeys = autoArrangeByPaiDan(state.baseModel.allStops);
+        state.baseModel.fastestKeys = autoArrangeFastestNoSlot(state.baseModel.allStops);
+        renderResultPanel();
+        if (state.focusStopKey) renderFocusModal();
+        enrichEnglishEstatesAsync(state.baseModel);
+      }
+    }
+
+    async function syncLiveHkNavEngine(force = false) {
+      const now = Date.now();
+      if (!force && now - hkNavEngineLastSyncAt < 15000) return Boolean(window.HKNavEngine);
+      hkNavEngineLastSyncAt = now;
+      try {
+        const vRes = await fetch(`${HK_NAV_ENGINE_BASE}/version.json?t=${now}`, { cache: "no-store" });
+        if (!vRes.ok) return Boolean(window.HKNavEngine);
+        const vData = await vRes.json();
+        const remoteVer = String((vData && vData.version) || "").trim();
+        const localVer = (window.HKNavEngine && window.HKNavEngine.version) || safeStorageGet(HK_NAV_ENGINE_VER_KEY) || "";
+        if (!force && window.HKNavEngine && remoteVer && remoteVer === localVer) {
+          return true;
+        }
+        const jsRes = await fetch(`${HK_NAV_ENGINE_BASE}/hk-nav-engine.js?v=${encodeURIComponent(remoteVer || String(now))}&t=${now}`, { cache: "no-store" });
+        if (!jsRes.ok) return Boolean(window.HKNavEngine);
+        const src = await jsRes.text();
+        if (!src || !src.includes("HKNavEngine")) return Boolean(window.HKNavEngine);
+        (0, eval)(src);
+        safeStorageSet(HK_NAV_ENGINE_SRC_KEY, src);
+        if (remoteVer) safeStorageSet(HK_NAV_ENGINE_VER_KEY, remoteVer);
+        reapplyLiveEngineToActiveModel();
+        return Boolean(window.HKNavEngine);
+      } catch (_e) {
+        return Boolean(window.HKNavEngine);
+      }
+    }
+
+    // Auto-sync engine on load and whenever returning to 領航者
+    setTimeout(() => { syncLiveHkNavEngine(false); }, 300);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") syncLiveHkNavEngine(false);
+    });
+
     async function enrichEnglishEstatesAsync(model) {
       if (!model || !Array.isArray(model.allStops)) return;
       const targets = model.allStops.filter((s) => {
@@ -7293,12 +7370,31 @@
         if (!resolved || !hasCachedCoords) {
           zhEstateInFlight.add(cacheKey);
           try {
-            const fresh = await fetchHkZhEstateOnline(origLabel, isCustom ? origLabel : s.addr);
+            let fresh = null;
+            if (window.HKNavEngine && typeof window.HKNavEngine.resolveAsync === "function") {
+              try {
+                const engRes = await window.HKNavEngine.resolveAsync(isCustom ? origLabel : s.addr);
+                if (engRes && (engRes.canonical || engRes.exactCoords)) {
+                  fresh = {
+                    zh: engRes.canonical || "",
+                    lat: engRes.lat,
+                    lng: engRes.lng,
+                    place_id: engRes.place_id || "",
+                    fromHkNavEngine: true
+                  };
+                }
+              } catch (_e) {}
+            }
+            if (!fresh || (!fresh.zh && !Number.isFinite(fresh.lat))) {
+              fresh = await fetchHkZhEstateOnline(origLabel, isCustom ? origLabel : s.addr);
+            }
             if (fresh && (fresh.zh || (Number.isFinite(fresh.lat) && Number.isFinite(fresh.lng)))) {
               resolved = {
                 zh: fresh.zh || (resolved && resolved.zh) || "",
                 lat: Number.isFinite(fresh.lat) ? fresh.lat : (resolved ? resolved.lat : null),
                 lng: Number.isFinite(fresh.lng) ? fresh.lng : (resolved ? resolved.lng : null),
+                place_id: fresh.place_id || (resolved && resolved.place_id) || "",
+                fromHkNavEngine: Boolean(fresh.fromHkNavEngine)
               };
               ZH_ESTATE_CACHE[cacheKey] = resolved;
               if (!isCustom) ZH_ESTATE_CACHE[addrCacheKey] = resolved;
@@ -7313,14 +7409,16 @@
           const gotCoords = Number.isFinite(resolved.lat) && Number.isFinite(resolved.lng);
           const newLat = gotCoords ? resolved.lat : s.geo.lat;
           const newLng = gotCoords ? resolved.lng : s.geo.lng;
+          const applyEngineName = Boolean(!isCustom && resolved.fromHkNavEngine && resolved.zh && resolved.zh !== origLabel);
           const applyZh = Boolean(!isCustom && resolved.zh && !/[\u4e00-\u9fff]/.test(origLabel));
-          const finalLabel = applyZh ? resolved.zh : s.geo.label;
-          const finalQuery = applyZh ? resolved.zh : s.geo.query;
-          if (gotCoords || applyZh) {
-            s.geo = { ...s.geo, query: finalQuery, label: finalLabel, lat: newLat, lng: newLng, exactCoords: gotCoords || Boolean(s.geo.exactCoords) };
+          const finalLabel = (applyEngineName || applyZh) ? resolved.zh : s.geo.label;
+          const finalQuery = (applyEngineName || applyZh) ? resolved.zh : s.geo.query;
+          const finalPlaceId = resolved.place_id || s.geo.place_id || "";
+          if (gotCoords || applyZh || applyEngineName) {
+            s.geo = { ...s.geo, query: finalQuery, label: finalLabel, place_id: finalPlaceId, lat: newLat, lng: newLng, exactCoords: gotCoords || Boolean(s.geo.exactCoords) };
             if (!isCustom) s.origGeo = { ...s.geo };
             s.mapUrl = buildPinUrl(s.geo);
-            if (applyZh) {
+            if (applyZh && !resolved.fromHkNavEngine) {
               const mHouse = origLabel.trim().match(/^(\d+(?:-\d+)?[A-Za-z]?)\s+/);
               const zhWithNum = (mHouse && !/\d/.test(resolved.zh)) ? `${resolved.zh}${mHouse[1].toUpperCase()}號` : resolved.zh;
               s.geo.label = zhWithNum;
@@ -7359,6 +7457,24 @@
       let lat = 22.3964, lng = 114.1095;
       for (const g of HK_GAZETTEER) {
         if (g.keys.some((k) => low.includes(k))) { lat = g.lat; lng = g.lng; break; }
+      }
+
+      // 1.5) Live Shared HKNavEngine (auto-synced from hk-navigator)
+      if (window.HKNavEngine && typeof window.HKNavEngine.resolveSync === "function") {
+        try {
+          const eng = window.HKNavEngine.resolveSync(raw);
+          if (eng && eng.canonical) {
+            return {
+              query: eng.query || eng.canonical,
+              label: eng.label || eng.canonical,
+              place_id: eng.place_id || "",
+              lat: Number.isFinite(eng.lat) ? eng.lat : lat,
+              lng: Number.isFinite(eng.lng) ? eng.lng : lng,
+              exactCoords: Boolean(eng.exactCoords),
+              engineVer: window.HKNavEngine.version || ""
+            };
+          }
+        } catch (_e) {}
       }
 
       // 2) Clean noise
@@ -9446,13 +9562,25 @@
         stop.mapUrl = buildPinUrl(stop.geo);
         return;
       }
+      let engLat = null, engLng = null, engExact = false;
+      if (window.HKNavEngine && typeof window.HKNavEngine.resolveSync === "function") {
+        try {
+          const eng = window.HKNavEngine.resolveSync(clean);
+          if (eng && eng.canonical) {
+            clean = eng.canonical;
+            if (eng.exactCoords && Number.isFinite(eng.lat) && Number.isFinite(eng.lng)) {
+              engLat = eng.lat; engLng = eng.lng; engExact = true;
+            }
+          }
+        } catch (_e) {}
+      }
       const zhMapped = translateEstateNameToZh(clean);
       if (zhMapped) clean = zhMapped;
       const low = clean.toLowerCase();
       let place_id = "";
-      let lat = orig.lat;
-      let lng = orig.lng;
-      let matchedVerified = false;
+      let lat = engExact ? engLat : orig.lat;
+      let lng = engExact ? engLng : orig.lng;
+      let matchedVerified = engExact;
       for (const vp of VERIFIED_PLACES) {
         if (vp.keys.some((k) => low.includes(k)) || clean === vp.short || low === vp.name.toLowerCase()) {
           place_id = vp.place_id;
@@ -17971,7 +18099,7 @@
     })();
 
     // ===================== v12.94 Auto Update Detection, Floating Update Banner & One-Tap Refresh =====================
-    const APP_VERSION = "v12.94";
+    const APP_VERSION = "v12.95";
     (() => {
       try {
         const u = new URL(location.href);
