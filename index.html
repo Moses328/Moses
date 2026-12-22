@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v12.88)</title>
+  <title>領航者 (v12.89)</title>
   <script>
     (function () {
       try {
@@ -107,6 +107,36 @@
       gap: 10px;
     }
     .brand h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: 0.2px; }
+    .brand-refresh-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      border-radius: 8px;
+      padding: 2px 4px;
+      margin: -2px -4px;
+      transition: opacity 0.15s, background 0.15s;
+    }
+    .brand-refresh-trigger:active { opacity: 0.72; background: rgba(255, 255, 255, 0.12); }
+    .brand-ver {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #e2e8f0;
+      letter-spacing: 0.1px;
+    }
+    .brand-ver-ico { display: inline-block; transition: transform 0.3s; }
+    .brand-refresh-trigger.is-refreshing .brand-ver-ico { animation: brandSpin 0.8s linear infinite; }
+    @keyframes brandSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     .brand p { margin: 2px 0 0; font-size: 12.5px; color: #cbd5e1; }
     .badges-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .privacy-badge {
@@ -5470,7 +5500,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1>領航者 (v12.88)</h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v12.89，輕觸檢查並載入最新版本">領航者 <span class="brand-ver">v12.89 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -17588,6 +17618,62 @@
         if (mq.addEventListener) mq.addEventListener("change", onSysChange);
         else if (mq.addListener) mq.addListener(onSysChange);
       }
+    })();
+
+    // ===================== v12.89 One-Tap Version Check & Cache-Bypass Refresh (for iOS PWA) =====================
+    const APP_VERSION = "v12.89";
+    (() => {
+      try {
+        const u = new URL(location.href);
+        if (u.searchParams.has("_v")) {
+          u.searchParams.delete("_v");
+          history.replaceState(null, "", u.pathname + u.search + u.hash);
+        }
+      } catch (_e) {}
+
+      const trigger = document.getElementById("appVersionRefresh");
+      if (!trigger) return;
+      let refreshing = false;
+
+      async function checkAndReloadLatest() {
+        if (refreshing) return;
+        if (location.protocol === "file:") {
+          showToast(`目前版本 ${APP_VERSION}（本機檔案模式）`);
+          return;
+        }
+        refreshing = true;
+        trigger.classList.add("is-refreshing");
+        try { if (navigator.vibrate) navigator.vibrate(10); } catch (_e) {}
+        showToast("🔄 正在檢查並載入最新版本…");
+        try {
+          const ts = Date.now();
+          const res = await fetch(`./index.html?_v=${ts}`, { cache: "no-store" });
+          if (!res || !res.ok) throw new Error("HTTP " + (res ? res.status : "err"));
+          const html = await res.text();
+          const m = html.match(/<title>[^<]*?\((v[\d.]+)\)<\/title>/i);
+          const remoteVer = m ? m[1] : "";
+          if (remoteVer && remoteVer !== APP_VERSION) {
+            showToast(`✨ 發現新版本 ${remoteVer}，正在更新…`);
+          } else {
+            showToast(`✅ 已載入最新 ${remoteVer || APP_VERSION}，重新整理中…`);
+          }
+          const nextUrl = new URL(location.href);
+          nextUrl.searchParams.set("_v", String(ts));
+          setTimeout(() => { location.replace(nextUrl.toString()); }, 280);
+        } catch (_err) {
+          refreshing = false;
+          trigger.classList.remove("is-refreshing");
+          showToast("⚠️ 目前離線或未能連線，已保留現有畫面");
+        }
+      }
+
+      trigger.addEventListener("click", checkAndReloadLatest);
+      trigger.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          checkAndReloadLatest();
+        }
+      });
     })();
 
     scanAutoLayoutDomTools();
