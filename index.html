@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v12.96)</title>
+  <title>領航者 (v12.97)</title>
   <script>
     (function () {
       try {
@@ -462,6 +462,27 @@
       background: var(--navy);
       color: #fff;
       border-color: var(--navy);
+    }
+    .rc-node.rc-jump-btn {
+      font-family: inherit;
+      font-size: inherit;
+      line-height: inherit;
+      min-height: 28px;
+      padding: 4px 9px;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+      transition: transform 0.1s, border-color 0.15s, background 0.15s, color 0.15s;
+    }
+    .rc-node.rc-jump-btn:hover {
+      border-color: var(--blue);
+      background: #eff6ff;
+      color: var(--blue-dark);
+    }
+    .rc-node.rc-jump-btn:active {
+      transform: scale(0.95);
+      background: #dbeafe;
+      border-color: var(--blue);
     }
     .rc-node.is-done {
       background: #e5e7eb;
@@ -5029,6 +5050,15 @@
       border-color: #48484a;
       color: #f2f2f7;
     }
+    html[data-theme="dark"] .rc-node.rc-jump-btn {
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+    html[data-theme="dark"] .rc-node.rc-jump-btn:hover,
+    html[data-theme="dark"] .rc-node.rc-jump-btn:active {
+      background: #172554;
+      border-color: #3b82f6;
+      color: #93c5fd;
+    }
     html[data-theme="dark"] .rc-node.anchor {
       background: #0a84ff;
       border-color: #0a84ff;
@@ -5669,7 +5699,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v12.96，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v12.96 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v12.97，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v12.97 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -15175,9 +15205,9 @@
 
       const chainHtml = [
         `<span class="rc-node anchor">ATL</span>`,
-        ...activeStops.map((s) => `<span class="rc-arrow">→</span><span class="rc-node">#${s.seqNo} ${htmlEsc(s.geo.label)}</span>`),
+        ...activeStops.map((s) => `<span class="rc-arrow">→</span><button type="button" class="rc-node rc-jump-btn" data-rc-jump="${htmlEsc(s.key)}" title="點擊跳轉至 #${s.seqNo} ${htmlEsc(s.geo.label)}">#${s.seqNo} ${htmlEsc(s.geo.label)}</button>`),
         `<span class="rc-arrow">→</span><span class="rc-node anchor">清河邨</span>`,
-        ...(doneStops.length ? [`<span class="rc-arrow" style="margin-left:4px;">｜已完成：</span>`].concat(doneStops.map((s) => `<span class="rc-node is-done">#${s.seqNo} ${htmlEsc(s.geo.label)}</span>`)) : []),
+        ...(doneStops.length ? [`<span class="rc-arrow" style="margin-left:4px;">｜已完成：</span>`].concat(doneStops.map((s) => `<button type="button" class="rc-node rc-jump-btn is-done" data-rc-jump="${htmlEsc(s.key)}" title="點擊跳轉至已完成 #${s.seqNo} ${htmlEsc(s.geo.label)}">#${s.seqNo} ${htmlEsc(s.geo.label)}</button>`)) : []),
       ].join("");
       el.routeChain.innerHTML = chainHtml;
 
@@ -17083,6 +17113,41 @@
       return state.viewMode === "cards" ? el.mobileCards : el.excelBoard;
     }
 
+    function jumpToStopByKey(stopKey) {
+      if (!stopKey || !state.baseModel) return;
+      const findCard = () => {
+        const box = getActiveListContainer();
+        if (!box) return null;
+        try {
+          return box.querySelector(`[data-stop-card="1"][data-stop-key="${CSS.escape(stopKey)}"]`);
+        } catch (_e) {
+          for (const node of box.querySelectorAll('[data-stop-card="1"]')) {
+            if (node.getAttribute("data-stop-key") === stopKey) return node;
+          }
+          return null;
+        }
+      };
+      let card = findCard();
+      if (!card && (state.slotFilter !== "ALL" || state.svcFilter !== "ALL")) {
+        state.slotFilter = "ALL";
+        state.svcFilter = "ALL";
+        renderResultPanel();
+        card = findCard();
+      }
+      if (!card) return;
+      try { if (navigator.vibrate) navigator.vibrate(10); } catch (_e) {}
+      scrollTargetWithFlash(card);
+    }
+
+    if (el.routeChain) {
+      el.routeChain.addEventListener("click", (e) => {
+        const btn = e.target && e.target.closest ? e.target.closest("[data-rc-jump]") : null;
+        if (!btn) return;
+        const stopKey = btn.getAttribute("data-rc-jump");
+        if (stopKey) jumpToStopByKey(stopKey);
+      });
+    }
+
     el.jumpTopBtn.addEventListener("click", () => {
       if (!state.baseModel) return;
       const box = getActiveListContainer();
@@ -18128,8 +18193,8 @@
       }, { passive: false });
     })();
 
-    // ===================== v12.94 Auto Update Detection, Floating Update Banner & One-Tap Refresh =====================
-    const APP_VERSION = "v12.96";
+    // ===================== v12.97 Auto Update Detection, Floating Update Banner & One-Tap Refresh =====================
+    const APP_VERSION = "v12.97";
     (() => {
       try {
         const u = new URL(location.href);
