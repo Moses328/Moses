@@ -9711,35 +9711,7 @@
       cooldownTimer: null,
       teardownTimer: null,
       lastEndTs: 0,
-      keepAliveStream: null, // Persistent MediaStream to keep mic permission warm while tab is open
-      micPriming: false,
     };
-
-    function primePersistentMicStream() {
-      if (voiceEngine.keepAliveStream && voiceEngine.keepAliveStream.active) {
-        return Promise.resolve(voiceEngine.keepAliveStream);
-      }
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        return Promise.resolve(null);
-      }
-      if (voiceEngine.micPriming) return Promise.resolve(null);
-      voiceEngine.micPriming = true;
-      return navigator.mediaDevices.getUserMedia({ audio: true })
-        .then((stream) => {
-          voiceEngine.keepAliveStream = stream;
-          voiceEngine.micPriming = false;
-          stream.getTracks().forEach((tr) => {
-            tr.onended = () => {
-              if (voiceEngine.keepAliveStream === stream) voiceEngine.keepAliveStream = null;
-            };
-          });
-          return stream;
-        })
-        .catch(() => {
-          voiceEngine.micPriming = false;
-          return null;
-        });
-    }
 
     function cancelApptBlurRender() {
       if (apptBlurRenderTimer) { clearTimeout(apptBlurRenderTimer); apptBlurRenderTimer = null; }
@@ -10438,9 +10410,6 @@
       const prevSavedVal = state.apptMap.get(stopKey) || "";
       try { if (navigator.vibrate) navigator.vibrate(10); } catch (_e) {}
 
-      // Keep microphone permission stream warm during this session (helps avoid repeated browser prompts)
-      primePersistentMicStream();
-
       const req = { kind: "appt", stopKey, barEl, prevSavedVal, retryCount: 0 };
 
       // If previous native SpeechRecognition is still tearing down, queue behind its onend (max 280ms)
@@ -10505,8 +10474,6 @@
       const stop = state.baseModel ? state.baseModel.stopMap.get(stopKey) : null;
       const prevSavedVal = stop ? stop.geo.label : "";
       try { if (navigator.vibrate) navigator.vibrate(10); } catch (_e) {}
-
-      primePersistentMicStream();
 
       const req = { kind: "geo", stopKey, barEl: null, prevSavedVal, retryCount: 0 };
 
@@ -16528,13 +16495,10 @@
 
     el.gpsLocateBtn.addEventListener("click", () => requestCurrentGps(false));
 
-    // If geolocation / microphone permissions were already granted earlier, warm them silently on load
+    // If geolocation permission was already granted earlier, warm it silently on load (microphone is opened on-demand only)
     if (navigator.permissions && navigator.permissions.query) {
       navigator.permissions.query({ name: "geolocation" }).then((perm) => {
         if (perm && perm.state === "granted") requestCurrentGps(true);
-      }).catch(() => {});
-      navigator.permissions.query({ name: "microphone" }).then((perm) => {
-        if (perm && perm.state === "granted") primePersistentMicStream();
       }).catch(() => {});
     }
 
