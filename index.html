@@ -8690,7 +8690,7 @@
         if (!txt) return;
         let added = 0;
         // Scan P1-related blocks/arrays inside ikea_master_tool.html so we only pull P1 article numbers
-        const p1BlockRe = /(?:p1Data|P1_LIST|p1List|mustP1|必須\s*P1)[\s\S]{0,60000}?(?:\];|<\/section>|<\/div>\s*<!--|$)/gi;
+        const p1BlockRe = /(?:P1_DATA|p1Data|P1_LIST|p1List|mustP1|必須\s*P1)[\s\S]{0,60000}?(?:\];|<\/section>|<\/div>\s*<!--|$)/gi;
         const blocks = txt.match(p1BlockRe) || [];
         const scanTargets = blocks.length ? blocks : [];
         for (const blk of scanTargets) {
