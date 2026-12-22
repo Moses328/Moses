@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v12.97)</title>
+  <title>領航者 (v12.98)</title>
   <script>
     (function () {
       try {
@@ -5699,7 +5699,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v12.97，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v12.97 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v12.98，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v12.98 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -9705,10 +9705,6 @@
 
       renderResultPanel();
       enrichEnglishEstatesAsync(state.baseModel);
-      if (learnedInfo && learnedInfo.learned && typeof showToast === "function") {
-        const extra = autoUpdatedSiblings > 0 ? `・並同步修正同表 ${autoUpdatedSiblings} 站` : "";
-        showToast(`🧠 ${learnedInfo.summary}${extra}`);
-      }
       return clean;
     }
 
@@ -18194,7 +18190,7 @@
     })();
 
     // ===================== v12.97 Auto Update Detection, Floating Update Banner & One-Tap Refresh =====================
-    const APP_VERSION = "v12.97";
+    const APP_VERSION = "v12.98";
     (() => {
       try {
         const u = new URL(location.href);
