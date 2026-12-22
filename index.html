@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v12.93)</title>
+  <title>領航者 (v12.94)</title>
   <script>
     (function () {
       try {
@@ -3771,10 +3771,16 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 8px;
-      font-size: 14.5px;
+      margin-bottom: 10px;
+      font-size: 16px;
       font-weight: 800;
       color: var(--navy);
+      letter-spacing: 0.3px;
+    }
+    .h-cal-nav-title {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
     }
     .h-cal-grid {
       display: grid;
@@ -3789,15 +3795,16 @@
       padding: 3px 0;
     }
     .h-cal-cell {
-      min-height: 50px;
-      padding: 4px 3px;
-      border-radius: 8px;
+      min-height: 52px;
+      padding: 5px 3px;
+      border-radius: 9px;
       border: 1px solid #e2e8f0;
       background: #f8fafc;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
+      justify-content: flex-start;
+      gap: 3px;
       cursor: pointer;
       touch-action: manipulation;
     }
@@ -3810,35 +3817,47 @@
       border: 2px solid #2563eb;
       background: #eff6ff;
     }
+    .h-cal-cell.has-holiday,
     .h-cal-cell.has-hl {
-      background: #fef3c7;
-      border-color: #f59e0b;
+      background: #dc2626;
+      border-color: #b91c1c;
+      color: #ffffff;
+    }
+    .h-cal-cell.is-today.has-holiday,
+    .h-cal-cell.is-today.has-hl {
+      background: #dc2626;
+      border: 2px solid #2563eb;
+      box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.85);
     }
     .h-cal-cell.is-selected {
       box-shadow: 0 0 0 2px #0f2c4c;
     }
     .h-cal-day {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 800;
       color: #0f172a;
       line-height: 1.1;
     }
+    .h-cal-cell.has-holiday .h-cal-day,
+    .h-cal-cell.has-hl .h-cal-day {
+      color: #ffffff;
+    }
     .h-cal-tag {
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: 800;
-      padding: 1px 4px;
+      padding: 1px 5px;
       border-radius: 4px;
-      background: #e2e8f0;
-      color: #334155;
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
       max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      line-height: 1.2;
+      line-height: 1.25;
     }
     .h-cal-tag.is-hl {
-      background: #ea580c;
-      color: #ffffff;
+      background: rgba(255, 255, 255, 0.94);
+      color: #991b1b;
     }
     .h-empty-box {
       background: #ffffff;
@@ -5466,14 +5485,52 @@
       border-color: #48484a;
       color: #f2f2f7;
     }
+    html[data-theme="dark"] .h-cal-nav,
+    html[data-theme="dark"] .h-cal-nav-title {
+      color: #ffffff;
+    }
+    html[data-theme="dark"] .h-cal-dow {
+      color: #cbd5e1;
+    }
     html[data-theme="dark"] .h-cal-cell {
       background: #2c2c2e;
       border-color: #38383a;
     }
+    html[data-theme="dark"] .h-cal-cell.empty {
+      background: transparent;
+      border-color: transparent;
+    }
+    html[data-theme="dark"] .h-cal-cell.is-today {
+      background: #102a43;
+      border: 2px solid #3b82f6;
+    }
+    html[data-theme="dark"] .h-cal-cell.has-holiday,
+    html[data-theme="dark"] .h-cal-cell.has-hl {
+      background: #dc2626;
+      border-color: #ef4444;
+      color: #ffffff;
+    }
+    html[data-theme="dark"] .h-cal-cell.is-today.has-holiday,
+    html[data-theme="dark"] .h-cal-cell.is-today.has-hl {
+      background: #dc2626;
+      border: 2px solid #60a5fa;
+      box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.88);
+    }
+    html[data-theme="dark"] .h-cal-cell.is-selected {
+      box-shadow: 0 0 0 2px #ffffff;
+    }
     html[data-theme="dark"] .h-cal-day { color: #f2f2f7; }
+    html[data-theme="dark"] .h-cal-cell.has-holiday .h-cal-day,
+    html[data-theme="dark"] .h-cal-cell.has-hl .h-cal-day {
+      color: #ffffff;
+    }
     html[data-theme="dark"] .h-cal-tag {
-      background: #3a3a3c;
-      color: #e5e5ea;
+      background: rgba(0, 0, 0, 0.28);
+      color: #ffffff;
+    }
+    html[data-theme="dark"] .h-cal-tag.is-hl {
+      background: rgba(255, 255, 255, 0.94);
+      color: #991b1b;
     }
     html[data-theme="dark"] .h-truck-chip {
       background: #2c2c2e;
@@ -5612,7 +5669,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v12.93，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v12.93 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v12.94，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v12.94 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -8980,7 +9037,7 @@
       holidayHighlights: new Set(["727"]),
       holidaySearch: "",
       holidaySelectedTruck: "",
-      holidayView: "list",      // "list" | "cal"
+      holidayView: "cal",       // calendar-only layout
       holidayCalMonth: "",      // "YYYY-MM"
       holidayCalSelectedDate: "",
     };
@@ -15945,6 +16002,11 @@
       });
       const filteredTrucks = sortedTrucks.filter((t) => !q || t.toLowerCase().includes(q));
 
+      // Optional quick star/highlight toggle when a single non-727 truck is selected
+      const selStarHtml = (state.holidaySelectedTruck && !isTruck727(state.holidaySelectedTruck))
+        ? `<button type="button" class="h-hl-btn${isTruckHighlighted(state.holidaySelectedTruck) ? " is-on" : ""}" data-h-hl="${htmlEsc(state.holidaySelectedTruck)}" style="flex-shrink:0;">${isTruckHighlighted(state.holidaySelectedTruck) ? "⭐ 已醒目" : "☆ 醒目標記"}</button>`
+        : "";
+
       const chipsHtml =
         `<div class="holiday-chip-bar">` +
           `<button type="button" class="h-truck-chip${!state.holidaySelectedTruck ? " active" : ""}" data-hchip="">全部 (${filteredTrucks.length})</button>` +
@@ -15953,126 +16015,85 @@
             const act = state.holidaySelectedTruck === t;
             return `<button type="button" class="h-truck-chip${hl ? " is-hl" : ""}${act ? " active" : ""}" data-hchip="${htmlEsc(t)}">${hl ? "⭐ " : ""}${htmlEsc(t)}</button>`;
           }).join("") +
+          selStarHtml +
         `</div>`;
 
-      // 4) Main Body: List View or Calendar View
+      // 4) Main Body: Calendar-Only Layout (full-red fill on holiday cells)
       let mainViewHtml = "";
-      if (state.holidayView === "list") {
-        const displayTrucks = state.holidaySelectedTruck
-          ? filteredTrucks.filter((t) => t === state.holidaySelectedTruck)
-          : filteredTrucks;
-        if (!displayTrucks.length) {
-          mainViewHtml = `<div class="h-empty-box" style="padding:18px;">搵唔到符合「${htmlEsc(state.holidaySearch)}」嘅車號假期紀錄。</div>`;
-        } else {
-          mainViewHtml = displayTrucks.map((tk) => {
-            const st = getTruckHolidayStats(tk, data.entries);
-            const is727 = isTruck727(tk);
-            const isHl = isTruckHighlighted(tk);
-            const cdTag = st.daysLeft === 0
-              ? `<span class="mini-prog unload full">🎉 今日放假</span>`
-              : (st.daysLeft !== null
-                ? `<span class="mini-prog load">⏳ 仲有 ${st.daysLeft} 日</span>`
-                : `<span class="mini-prog exempt">已過完</span>`);
-            const hlBtn = is727
-              ? `<span class="h-hl-btn is-on" title="727 默認醒目標記">⭐ 默認醒目</span>`
-              : `<button type="button" class="h-hl-btn${isHl ? " is-on" : ""}" data-h-hl="${htmlEsc(tk)}">${isHl ? "⭐ 已醒目標記" : "☆ 加入醒目標記"}</button>`;
-            const datePills = st.all.map((e) => {
-              const dDiff = diffCalendarDays(today, e.date);
-              let pCls = "h-date-pill";
-              let relTxt = "";
-              if (dDiff === 0) { pCls += " is-today"; relTxt = "今日"; }
-              else if (dDiff === 1) { pCls += isHl ? " is-hl-item" : ""; relTxt = "明日"; }
-              else if (dDiff > 1) { pCls += isHl ? " is-hl-item" : ""; relTxt = `${dDiff}日後`; }
-              else { pCls += " is-past"; relTxt = "已過"; }
-              const typeSub = (e.type && e.type !== "放假") ? ` ${e.type}` : "";
-              return `<span class="${pCls}">${formatShortDateMd(e.date)} (${isoWeekdayZh(e.date)})${htmlEsc(typeSub)} <span class="h-date-rel">${relTxt}</span></span>`;
-            }).join("");
-
-            return `<div class="h-truck-card${isHl ? " is-hl" : ""}${is727 ? " is-727" : ""}" data-htruck-card="${htmlEsc(tk)}">` +
-              `<div class="h-truck-head">` +
-                `<div class="h-truck-title">` +
-                  `<span>${isHl ? "⭐ " : "🚚 "}${htmlEsc(tk)}</span>` +
-                  cdTag +
-                  `<span class="meta-tag">${st.all.length} 日</span>` +
-                `</div>` +
-                hlBtn +
-              `</div>` +
-              `<div class="h-dates-wrap">${datePills}</div>` +
-            `</div>`;
-          }).join("");
-        }
-      } else {
-        // Calendar View
-        const months = data.months && data.months.length ? data.months : [today.slice(0, 7)];
-        if (!state.holidayCalMonth || !months.includes(state.holidayCalMonth)) {
-          state.holidayCalMonth = months.includes(today.slice(0, 7)) ? today.slice(0, 7) : months[0];
-        }
-        const mIdx = months.indexOf(state.holidayCalMonth);
-        const [cy, cm] = state.holidayCalMonth.split("-").map(Number);
-        const firstDow = new Date(Date.UTC(cy, cm - 1, 1)).getUTCDay();
-        const daysInMonth = new Date(Date.UTC(cy, cm, 0)).getUTCDate();
-
-        const dayMap = new Map();
-        const visibleSet = new Set(state.holidaySelectedTruck ? [state.holidaySelectedTruck] : filteredTrucks);
-        for (const e of data.entries) {
-          if (!e.date.startsWith(state.holidayCalMonth + "-")) continue;
-          if (!visibleSet.has(e.truck)) continue;
-          if (!dayMap.has(e.date)) dayMap.set(e.date, []);
-          dayMap.get(e.date).push(e);
-        }
-
-        let cellsHtml = WK_ZH.map((w) => `<div class="h-cal-dow">${w}</div>`).join("");
-        for (let b = 0; b < firstDow; b++) cellsHtml += `<div class="h-cal-cell empty"></div>`;
-        for (let d = 1; d <= daysInMonth; d++) {
-          const iso = validIsoDate(cy, cm, d);
-          const list = dayMap.get(iso) || [];
-          const hlList = list.filter((x) => isTruckHighlighted(x.truck));
-          const cls = `h-cal-cell${iso === today ? " is-today" : ""}${hlList.length ? " has-hl" : ""}${state.holidayCalSelectedDate === iso ? " is-selected" : ""}`;
-          let tagsHtml = "";
-          if (hlList.length) {
-            tagsHtml += hlList.slice(0, 2).map((x) => `<span class="h-cal-tag is-hl">${htmlEsc(x.truck)}</span>`).join("");
-          }
-          const othersCnt = list.length - hlList.length;
-          if (othersCnt > 0) {
-            tagsHtml += `<span class="h-cal-tag">+${othersCnt}車</span>`;
-          }
-          cellsHtml += `<div class="${cls}" data-hcal-date="${iso}"><span class="h-cal-day">${d}</span>${tagsHtml}</div>`;
-        }
-
-        let selDetailHtml = "";
-        if (state.holidayCalSelectedDate && state.holidayCalSelectedDate.startsWith(state.holidayCalMonth + "-")) {
-          const selList = (dayMap.get(state.holidayCalSelectedDate) || []).slice().sort((a, b) => (isTruckHighlighted(a.truck) ? 0 : 1) - (isTruckHighlighted(b.truck) ? 0 : 1));
-          const selDate = state.holidayCalSelectedDate;
-          const dDiff = diffCalendarDays(today, selDate);
-          const relLbl = dDiff === 0 ? "今日" : (dDiff > 0 ? `${dDiff}日後` : `${Math.abs(dDiff)}日前`);
-          selDetailHtml =
-            `<div class="h-truck-card" style="margin-top:8px;">` +
-              `<div class="h-truck-head">` +
-                `<div class="h-truck-title">📅 ${selDate} (星期${isoWeekdayZh(selDate)}・${relLbl})</div>` +
-                `<span class="meta-tag">${selList.length} 車放假</span>` +
-              `</div>` +
-              `<div class="h-dates-wrap">` +
-                (selList.length
-                  ? selList.map((e) => {
-                      const hl = isTruckHighlighted(e.truck);
-                      return `<span class="h-date-pill${hl ? " is-hl-item" : ""}">${hl ? "⭐ " : ""}${htmlEsc(e.truck)}${e.type && e.type !== "放假" ? ` (${htmlEsc(e.type)})` : ""}</span>`;
-                    }).join("")
-                  : `<span style="font-size:12.5px;color:#64748b;">當日無符合篩選嘅放假車輛</span>`) +
-              `</div>` +
-            `</div>`;
-        }
-
-        mainViewHtml =
-          `<div class="h-cal-box">` +
-            `<div class="h-cal-nav">` +
-              `<button type="button" class="btn btn-outline btn-sm" id="hCalPrevBtn"${mIdx <= 0 ? " disabled" : ""}>◀ 上月</button>` +
-              `<span>${cy}年${cm}月</span>` +
-              `<button type="button" class="btn btn-outline btn-sm" id="hCalNextBtn"${mIdx >= months.length - 1 ? " disabled" : ""}>下月 ▶</button>` +
-            `</div>` +
-            `<div class="h-cal-grid">${cellsHtml}</div>` +
-          `</div>` +
-          selDetailHtml;
+      const months = data.months && data.months.length ? data.months : [today.slice(0, 7)];
+      if (!state.holidayCalMonth || !months.includes(state.holidayCalMonth)) {
+        state.holidayCalMonth = months.includes(today.slice(0, 7)) ? today.slice(0, 7) : months[0];
       }
+      const mIdx = months.indexOf(state.holidayCalMonth);
+      const [cy, cm] = state.holidayCalMonth.split("-").map(Number);
+      const firstDow = new Date(Date.UTC(cy, cm - 1, 1)).getUTCDay();
+      const daysInMonth = new Date(Date.UTC(cy, cm, 0)).getUTCDate();
+
+      const dayMap = new Map();
+      const visibleSet = new Set(state.holidaySelectedTruck ? [state.holidaySelectedTruck] : filteredTrucks);
+      for (const e of data.entries) {
+        if (!e.date.startsWith(state.holidayCalMonth + "-")) continue;
+        if (!visibleSet.has(e.truck)) continue;
+        if (!dayMap.has(e.date)) dayMap.set(e.date, []);
+        dayMap.get(e.date).push(e);
+      }
+
+      let cellsHtml = WK_ZH.map((w) => `<div class="h-cal-dow">${w}</div>`).join("");
+      for (let b = 0; b < firstDow; b++) cellsHtml += `<div class="h-cal-cell empty"></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = validIsoDate(cy, cm, d);
+        const list = dayMap.get(iso) || [];
+        const hasHoliday = list.length > 0;
+        const hlList = list.filter((x) => isTruckHighlighted(x.truck));
+        const otherList = list.filter((x) => !isTruckHighlighted(x.truck));
+        const cls = `h-cal-cell${iso === today ? " is-today" : ""}${hasHoliday ? " has-holiday" : ""}${hlList.length ? " has-hl" : ""}${state.holidayCalSelectedDate === iso ? " is-selected" : ""}`;
+        let tagsHtml = "";
+        if (hlList.length) {
+          tagsHtml += hlList.slice(0, 2).map((x) => `<span class="h-cal-tag is-hl">${htmlEsc(x.truck)}</span>`).join("");
+        }
+        if (otherList.length) {
+          if (!hlList.length && otherList.length <= 2) {
+            tagsHtml += otherList.map((x) => `<span class="h-cal-tag">${htmlEsc(x.truck)}</span>`).join("");
+          } else {
+            tagsHtml += `<span class="h-cal-tag">+${otherList.length}車</span>`;
+          }
+        }
+        cellsHtml += `<div class="${cls}" data-hcal-date="${iso}"><span class="h-cal-day">${d}</span>${tagsHtml}</div>`;
+      }
+
+      let selDetailHtml = "";
+      if (state.holidayCalSelectedDate && state.holidayCalSelectedDate.startsWith(state.holidayCalMonth + "-")) {
+        const selList = (dayMap.get(state.holidayCalSelectedDate) || []).slice().sort((a, b) => (isTruckHighlighted(a.truck) ? 0 : 1) - (isTruckHighlighted(b.truck) ? 0 : 1));
+        const selDate = state.holidayCalSelectedDate;
+        const dDiff = diffCalendarDays(today, selDate);
+        const relLbl = dDiff === 0 ? "今日" : (dDiff > 0 ? `${dDiff}日後` : `${Math.abs(dDiff)}日前`);
+        selDetailHtml =
+          `<div class="h-truck-card" style="margin-top:8px;">` +
+            `<div class="h-truck-head">` +
+              `<div class="h-truck-title">📅 ${selDate} (星期${isoWeekdayZh(selDate)}・${relLbl})</div>` +
+              `<span class="meta-tag">${selList.length} 車放假</span>` +
+            `</div>` +
+            `<div class="h-dates-wrap">` +
+              (selList.length
+                ? selList.map((e) => {
+                    const hl = isTruckHighlighted(e.truck);
+                    return `<span class="h-date-pill${hl ? " is-hl-item" : ""}">${hl ? "⭐ " : ""}${htmlEsc(e.truck)}${e.type && e.type !== "放假" ? ` (${htmlEsc(e.type)})` : ""}</span>`;
+                  }).join("")
+                : `<span style="font-size:12.5px;color:#64748b;">當日無符合篩選嘅放假車輛</span>`) +
+            `</div>` +
+          `</div>`;
+      }
+
+      mainViewHtml =
+        `<div class="h-cal-box">` +
+          `<div class="h-cal-nav">` +
+            `<button type="button" class="btn btn-outline btn-sm" id="hCalPrevBtn"${mIdx <= 0 ? " disabled" : ""}>◀ 上月</button>` +
+            `<span class="h-cal-nav-title">${cy}年${cm}月</span>` +
+            `<button type="button" class="btn btn-outline btn-sm" id="hCalNextBtn"${mIdx >= months.length - 1 ? " disabled" : ""}>下月 ▶</button>` +
+          `</div>` +
+          `<div class="h-cal-grid">${cellsHtml}</div>` +
+        `</div>` +
+        selDetailHtml;
 
       // Preserve #holidaySearchInp DOM node so iOS keyboard never resets from 123 back to ABC/Chinese while typing
       const existingShell = document.getElementById("holidayDynamicWrap");
@@ -16083,10 +16104,6 @@
         const controlsHtml =
           `<div class="holiday-controls">` +
             `<input id="holidaySearchInp" type="search" inputmode="text" enterkeyhint="search" class="holiday-search-inp" value="${htmlEsc(state.holidaySearch)}" placeholder="搜尋其他車號（例：727、728…）" autocomplete="off" autocorrect="off" autocapitalize="characters" />` +
-            `<div class="seg-group">` +
-              `<button type="button" class="seg-btn${state.holidayView === "list" ? " active" : ""}" data-hview="list">📋 列表</button>` +
-              `<button type="button" class="seg-btn${state.holidayView === "cal" ? " active" : ""}" data-hview="cal">🗓 月曆</button>` +
-            `</div>` +
           `</div>`;
 
         el.holidayContent.innerHTML =
@@ -16102,13 +16119,6 @@
             renderHolidayModal({ preserveInput: true });
           });
         }
-
-        el.holidayContent.querySelectorAll("[data-hview]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            state.holidayView = btn.getAttribute("data-hview") || "list";
-            renderHolidayModal({ preserveInput: true });
-          });
-        });
       } else {
         if (!preserveInput) {
           const impWrap = document.getElementById("holidayImportWrap");
@@ -16119,9 +16129,6 @@
             existingInput.value = state.holidaySearch;
           }
         }
-        el.holidayContent.querySelectorAll("[data-hview]").forEach((btn) => {
-          btn.classList.toggle("active", (btn.getAttribute("data-hview") || "list") === state.holidayView);
-        });
         el.holidayContent.querySelectorAll("[data-hcd-truck]").forEach((card) => {
           const tk = card.getAttribute("data-hcd-truck") || "";
           card.classList.toggle("is-selected", Boolean(tk && state.holidaySelectedTruck === tk));
@@ -16154,7 +16161,7 @@
               }
               const nextSel = (state.holidaySelectedTruck === tk) ? "" : tk;
               state.holidaySelectedTruck = nextSel;
-              if (nextSel && state.holidayView === "cal") {
+              if (nextSel) {
                 const st = getTruckHolidayStats(tk, data.entries);
                 const hasInCurMonth = st.all.some((e) => e.date.startsWith(state.holidayCalMonth + "-"));
                 if (!hasInCurMonth) {
@@ -16170,14 +16177,7 @@
                 requestAnimationFrame(() => {
                   const dyn = document.getElementById("holidayDynamicWrap");
                   if (!dyn) return;
-                  let targetEl = null;
-                  if (state.holidayView === "list") {
-                    for (const node of dyn.querySelectorAll("[data-htruck-card]")) {
-                      if (node.getAttribute("data-htruck-card") === tk) { targetEl = node; break; }
-                    }
-                  } else {
-                    targetEl = dyn.querySelector(".h-cal-box");
-                  }
+                  const targetEl = dyn.querySelector(".h-cal-box");
                   if (targetEl) {
                     targetEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
                     targetEl.classList.remove("jump-flash");
@@ -17970,8 +17970,8 @@
       }, { passive: false });
     })();
 
-    // ===================== v12.93 Auto Update Detection, Floating Update Banner & One-Tap Refresh =====================
-    const APP_VERSION = "v12.93";
+    // ===================== v12.94 Auto Update Detection, Floating Update Banner & One-Tap Refresh =====================
+    const APP_VERSION = "v12.94";
     (() => {
       try {
         const u = new URL(location.href);
