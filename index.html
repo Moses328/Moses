@@ -2,7 +2,7 @@
 <html lang="zh-HK">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v12.89)</title>
+  <title>領航者 (v12.90)</title>
   <script>
     (function () {
       try {
@@ -64,7 +64,7 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html { -webkit-text-size-adjust: 100%; }
+    html { -webkit-text-size-adjust: 100%; touch-action: pan-x pan-y; }
 
     body {
       margin: 0;
@@ -73,6 +73,7 @@
       color: var(--text);
       line-height: 1.45;
       -webkit-font-smoothing: antialiased;
+      touch-action: pan-x pan-y;
       padding-bottom: calc(28px + var(--safe-bottom));
     }
     body.has-sticky-bar { padding-bottom: calc(96px + var(--safe-bottom)); }
@@ -5500,7 +5501,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v12.89，輕觸檢查並載入最新版本">領航者 <span class="brand-ver">v12.89 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v12.90，輕觸檢查並載入最新版本">領航者 <span class="brand-ver">v12.90 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -7719,6 +7720,46 @@
       if (ssXml) {
         for (const el of parseXmlDoc(ssXml).getElementsByTagName("*")) if (el.localName === "si") ss.push(extractRichText(el));
       }
+      // Parse xl/styles.xml custom zero-pad number formats (e.g. 00000000 or 000.000.00) to preserve leading zeros
+      const xfZeroFmt = [];
+      const stylesXml = await zip.readText("xl/styles.xml");
+      if (stylesXml) {
+        try {
+          const sDoc = parseXmlDoc(stylesXml);
+          const customFmtMap = new Map();
+          for (const el of sDoc.getElementsByTagName("*")) {
+            if (el.localName === "numFmt") {
+              const fid = el.getAttribute("numFmtId");
+              const fcode = el.getAttribute("formatCode") || "";
+              if (fid != null && fcode) customFmtMap.set(fid, fcode);
+            }
+          }
+          for (const el of sDoc.getElementsByTagName("*")) {
+            if (el.localName === "cellXfs") {
+              for (const xf of el.children) {
+                if (xf.localName !== "xf") continue;
+                const fid = xf.getAttribute("numFmtId") || "0";
+                const rawCode = customFmtMap.get(fid) || "";
+                const mainSec = rawCode.split(";")[0].replace(/\[[^\]]*\]/g, "").replace(/"[^"]*"/g, "").replace(/\\/g, "").trim();
+                xfZeroFmt.push(mainSec);
+              }
+              break;
+            }
+          }
+        } catch (_e) {}
+      }
+      function applyExcelZeroPad(rawNumStr, styleIdx) {
+        if (styleIdx == null || !xfZeroFmt[styleIdx]) return rawNumStr;
+        const fmt = xfZeroFmt[styleIdx];
+        const cleanInt = String(rawNumStr || "").trim().replace(/\.0+$/, "");
+        if (!/^\d+$/.test(cleanInt)) return rawNumStr;
+        if (/^0{2,}$/.test(fmt)) return cleanInt.padStart(fmt.length, "0");
+        if (/^0{3}\.0{3}\.0{2}$/.test(fmt)) {
+          const d = cleanInt.padStart(8, "0");
+          return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 8)}`;
+        }
+        return rawNumStr;
+      }
       async function loadSheetRows(sheetObj) {
         const xml = await zip.readText(sheetObj.path); if (!xml) return [];
         const rows = [];
@@ -7731,6 +7772,8 @@
             const ref = cEl.getAttribute("r") || "", colIdx = ref ? colRefToIdx(ref) : nextCol;
             nextCol = colIdx + 1;
             const type = cEl.getAttribute("t") || "";
+            const sAttr = cEl.getAttribute("s");
+            const styleIdx = sAttr != null ? parseInt(sAttr, 10) : null;
             let vEl = null, isEl = null;
             for (const sub of cEl.children) { if (sub.localName === "v") vEl = sub; else if (sub.localName === "is") isEl = sub; }
             let val = "";
@@ -7738,7 +7781,7 @@
             else if (type === "inlineStr" && isEl) val = extractRichText(isEl);
             else if (type === "str" && vEl) val = vEl.textContent || "";
             else if (type === "b" && vEl) val = vEl.textContent === "1" ? "TRUE" : "FALSE";
-            else if (type !== "e" && vEl) val = vEl.textContent || "";
+            else if (type !== "e" && vEl) val = applyExcelZeroPad(vEl.textContent || "", Number.isFinite(styleIdx) ? styleIdx : null);
             rowArr[colIdx] = val;
           }
           rows.push({ excelRow: rowNum, cells: rowArr });
@@ -8009,7 +8052,19 @@
         const phone = cleanPhone(phoneRaw);
         const orderNo = getCell(cells, colMap, altMap, "orderNo");
         const addr = getCell(cells, colMap, altMap, "address");
-        const itemNo = getCell(cells, colMap, altMap, "itemNo");
+        const itemNoRaw = getCell(cells, colMap, altMap, "itemNo");
+        const itemNo = (() => {
+          const s = String(itemNoRaw == null ? "" : itemNoRaw).trim();
+          if (!s) return "";
+          const numClean = s.replace(/\.0+$/, "");
+          // Pure numeric 5–7 digit IKEA article code stripped of leading zeros by Excel (e.g. 522047 -> 00522047)
+          if (/^\d{5,7}$/.test(numClean)) return numClean.padStart(8, "0");
+          if (numClean !== s && /^\d{8}$/.test(numClean)) return numClean;
+          // Dotted IKEA article code missing leading zeros (e.g. 5.220.47 -> 005.220.47)
+          const dotM = s.match(/^(\d{1,2})\.(\d{3})\.(\d{2})$/);
+          if (dotM) return `${dotM[1].padStart(3, "0")}.${dotM[2]}.${dotM[3]}`;
+          return s;
+        })();
         const itemDesc = getCell(cells, colMap, altMap, "itemDesc");
         const svcInd = getCell(cells, colMap, altMap, "svcInd");
         const orderType = getCell(cells, colMap, altMap, "orderType");
@@ -9726,28 +9781,52 @@
     let apptFlashKey = "";
     let apptFlashClearTimer = null;
 
-    // ===================== v12.88 Bulletproof Native SpeechRecognition Lifecycle Engine =====================
-    // Fixes iOS Safari "only 1st recording recognizes" bug:
-    // - Never calls stop/abort re-entrantly inside onresult
-    // - Tracks native WebKit SpeechRecognition state until onend ACTUALLY fires (strong refs prevent premature GC)
-    // - Escalates stop to abort if iOS holds AVAudioEngine open
-    // - Queues next recording cleanly behind previous teardown + short iOS audio cooldown
-    // - Watchdog + auto-retry on aborted/audio-capture/silent-stall, plus visibilitychange cleanup after phone calls
+    // ===================== v12.90 Bulletproof On-Demand Native SpeechRecognition Lifecycle Engine =====================
+    // Fixes BOTH iOS Safari bugs at once:
+    // 1. Never opens microphone on page load & stops all tracks immediately when recording ends (no persistent orange dot / no paused music)
+    // 2. Acquires a short-lived session-scoped MediaStream ONLY during an active recording tap to keep iOS AVAudioSession awake (fixes WebKit Bug 317741 where 2nd+ recordings go silent)
     const voiceEngine = {
       nativeRec: null,
       nativeState: "idle", // "idle" | "starting" | "active" | "stopping"
       dyingRecs: new Set(),
-      pendingStart: null,  // { stopKey, barEl, prevSavedVal, retryCount }
+      pendingStart: null,  // { kind, stopKey, barEl, prevSavedVal, retryCount }
       cooldownTimer: null,
       teardownTimer: null,
       lastEndTs: 0,
+      sessionStream: null,
+      streamAcquireToken: 0,
+      streamReleaseTimer: null,
     };
+
+    function releaseSessionMicStream() {
+      voiceEngine.streamAcquireToken++;
+      if (voiceEngine.streamReleaseTimer) {
+        clearTimeout(voiceEngine.streamReleaseTimer);
+        voiceEngine.streamReleaseTimer = null;
+      }
+      if (voiceEngine.sessionStream) {
+        const s = voiceEngine.sessionStream;
+        voiceEngine.sessionStream = null;
+        try {
+          s.getTracks().forEach((tr) => {
+            try { tr.onended = null; } catch (_e) {}
+            try { tr.stop(); } catch (_e) {}
+          });
+        } catch (_e) {}
+      }
+      try {
+        if (navigator.audioSession && navigator.audioSession.type === "play-and-record") {
+          navigator.audioSession.type = "auto";
+        }
+      } catch (_e) {}
+    }
 
     function cancelApptBlurRender() {
       if (apptBlurRenderTimer) { clearTimeout(apptBlurRenderTimer); apptBlurRenderTimer = null; }
     }
 
     function clearPendingVoiceStart() {
+      voiceEngine.streamAcquireToken++;
       if (voiceEngine.cooldownTimer) { clearTimeout(voiceEngine.cooldownTimer); voiceEngine.cooldownTimer = null; }
       if (voiceEngine.pendingStart) {
         const ps = voiceEngine.pendingStart;
@@ -9759,6 +9838,9 @@
           const curSaved = state.apptMap.get(ps.stopKey) || ps.prevSavedVal || "";
           syncApptDomInPlace(ps.stopKey, curSaved, { flash: false, updatePill: true });
         }
+      }
+      if (!voiceRecState && voiceEngine.nativeState === "idle") {
+        releaseSessionMicStream();
       }
     }
 
@@ -10001,11 +10083,13 @@
         const nextReq = voiceEngine.pendingStart;
         voiceEngine.pendingStart = null;
         if (voiceEngine.cooldownTimer) clearTimeout(voiceEngine.cooldownTimer);
-        // Short 110ms cooldown lets iOS AVAudioSession finish deactivating before starting fresh recognizer
+        // Short 110ms cooldown lets iOS AVAudioSession settle before starting fresh recognizer
         voiceEngine.cooldownTimer = setTimeout(() => {
           voiceEngine.cooldownTimer = null;
           launchVoiceSession(nextReq);
         }, 110);
+      } else if (voiceEngine.nativeState === "idle" && !voiceRecState && !voiceEngine.pendingStart) {
+        releaseSessionMicStream();
       }
     }
 
@@ -10049,6 +10133,15 @@
         } else {
           releaseNativeRecognizer(session.rec, stopMode, session);
         }
+        if (!voiceEngine.pendingStart) {
+          if (voiceEngine.streamReleaseTimer) clearTimeout(voiceEngine.streamReleaseTimer);
+          voiceEngine.streamReleaseTimer = setTimeout(() => {
+            voiceEngine.streamReleaseTimer = null;
+            if (!voiceRecState && !voiceEngine.pendingStart) releaseSessionMicStream();
+          }, 850);
+        }
+      } else if (!voiceEngine.pendingStart) {
+        releaseSessionMicStream();
       }
     }
 
@@ -10060,6 +10153,7 @@
         if (abortWithoutCommit && voiceEngine.nativeRec && voiceEngine.nativeState !== "idle") {
           releaseNativeRecognizer(voiceEngine.nativeRec, "abort");
         }
+        if (abortWithoutCommit || !voiceEngine.pendingStart) releaseSessionMicStream();
         syncVoiceRecVisuals();
         return;
       }
@@ -10080,6 +10174,7 @@
         }
         syncVoiceRecVisuals();
         if (cur.rec && !cur.nativeEnded) releaseNativeRecognizer(cur.rec, "abort", cur);
+        releaseSessionMicStream();
         return;
       }
       // Manual tap on ⏹: if already captured time, finalize immediately; otherwise stop gracefully & capture trailing result
@@ -10343,6 +10438,7 @@
           if (voiceRecState === session) voiceRecState = null;
           syncVoiceRecVisuals();
           if (!isGeo) syncApptDomInPlace(stopKey, prevSavedVal, { flash: false });
+          if (!voiceEngine.pendingStart) releaseSessionMicStream();
           if (code === "not-allowed" || code === "service-not-allowed") {
             showToast(isGeo ? "請允許咪高峰權限，或點一下「定位屋苑」手動輸入" : "請允許咪高峰／語音識別權限，或直接撳框用鍵盤🎤講時間");
           } else if (code === "no-speech") {
@@ -10357,10 +10453,12 @@
           clearVoiceTimers(session);
           const elapsed = Date.now() - session.startedAt;
 
-          // iOS Safari quirk: premature immediate onend (<380ms) with zero speech on 2nd start -> auto-retry cleanly!
+          // iOS Safari quirk: premature immediate onend (<380ms) with zero speech -> auto-retry while keeping sessionStream warm!
           if (!session.committed && !session.stopping && !session.hasNewCapture && !session.lastTranscript && elapsed < 380) {
-            onNativeRecEnded(rec);
-            if (scheduleVoiceRetry(session, "premature-end")) return;
+            if (scheduleVoiceRetry(session, "premature-end")) {
+              onNativeRecEnded(rec);
+              return;
+            }
           }
 
           if (!session.committed) {
@@ -10387,6 +10485,7 @@
           }, 240);
           return;
         }
+        releaseSessionMicStream();
         if (isGeo) {
           state.editingGeoStopKey = stopKey;
           renderResultPanel();
@@ -10406,6 +10505,91 @@
           showToast("無法啟動網頁錄音，請直接用鍵盤🎤講時間（會自動覆蓋舊時間）");
         }
       }
+    }
+
+    function dispatchVoiceRequest(req) {
+      // If previous native SpeechRecognition is still tearing down, queue behind its onend (max 280ms)
+      if (voiceEngine.nativeState !== "idle" && voiceEngine.nativeRec) {
+        voiceEngine.pendingStart = req;
+        syncVoiceRecVisuals();
+        releaseNativeRecognizer(voiceEngine.nativeRec, "abort");
+        if (voiceEngine.teardownTimer) clearTimeout(voiceEngine.teardownTimer);
+        voiceEngine.teardownTimer = setTimeout(() => {
+          voiceEngine.teardownTimer = null;
+          if (voiceEngine.pendingStart === req) onNativeRecEnded(voiceEngine.nativeRec);
+        }, 280);
+        return;
+      }
+
+      // Enforce short 150ms post-onend cooldown so iOS AVAudioSession is 100% ready for next recording
+      const sinceEnd = Date.now() - voiceEngine.lastEndTs;
+      if (voiceEngine.lastEndTs > 0 && sinceEnd < 150) {
+        voiceEngine.pendingStart = req;
+        syncVoiceRecVisuals();
+        if (voiceEngine.cooldownTimer) clearTimeout(voiceEngine.cooldownTimer);
+        voiceEngine.cooldownTimer = setTimeout(() => {
+          voiceEngine.cooldownTimer = null;
+          if (voiceEngine.pendingStart === req) {
+            voiceEngine.pendingStart = null;
+            launchVoiceSession(req);
+          }
+        }, 150 - sinceEnd);
+        return;
+      }
+
+      if (voiceEngine.pendingStart === req) voiceEngine.pendingStart = null;
+      launchVoiceSession(req);
+    }
+
+    function acquireSessionMicAndStart(req) {
+      if (voiceEngine.streamReleaseTimer) {
+        clearTimeout(voiceEngine.streamReleaseTimer);
+        voiceEngine.streamReleaseTimer = null;
+      }
+      voiceEngine.pendingStart = req;
+      if (req.kind !== "geo") syncApptDomInPlace(req.stopKey, "", { flash: false, updatePill: false });
+      syncVoiceRecVisuals();
+
+      // Already holding an active session stream (e.g. direct switch from another stop) -> launch right away
+      if (voiceEngine.sessionStream && voiceEngine.sessionStream.active) {
+        dispatchVoiceRequest(req);
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        dispatchVoiceRequest(req);
+        return;
+      }
+
+      const tok = ++voiceEngine.streamAcquireToken;
+      try {
+        if (navigator.audioSession) navigator.audioSession.type = "play-and-record";
+      } catch (_e) {}
+
+      navigator.mediaDevices.getUserMedia({ audio: true })
+        .then((stream) => {
+          if (tok !== voiceEngine.streamAcquireToken || voiceEngine.pendingStart !== req) {
+            try { stream.getTracks().forEach((tr) => tr.stop()); } catch (_e) {}
+            return;
+          }
+          voiceEngine.sessionStream = stream;
+          stream.getTracks().forEach((tr) => {
+            tr.onended = () => {
+              if (voiceEngine.sessionStream === stream) voiceEngine.sessionStream = null;
+            };
+          });
+          dispatchVoiceRequest(req);
+        })
+        .catch((err) => {
+          if (tok !== voiceEngine.streamAcquireToken || voiceEngine.pendingStart !== req) return;
+          if (err && (err.name === "NotAllowedError" || err.name === "PermissionDeniedError")) {
+            clearPendingVoiceStart();
+            syncVoiceRecVisuals();
+            showToast(req.kind === "geo" ? "請允許咪高峰權限，或點一下「定位屋苑」手動輸入" : "請允許咪高峰／語音識別權限，或直接撳框用鍵盤🎤講時間");
+            return;
+          }
+          dispatchVoiceRequest(req);
+        });
     }
 
     function toggleApptVoiceRecord(stopKey, barEl) {
@@ -10429,52 +10613,37 @@
         return;
       }
 
-      // If another card was recording, commit its captured speech & cleanly stop its native recognizer first
-      if (voiceRecState) {
-        if (voiceRecState.hasNewCapture) finalizeVoiceSession(voiceRecState, { stopMode: "abort" });
-        else stopActiveVoiceRec(true);
-      } else {
-        clearPendingVoiceStart();
-      }
-
       const prevSavedVal = state.apptMap.get(stopKey) || "";
       try { if (navigator.vibrate) navigator.vibrate(10); } catch (_e) {}
 
       const req = { kind: "appt", stopKey, barEl, prevSavedVal, retryCount: 0 };
 
-      // If previous native SpeechRecognition is still tearing down, queue behind its onend (max 280ms)
-      if (voiceEngine.nativeState !== "idle" && voiceEngine.nativeRec) {
+      // If another card was recording, queue req first so sessionStream stays warm across the switch
+      if (voiceRecState) {
         voiceEngine.pendingStart = req;
-        syncApptDomInPlace(stopKey, "", { flash: false, updatePill: false });
-        syncVoiceRecVisuals();
-        releaseNativeRecognizer(voiceEngine.nativeRec, "abort");
-        if (voiceEngine.teardownTimer) clearTimeout(voiceEngine.teardownTimer);
-        voiceEngine.teardownTimer = setTimeout(() => {
-          voiceEngine.teardownTimer = null;
-          if (voiceEngine.pendingStart === req) onNativeRecEnded(voiceEngine.nativeRec);
-        }, 280);
-        return;
-      }
-
-      // Enforce tiny 150ms post-onend cooldown so iOS AVAudioSession is 100% ready for next recording
-      const sinceEnd = Date.now() - voiceEngine.lastEndTs;
-      if (voiceEngine.lastEndTs > 0 && sinceEnd < 150) {
-        voiceEngine.pendingStart = req;
-        syncApptDomInPlace(stopKey, "", { flash: false, updatePill: false });
-        syncVoiceRecVisuals();
-        if (voiceEngine.cooldownTimer) clearTimeout(voiceEngine.cooldownTimer);
-        voiceEngine.cooldownTimer = setTimeout(() => {
-          voiceEngine.cooldownTimer = null;
-          if (voiceEngine.pendingStart === req) {
-            voiceEngine.pendingStart = null;
-            launchVoiceSession(req);
+        if (voiceRecState.hasNewCapture) finalizeVoiceSession(voiceRecState, { stopMode: "abort" });
+        else {
+          const oldCur = voiceRecState;
+          clearVoiceTimers(oldCur);
+          oldCur.committed = true;
+          voiceRecState = null;
+          if (oldCur.kind === "geo") {
+            const st = state.baseModel ? state.baseModel.stopMap.get(oldCur.stopKey) : null;
+            if (st) syncGeoDomPreview(oldCur.stopKey, st.geo.label);
+          } else {
+            const fb = oldCur.prevSavedVal || "";
+            if (fb) state.apptMap.set(oldCur.stopKey, fb);
+            else state.apptMap.delete(oldCur.stopKey);
+            saveApptMap();
+            syncApptDomInPlace(oldCur.stopKey, fb, { flash: false });
           }
-        }, 150 - sinceEnd);
-        return;
+          if (oldCur.rec && !oldCur.nativeEnded) releaseNativeRecognizer(oldCur.rec, "abort", oldCur);
+        }
+      } else {
+        clearPendingVoiceStart();
       }
 
-      // Native engine is 100% idle -> launch SYNCHRONOUSLY inside user tap gesture!
-      launchVoiceSession(req);
+      acquireSessionMicAndStart(req);
     }
 
     function toggleGeoVoiceRecord(stopKey) {
@@ -10494,58 +10663,50 @@
         return;
       }
 
-      if (voiceRecState) {
-        if (voiceRecState.hasNewCapture) finalizeVoiceSession(voiceRecState, { stopMode: "abort" });
-        else stopActiveVoiceRec(true);
-      } else {
-        clearPendingVoiceStart();
-      }
-
       const stop = state.baseModel ? state.baseModel.stopMap.get(stopKey) : null;
       const prevSavedVal = stop ? stop.geo.label : "";
       try { if (navigator.vibrate) navigator.vibrate(10); } catch (_e) {}
 
       const req = { kind: "geo", stopKey, barEl: null, prevSavedVal, retryCount: 0 };
 
-      if (voiceEngine.nativeState !== "idle" && voiceEngine.nativeRec) {
+      if (voiceRecState) {
         voiceEngine.pendingStart = req;
-        syncVoiceRecVisuals();
-        releaseNativeRecognizer(voiceEngine.nativeRec, "abort");
-        if (voiceEngine.teardownTimer) clearTimeout(voiceEngine.teardownTimer);
-        voiceEngine.teardownTimer = setTimeout(() => {
-          voiceEngine.teardownTimer = null;
-          if (voiceEngine.pendingStart === req) onNativeRecEnded(voiceEngine.nativeRec);
-        }, 280);
-        return;
-      }
-
-      const sinceEnd = Date.now() - voiceEngine.lastEndTs;
-      if (voiceEngine.lastEndTs > 0 && sinceEnd < 150) {
-        voiceEngine.pendingStart = req;
-        syncVoiceRecVisuals();
-        if (voiceEngine.cooldownTimer) clearTimeout(voiceEngine.cooldownTimer);
-        voiceEngine.cooldownTimer = setTimeout(() => {
-          voiceEngine.cooldownTimer = null;
-          if (voiceEngine.pendingStart === req) {
-            voiceEngine.pendingStart = null;
-            launchVoiceSession(req);
+        if (voiceRecState.hasNewCapture) finalizeVoiceSession(voiceRecState, { stopMode: "abort" });
+        else {
+          const oldCur = voiceRecState;
+          clearVoiceTimers(oldCur);
+          oldCur.committed = true;
+          voiceRecState = null;
+          if (oldCur.kind === "geo") {
+            const st = state.baseModel ? state.baseModel.stopMap.get(oldCur.stopKey) : null;
+            if (st) syncGeoDomPreview(oldCur.stopKey, st.geo.label);
+          } else {
+            const fb = oldCur.prevSavedVal || "";
+            if (fb) state.apptMap.set(oldCur.stopKey, fb);
+            else state.apptMap.delete(oldCur.stopKey);
+            saveApptMap();
+            syncApptDomInPlace(oldCur.stopKey, fb, { flash: false });
           }
-        }, 150 - sinceEnd);
-        return;
+          if (oldCur.rec && !oldCur.nativeEnded) releaseNativeRecognizer(oldCur.rec, "abort", oldCur);
+        }
+      } else {
+        clearPendingVoiceStart();
       }
 
-      launchVoiceSession(req);
+      acquireSessionMicAndStart(req);
     }
 
-    // Reset speech engine cleanly if user switches to Phone app (after tel: call) or backgrounds Safari
+    // Reset speech engine & release mic immediately if user switches to Phone app (after tel: call) or backgrounds Safari
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
         if (voiceRecState && voiceRecState.hasNewCapture) finalizeVoiceSession(voiceRecState, { stopMode: "abort" });
         else stopActiveVoiceRec(true);
+        releaseSessionMicStream();
       }
     });
     window.addEventListener("pagehide", () => {
       stopActiveVoiceRec(true);
+      releaseSessionMicStream();
     });
 
     function renderApptBarHtml(stop, { compact = false, isDone = false } = {}) {
@@ -13917,7 +14078,7 @@
           const st = doc.createElement("style");
           st.id = "momo-embed-ios-fix";
           st.textContent =
-            "html, body { height: 100% !important; margin: 0 !important; -webkit-text-size-adjust: 100%; }" +
+            "html, body { height: 100% !important; margin: 0 !important; -webkit-text-size-adjust: 100%; touch-action: pan-x pan-y !important; }" +
             "header, .header, .topbar, .app-header, .top-header { padding-top: 10px !important; top: 0 !important; }" +
             "input, textarea, select { font-size: 16px !important; line-height: 1.35 !important; }" +
             "input:focus, textarea:focus { scroll-margin-top: 12px; }";
@@ -13925,6 +14086,13 @@
         }
         if (!doc._momoFocusBound) {
           doc._momoFocusBound = true;
+          const blockIframeZoom = (e) => { if (e && e.cancelable) e.preventDefault(); };
+          doc.addEventListener("gesturestart", blockIframeZoom, { passive: false });
+          doc.addEventListener("gesturechange", blockIframeZoom, { passive: false });
+          doc.addEventListener("gestureend", blockIframeZoom, { passive: false });
+          doc.addEventListener("touchmove", (e) => {
+            if (e.touches && e.touches.length > 1 && e.cancelable) e.preventDefault();
+          }, { passive: false });
           doc.addEventListener("focusin", () => {
             setTimeout(() => {
               syncEmbeddedModalViewport();
@@ -17620,8 +17788,24 @@
       }
     })();
 
-    // ===================== v12.89 One-Tap Version Check & Cache-Bypass Refresh (for iOS PWA) =====================
-    const APP_VERSION = "v12.89";
+    // ===================== v12.90 Lock App Zoom (Prevent Accidental Pinch / Double-Tap Zoom on iOS) =====================
+    (() => {
+      const preventZoom = (e) => { if (e && e.cancelable) e.preventDefault(); };
+      document.addEventListener("gesturestart", preventZoom, { passive: false });
+      document.addEventListener("gesturechange", preventZoom, { passive: false });
+      document.addEventListener("gestureend", preventZoom, { passive: false });
+      document.addEventListener("touchmove", (e) => {
+        if (e.touches && e.touches.length > 1 && e.cancelable) e.preventDefault();
+      }, { passive: false });
+      document.addEventListener("dblclick", (e) => {
+        if (!e.target || !e.target.closest("input, textarea, select")) {
+          if (e.cancelable) e.preventDefault();
+        }
+      }, { passive: false });
+    })();
+
+    // ===================== v12.90 One-Tap Version Check & Cache-Bypass Refresh (for iOS PWA) =====================
+    const APP_VERSION = "v12.90";
     (() => {
       try {
         const u = new URL(location.href);
