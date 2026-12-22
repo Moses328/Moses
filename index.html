@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v12.91)</title>
+  <title>領航者 (v12.92)</title>
   <script>
     (function () {
       try {
@@ -136,8 +136,91 @@
       letter-spacing: 0.1px;
     }
     .brand-ver-ico { display: inline-block; transition: transform 0.3s; }
+    .brand-ver-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #4ade80;
+      box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.28);
+      flex-shrink: 0;
+    }
     .brand-refresh-trigger.is-refreshing .brand-ver-ico { animation: brandSpin 0.8s linear infinite; }
     @keyframes brandSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .app-update-banner {
+      position: fixed;
+      top: calc(10px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10050;
+      width: min(calc(100vw - 20px), 520px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #0f2c4c;
+      color: #ffffff;
+      border: 1px solid rgba(147, 197, 253, 0.45);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.35);
+      animation: updateBannerIn 0.22s ease-out;
+    }
+    html[data-theme="dark"] .app-update-banner {
+      background: #111827;
+      border-color: rgba(74, 222, 128, 0.45);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    }
+    .app-update-banner.hidden { display: none !important; }
+    .app-update-msg {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.35;
+      min-width: 0;
+    }
+    .app-update-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .app-update-btn {
+      font-family: inherit;
+      border: none;
+      border-radius: 9px;
+      padding: 6px 12px;
+      min-height: 34px;
+      font-size: 12.5px;
+      font-weight: 800;
+      background: #22c55e;
+      color: #052e16;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+    .app-update-btn:active { opacity: 0.82; }
+    .app-update-icon-btn {
+      font-family: inherit;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 9px;
+      min-width: 32px;
+      min-height: 34px;
+      padding: 0 8px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .app-update-icon-btn:active { opacity: 0.78; }
+    @keyframes updateBannerIn {
+      from { opacity: 0; transform: translate(-50%, -10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
     .brand p { margin: 2px 0 0; font-size: 12.5px; color: #cbd5e1; }
     .badges-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .privacy-badge {
@@ -5501,7 +5584,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v12.91，輕觸檢查並載入最新版本">領航者 <span class="brand-ver">v12.91 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v12.92，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v12.92 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -5515,6 +5598,18 @@
       </div>
     </div>
   </header>
+
+  <div id="appUpdateBanner" class="app-update-banner hidden" role="status" aria-live="polite">
+    <div class="app-update-msg">
+      <span>✨</span>
+      <span id="appUpdateText">發現新版本已部署完成</span>
+    </div>
+    <div class="app-update-actions">
+      <button id="appUpdateNotifyBtn" type="button" class="app-update-icon-btn hidden" title="開啟瀏覽器更新通知" aria-label="開啟瀏覽器更新通知">🔔</button>
+      <button id="appUpdateNowBtn" type="button" class="app-update-btn">立即更新</button>
+      <button id="appUpdateDismissBtn" type="button" class="app-update-icon-btn" title="稍後再更新" aria-label="稍後再更新">✕</button>
+    </div>
+  </div>
 
   <main class="container">
     <!-- Step 1: Upload -->
@@ -17806,8 +17901,8 @@
       }, { passive: false });
     })();
 
-    // ===================== v12.91 One-Tap Version Check & Cache-Bypass Refresh (for iOS PWA) =====================
-    const APP_VERSION = "v12.91";
+    // ===================== v12.92 Auto Update Detection, Floating Update Banner & One-Tap Refresh =====================
+    const APP_VERSION = "v12.92";
     (() => {
       try {
         const u = new URL(location.href);
@@ -17818,8 +17913,102 @@
       } catch (_e) {}
 
       const trigger = document.getElementById("appVersionRefresh");
+      const verDot = document.getElementById("appVerDot");
+      const banner = document.getElementById("appUpdateBanner");
+      const bannerText = document.getElementById("appUpdateText");
+      const updateNowBtn = document.getElementById("appUpdateNowBtn");
+      const notifyBtn = document.getElementById("appUpdateNotifyBtn");
+      const dismissBtn = document.getElementById("appUpdateDismissBtn");
       if (!trigger) return;
+
       let refreshing = false;
+      let checking = false;
+      let lastAutoCheckTs = 0;
+      let latestDetectedVer = "";
+      let dismissedVer = "";
+      let systemNotifiedVer = "";
+
+      function parseVerParts(v) {
+        const m = String(v || "").match(/v?(\d+)(?:\.(\d+))?(?:\.(\d+))?/i);
+        if (!m) return null;
+        return [parseInt(m[1] || "0", 10), parseInt(m[2] || "0", 10), parseInt(m[3] || "0", 10)];
+      }
+
+      function isRemoteVersionNewer(remoteVer, localVer) {
+        const r = parseVerParts(remoteVer);
+        const l = parseVerParts(localVer);
+        if (!r || !l) return false;
+        for (let i = 0; i < 3; i++) {
+          if (r[i] !== l[i]) return r[i] > l[i];
+        }
+        return false;
+      }
+
+      async function fetchRemoteVersion() {
+        const ts = Date.now();
+        const res = await fetch(`./index.html?_v=${ts}`, { cache: "no-store" });
+        if (!res || !res.ok) throw new Error("HTTP " + (res ? res.status : "err"));
+        const html = await res.text();
+        const m = html.match(/<title>[^<]*?\((v[\d.]+)\)<\/title>/i);
+        return { remoteVer: m ? m[1] : "", ts };
+      }
+
+      function reloadWithCacheBust(ts) {
+        const nextUrl = new URL(location.href);
+        nextUrl.searchParams.set("_v", String(ts || Date.now()));
+        location.replace(nextUrl.toString());
+      }
+
+      function showUpdateBanner(remoteVer) {
+        latestDetectedVer = remoteVer;
+        if (verDot) verDot.classList.remove("hidden");
+        if (banner && dismissedVer !== remoteVer) {
+          if (bannerText) bannerText.textContent = `新版本 ${remoteVer} 已部署完成`;
+          if (notifyBtn) {
+            const canAskNotify = typeof Notification !== "undefined" && Notification.permission === "default";
+            notifyBtn.classList.toggle("hidden", !canAskNotify);
+          }
+          banner.classList.remove("hidden");
+        }
+        // If user enabled browser Notifications and isn't currently looking at this tab, send a system notification
+        try {
+          if (
+            typeof Notification !== "undefined" &&
+            Notification.permission === "granted" &&
+            document.hidden &&
+            systemNotifiedVer !== remoteVer
+          ) {
+            systemNotifiedVer = remoteVer;
+            const n = new Notification("領航者新版本已部署完成", {
+              body: `最新版本 ${remoteVer} 已上線，點此返回一鍵更新`,
+              icon: "./icon-192.png",
+              tag: "navigator-app-update",
+            });
+            n.onclick = () => {
+              try { window.focus(); } catch (_e) {}
+              try { n.close(); } catch (_e) {}
+            };
+          }
+        } catch (_e) {}
+      }
+
+      async function silentCheckForUpdate(force = false) {
+        if (refreshing || checking || location.protocol === "file:") return;
+        const now = Date.now();
+        if (!force && now - lastAutoCheckTs < 15000) return;
+        lastAutoCheckTs = now;
+        checking = true;
+        try {
+          const { remoteVer } = await fetchRemoteVersion();
+          if (remoteVer && isRemoteVersionNewer(remoteVer, APP_VERSION)) {
+            showUpdateBanner(remoteVer);
+          }
+        } catch (_e) {
+          // Silent on offline / transient network errors
+        } finally {
+          checking = false;
+        }
+      }
 
       async function checkAndReloadLatest() {
         if (refreshing) return;
@@ -17832,20 +18021,13 @@
         try { if (navigator.vibrate) navigator.vibrate(10); } catch (_e) {}
         showToast("🔄 正在檢查並載入最新版本…");
         try {
-          const ts = Date.now();
-          const res = await fetch(`./index.html?_v=${ts}`, { cache: "no-store" });
-          if (!res || !res.ok) throw new Error("HTTP " + (res ? res.status : "err"));
-          const html = await res.text();
-          const m = html.match(/<title>[^<]*?\((v[\d.]+)\)<\/title>/i);
-          const remoteVer = m ? m[1] : "";
+          const { remoteVer, ts } = await fetchRemoteVersion();
           if (remoteVer && remoteVer !== APP_VERSION) {
             showToast(`✨ 發現新版本 ${remoteVer}，正在更新…`);
           } else {
             showToast(`✅ 已載入最新 ${remoteVer || APP_VERSION}，重新整理中…`);
           }
-          const nextUrl = new URL(location.href);
-          nextUrl.searchParams.set("_v", String(ts));
-          setTimeout(() => { location.replace(nextUrl.toString()); }, 280);
+          setTimeout(() => reloadWithCacheBust(ts), 260);
         } catch (_err) {
           refreshing = false;
           trigger.classList.remove("is-refreshing");
@@ -17860,6 +18042,37 @@
           checkAndReloadLatest();
         }
       });
+
+      if (updateNowBtn) {
+        updateNowBtn.addEventListener("click", checkAndReloadLatest);
+      }
+      if (dismissBtn && banner) {
+        dismissBtn.addEventListener("click", () => {
+          dismissedVer = latestDetectedVer || "__dismissed__";
+          banner.classList.add("hidden");
+        });
+      }
+      if (notifyBtn) {
+        notifyBtn.addEventListener("click", async () => {
+          if (typeof Notification === "undefined" || !Notification.requestPermission) return;
+          try {
+            const perm = await Notification.requestPermission();
+            notifyBtn.classList.add("hidden");
+            if (perm === "granted") showToast("🔔 已開啟更新通知提醒");
+            else showToast("已保持只於 App 內彈出更新提示");
+          } catch (_e) {
+            notifyBtn.classList.add("hidden");
+          }
+        });
+      }
+
+      // Auto-check on startup, when returning to app/tab, on reconnect, and periodically (90s)
+      setTimeout(() => silentCheckForUpdate(true), 2500);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) silentCheckForUpdate(false);
+      });
+      window.addEventListener("online", () => silentCheckForUpdate(true));
+      setInterval(() => silentCheckForUpdate(false), 90000);
     })();
 
     scanAutoLayoutDomTools();

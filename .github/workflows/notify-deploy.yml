@@ -1,0 +1,40 @@
+name: Notify Deploy via ntfy
+
+on:
+  page_build:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    if: github.event_name == 'workflow_dispatch' || github.event.build.status == 'built'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main to read latest version
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Send ntfy push notification
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          if [ -z "$NTFY_TOPIC" ]; then
+            echo "NTFY_TOPIC secret is not set; skipping notification."
+            exit 0
+          fi
+          VER=$(grep -oE '\(v[0-9.]+\)' index.html | head -n 1 | tr -d '()')
+          VER="${VER:-最新版}"
+          MSG_SUMMARY=$(git log -1 --pretty=%s)
+          PAYLOAD=$(jq -n \
+            --arg topic "$NTFY_TOPIC" \
+            --arg title "領航者 ${VER} 部署完成" \
+            --arg msg "GitHub Pages 已完成上線，點此返回開啟「領航者」更新。(${MSG_SUMMARY})" \
+            --arg click "https://moses328.github.io/Moses/" \
+            '{topic: $topic, title: $title, message: $msg, click: $click, tags: ["white_check_mark"], priority: 4}')
+          curl -fsS -X POST "https://ntfy.sh" \
+            -H "Content-Type: application/json; charset=utf-8" \
+            -d "$PAYLOAD"
