@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v12.92)</title>
+  <title>領航者 (v12.93)</title>
   <script>
     (function () {
       try {
@@ -2515,9 +2515,25 @@
     }
     .m-item-no {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      color: #475569;
-      font-size: 11.5px;
-      font-weight: 600;
+      color: #334155;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.35px;
+    }
+    .focus-order-freecap {
+      display: inline-flex;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 7px;
+      line-height: 1.3;
+    }
+    .open-focus-hint.is-armed {
+      background: #2563eb !important;
+      color: #ffffff !important;
+      border-color: #2563eb !important;
+      transform: scale(1.04);
     }
     .m-qty-chip {
       font-weight: 700;
@@ -5091,8 +5107,8 @@
     html[data-theme="dark"] .m-addr,
     html[data-theme="dark"] .ob-orderno { color: #f2f2f7; }
     html[data-theme="dark"] .m-sub-line,
-    html[data-theme="dark"] .m-item-no,
     html[data-theme="dark"] .m-item-meta-line { color: #aeaeb2; }
+    html[data-theme="dark"] .m-item-no { color: #e2e8f0; }
     html[data-theme="dark"] .addr-zh,
     html[data-theme="dark"] .focus-addr-zh { color: #7cc4fa; }
     html[data-theme="dark"] .m-order-top strong { color: #ffffff !important; }
@@ -5105,7 +5121,19 @@
     }
     html[data-theme="dark"] .m-qty-chip {
       background: #102a43;
-      color: #7cc4fa;
+      color: #93c5fd;
+    }
+    html[data-theme="dark"] .focus-order-freecap,
+    html[data-theme="dark"] .card-order-freecap {
+      background: #172554 !important;
+      color: #93c5fd !important;
+      border: 1px solid #2563eb;
+    }
+    html[data-theme="dark"] .focus-order-freecap.is-alt,
+    html[data-theme="dark"] .card-order-freecap.is-alt {
+      background: #450a0a !important;
+      color: #fca5a5 !important;
+      border: 1px solid #dc2626;
     }
     html[data-theme="dark"] .m-pill-btn {
       background: #2c2c2e;
@@ -5584,7 +5612,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v12.92，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v12.92 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v12.93，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v12.93 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -11828,6 +11856,50 @@
       renderFocusModal();
     }
 
+    let focusLastTapKey = "";
+    let focusLastTapTs = 0;
+    let focusArmTimer = null;
+    function requestFocusDoubleTap(stopKey, hintHost = null) {
+      if (!stopKey || !state.baseModel || state.doneSet.has(stopKey)) return;
+      const now = Date.now();
+      const card = hintHost && hintHost.closest ? hintHost.closest("[data-stop-card]") : null;
+      const hint = card ? card.querySelector(".open-focus-hint") : null;
+      if (focusLastTapKey === stopKey && (now - focusLastTapTs) <= 420) {
+        focusLastTapKey = "";
+        focusLastTapTs = 0;
+        if (focusArmTimer) { clearTimeout(focusArmTimer); focusArmTimer = null; }
+        if (hint) {
+          hint.classList.remove("is-armed");
+          hint.textContent = "雙擊專注 ›";
+        }
+        try { if (navigator.vibrate) navigator.vibrate(10); } catch (_e) {}
+        openFocusModal(stopKey);
+        return;
+      }
+      focusLastTapKey = stopKey;
+      focusLastTapTs = now;
+      if (focusArmTimer) clearTimeout(focusArmTimer);
+      document.querySelectorAll(".open-focus-hint.is-armed").forEach((elHint) => {
+        elHint.classList.remove("is-armed");
+        elHint.textContent = "雙擊專注 ›";
+      });
+      if (hint) {
+        hint.classList.add("is-armed");
+        hint.textContent = "再按一下進入";
+      }
+      focusArmTimer = setTimeout(() => {
+        focusArmTimer = null;
+        if (focusLastTapKey === stopKey && (Date.now() - focusLastTapTs) >= 400) {
+          focusLastTapKey = "";
+          focusLastTapTs = 0;
+        }
+        if (hint) {
+          hint.classList.remove("is-armed");
+          hint.textContent = "雙擊專注 ›";
+        }
+      }, 450);
+    }
+
     function renderSingleKpiTileHtml(kpiId, kpiDataMap) {
       const k = kpiDataMap[kpiId];
       if (!k) return "";
@@ -12179,7 +12251,7 @@
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
           const key = btn.getAttribute("data-open-focus-btn");
-          if (key && !state.doneSet.has(key)) openFocusModal(key);
+          if (key && !state.doneSet.has(key)) requestFocusDoubleTap(key, btn);
         });
       });
       container.querySelectorAll("[data-card-tool]").forEach((btn) => {
@@ -12422,7 +12494,7 @@
           return `<div class="m-order${isAlt ? " alt-order" : ""}">` +
             `<div class="m-order-top">` +
               `<strong style="color:${isAlt ? "#b91c1c" : "#0f172a"};font-size:13.5px;">${htmlEsc(ord.orderNo)}${svcList ? " · " + htmlEsc(svcList) : ""}</strong>` +
-              `<span style="font-weight:800;font-size:12px;padding:2px 8px;border-radius:7px;background:${isAlt ? "#ffe4e6" : "#" + pal.sumBg};color:${isAlt ? "#b91c1c" : "#" + pal.sumText};">本單 FreeCap ${ord.asmTimeSum}</span>` +
+              `<span class="card-order-freecap${isAlt ? " is-alt" : ""}" style="font-weight:800;font-size:12px;padding:2px 8px;border-radius:7px;background:${isAlt ? "#ffe4e6" : "#" + pal.sumBg};color:${isAlt ? "#b91c1c" : "#" + pal.sumText};">本單 FreeCap ${ord.asmTimeSum}</span>` +
             `</div>` +
             itemsHtml +
             (remList ? `<div class="m-rem">${htmlEsc(remList)}</div>` : "") +
@@ -12458,7 +12530,7 @@
         return `<div class="focus-order-box${isAlt ? " alt" : ""}" style="margin-bottom:0;">` +
           `<div class="focus-order-hdr">` +
             `<span>${htmlEsc(ord.orderNo)}${svcList ? " · " + htmlEsc(svcList) : ""}</span>` +
-            `<span style="font-size:12px;color:#${isAlt ? "b91c1c" : pal.sumText};">FreeCap ${ord.asmTimeSum}</span>` +
+            `<span class="focus-order-freecap${isAlt ? " is-alt" : ""}" style="font-size:12px;color:#${isAlt ? "b91c1c" : pal.sumText};">FreeCap ${ord.asmTimeSum}</span>` +
           `</div>` +
           itemsHtml +
           (remList ? `<div class="focus-rem">備註：${htmlEsc(remList)}</div>` : "") +
@@ -15100,7 +15172,7 @@
           return `<div class="m-order${isAlt ? " alt-order" : ""}">` +
             `<div class="m-order-top">` +
               `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;"><strong style="color:${isAlt ? "#b91c1c" : "#0f172a"};font-size:14px;">${htmlEsc(ord.orderNo)} · ${htmlEsc(svcList)}</strong>${ordSvcBadges}</div>` +
-              `<span style="font-weight:800;font-size:12.5px;padding:3px 9px;border-radius:7px;background:${isAlt ? "#ffe4e6" : "#" + pal.sumBg};color:${isAlt ? "#b91c1c" : "#" + pal.sumText};">本單 FreeCap ${ord.asmTimeSum}</span>` +
+              `<span class="card-order-freecap${isAlt ? " is-alt" : ""}" style="font-weight:800;font-size:12.5px;padding:3px 9px;border-radius:7px;background:${isAlt ? "#ffe4e6" : "#" + pal.sumBg};color:${isAlt ? "#b91c1c" : "#" + pal.sumText};">本單 FreeCap ${ord.asmTimeSum}</span>` +
             `</div>` +
             itemsHtml +
             (remList ? `<div class="m-rem">${htmlEsc(remList)}</div>` : "") +
@@ -15117,7 +15189,7 @@
                     `<span>#${stop.seqNo}</span>` +
                     `<span class="slot-pill-sm" style="background:#${pal.bandBg};">${htmlEsc(pal.zh)}</span>` +
                     `<span>${htmlEsc(stop.geo.label)}</span>` +
-                    (isDone ? "" : `<span class="open-focus-hint">專注 ›</span>`) +
+                    (isDone ? "" : `<span class="open-focus-hint">雙擊專注 ›</span>`) +
                   `</div>` +
                   `<div class="m-sub-line">${htmlEsc(stop.slot)}｜總 FreeCap <strong>${stop.asmTimeSum}</strong>${stop.orders.length > 1 ? `｜同址${stop.orders.length}單` : ""}</div>` +
                   (() => {
@@ -15238,16 +15310,13 @@
         return Boolean(card && card.classList.contains("is-done-card"));
       });
 
-      // Bind tap-to-open Single-Order Focus View (ignore interactive controls inside!)
+      // Bind quick double-tap to open Single-Order Focus View (prevents accidental single-tap entry!)
       el.previewRoot.querySelectorAll("[data-open-focus]").forEach((zone) => {
         zone.addEventListener("click", (e) => {
           if (e.target.closest("a, button, input, label, .drag-handle, .item-load-ctrl, .appt-bar, .call-btn-group, .m-map-hint-row, .geo-voice-btn, .geo-reset-btn, .geo-inline-editor")) return;
           const key = zone.getAttribute("data-open-focus");
           if (!key || state.doneSet.has(key)) return;
-          state.focusStopKey = key;
-          state.focusUnloadFilter = "ALL";
-          syncModalBodyLock();
-          renderFocusModal();
+          requestFocusDoubleTap(key, zone);
         });
       });
 
@@ -16421,7 +16490,7 @@
           orderBlocks.push(`<div class="focus-order-box${isAlt ? " alt" : ""}">` +
           `<div class="focus-order-hdr">` +
             `<span style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">${htmlEsc(ord.orderNo)} · ${htmlEsc(svcList)} ${fSvcBadges}</span>` +
-            `<span style="font-size:12.5px;color:#${isAlt ? "b91c1c" : pal.sumText};">FreeCap ${ord.asmTimeSum}</span>` +
+            `<span class="focus-order-freecap${isAlt ? " is-alt" : ""}" style="color:#${isAlt ? "b91c1c" : pal.sumText};">FreeCap ${ord.asmTimeSum}</span>` +
           `</div>` +
           `<div>${itemsHtml}</div>` +
           (remList ? `<div class="focus-rem">備註：${htmlEsc(remList)}</div>` : "") +
@@ -17901,8 +17970,8 @@
       }, { passive: false });
     })();
 
-    // ===================== v12.92 Auto Update Detection, Floating Update Banner & One-Tap Refresh =====================
-    const APP_VERSION = "v12.92";
+    // ===================== v12.93 Auto Update Detection, Floating Update Banner & One-Tap Refresh =====================
+    const APP_VERSION = "v12.93";
     (() => {
       try {
         const u = new URL(location.href);
