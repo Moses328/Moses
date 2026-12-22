@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v12.99)</title>
+  <title>領航者 (v13.00)</title>
   <script>
     (function () {
       try {
@@ -1719,23 +1719,23 @@
       font-family: inherit; cursor: pointer; touch-action: manipulation;
     }
     .m-pill-btn.call {
-      background: #eff6ff;
-      border: 1.5px solid #60a5fa;
-      color: #1d4ed8;
+      background: #f0fdf4;
+      border: 1.5px solid #4ade80;
+      color: #15803d;
       font-weight: 800;
       min-height: 42px;
       padding: 5px 12px;
     }
-    .m-pill-btn.call:active { background: #dbeafe; }
+    .m-pill-btn.call:active { background: #dcfce7; }
     .m-pill-btn.call-empty {
-      background: #f8fafc;
-      border: 1.5px dashed #93c5fd;
-      color: #1d4ed8;
+      background: #f0fdf4;
+      border: 1.5px dashed #4ade80;
+      color: #15803d;
       font-weight: 800;
       min-height: 42px;
       padding: 5px 12px;
     }
-    .m-pill-btn.call-empty:active { background: #eff6ff; }
+    .m-pill-btn.call-empty:active { background: #dcfce7; }
     .m-pill-btn.call-702 {
       background: #f0fdf4;
       border: 1.5px solid #4ade80;
@@ -1749,6 +1749,162 @@
       line-height: 1;
     }
     .m-pill-btn.call-702:active { background: #dcfce7; }
+    .m-pill-btn.add-phone-btn {
+      background: #f0fdf4;
+      border: 1.5px solid #4ade80;
+      width: 42px;
+      height: 42px;
+      min-height: 42px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .m-pill-btn.add-phone-btn:active { background: #dcfce7; transform: scale(0.93); }
+    .extra-phone-del-btn {
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border-radius: 7px;
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #dc2626;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .extra-phone-del-btn:active { transform: scale(0.9); }
+    .extra-phone-editor {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      margin-top: 4px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: #f0fdf4;
+      border: 1.5px solid #4ade80;
+    }
+    .extra-phone-editor input {
+      flex: 1 1 130px;
+      min-width: 120px;
+      min-height: 36px;
+      padding: 5px 10px;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid #86efac;
+      background: #ffffff;
+      color: #0f172a;
+    }
+    .order-svc-card {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.25px;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      white-space: nowrap;
+      line-height: 1.3;
+    }
+    .wb-db-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #cbd5e1;
+    }
+    .wb-db-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #15803d;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .wb-db-toggle-btn {
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 34px;
+      padding: 4px 11px;
+      border-radius: 9px;
+      border: 1px solid #93c5fd;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .wb-db-toggle-btn:active { opacity: 0.8; }
+    .wb-db-drawer {
+      margin-top: 8px;
+      border-radius: 11px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .wb-db-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      font-size: 12.5px;
+    }
+    .wb-db-item.is-active {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+    .wb-db-item-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1 1 160px;
+    }
+    .wb-db-item-name {
+      font-weight: 800;
+      color: #0f172a;
+      word-break: break-all;
+    }
+    .wb-db-item-sub {
+      font-size: 11.5px;
+      color: #64748b;
+      font-weight: 600;
+    }
+    .wb-db-item-acts {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
     /* ========= v12.88 Called Phone (Grey) & Voice Appointment Time Bar ========= */
     .call-btn-group {
       display: inline-flex;
@@ -2036,15 +2192,16 @@
 
     body.modal-open { overflow: hidden; }
 
-    /* ========= v11.9 Floating Quick-Jump Buttons (⬆️ #1 & ⬇️ 完成單) ========= */
+    /* ========= v13.00 Floating Quick-Jump Buttons (Back to Top + Prev/Next Stop) ========= */
     .quick-jump-dock {
       position: fixed;
       right: calc(12px + var(--safe-right));
       bottom: calc(20px + var(--safe-bottom));
       z-index: 95;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       transition: opacity 0.18s, transform 0.18s;
     }
     @media (min-width: 960px) {
@@ -2064,31 +2221,33 @@
       width: 46px;
       height: 46px;
       border-radius: 999px;
-      border: 1.5px solid #93c5fd;
-      background: rgba(255, 255, 255, 0.94);
-      -webkit-backdrop-filter: blur(10px);
-      backdrop-filter: blur(10px);
-      box-shadow: 0 6px 18px rgba(15, 44, 76, 0.22);
+      border: none;
+      background: #0084d4;
+      box-shadow: 0 6px 18px rgba(0, 74, 130, 0.34);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 21px;
       line-height: 1;
       padding: 0;
       cursor: pointer;
       touch-action: manipulation;
       user-select: none;
       -webkit-user-select: none;
-      transition: transform 0.12s, background 0.15s, border-color 0.15s, opacity 0.15s;
+      transition: transform 0.12s, background 0.15s, box-shadow 0.15s, opacity 0.15s;
     }
     .quick-jump-btn:active { transform: scale(0.9); }
-    .quick-jump-btn.jump-done.has-done {
-      border-color: #4ade80;
-      background: rgba(240, 253, 244, 0.96);
+    .quick-jump-btn.jump-page-top {
+      border-radius: 14px;
+      background: #ffffff;
+      border: 1px solid rgba(15, 44, 76, 0.12);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
     }
-    .quick-jump-btn.jump-done.no-done {
-      opacity: 0.72;
-      border-color: #cbd5e1;
+    .quick-jump-btn.jump-step-nav {
+      background: #0084d4;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+    }
+    .quick-jump-btn.jump-step-nav:active {
+      background: #006bb3;
     }
     @keyframes jumpFlashPulse {
       0%   { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.55); }
@@ -2871,6 +3030,27 @@
       justify-content: space-between;
       gap: 8px;
       flex-shrink: 0;
+    }
+    .stock-toolbar-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .stock-undo-btn {
+      background: #fffbeb;
+      color: #b45309;
+      border: 1.5px solid #f59e0b;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .stock-undo-btn:active:not(:disabled) { transform: scale(0.96); }
+    .stock-undo-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      background: #f1f5f9;
+      color: #64748b;
+      border-color: #cbd5e1;
     }
     .stock-group {
       background: #fff;
@@ -5189,21 +5369,60 @@
       border-color: #48484a;
       color: #f2f2f7;
     }
-    html[data-theme="dark"] .m-pill-btn.call {
-      background: #102a43;
-      border-color: #0a84ff;
-      color: #7cc4fa;
-    }
-    html[data-theme="dark"] .m-pill-btn.call-empty {
-      background: #1c1c1e;
-      border-color: #0a84ff;
-      color: #7cc4fa;
-    }
-    html[data-theme="dark"] .m-pill-btn.call-702 {
+    html[data-theme="dark"] .m-pill-btn.call,
+    html[data-theme="dark"] .m-pill-btn.call-empty,
+    html[data-theme="dark"] .m-pill-btn.call-702,
+    html[data-theme="dark"] .m-pill-btn.add-phone-btn {
       background: #0f2e17;
       border-color: #30d158;
       color: #86efac;
     }
+    html[data-theme="dark"] .extra-phone-del-btn {
+      background: #3a1414;
+      border-color: #991b1b;
+      color: #fca5a5;
+    }
+    html[data-theme="dark"] .extra-phone-editor {
+      background: #0f2e17;
+      border-color: #30d158;
+    }
+    html[data-theme="dark"] .extra-phone-editor input {
+      background: #1c1c1e;
+      border-color: #248a3d;
+      color: #f2f2f7;
+    }
+    html[data-theme="dark"] .order-svc-card {
+      background: #3b2a08;
+      border-color: #d97706;
+      color: #fde68a;
+    }
+    html[data-theme="dark"] .wb-db-row {
+      border-top-color: #38383a;
+    }
+    html[data-theme="dark"] .wb-db-badge {
+      background: #0f2e17;
+      border-color: #248a3d;
+      color: #86efac;
+    }
+    html[data-theme="dark"] .wb-db-toggle-btn {
+      background: #102a43;
+      border-color: #0a84ff;
+      color: #93c5fd;
+    }
+    html[data-theme="dark"] .wb-db-drawer {
+      background: #141416;
+      border-color: #38383a;
+    }
+    html[data-theme="dark"] .wb-db-item {
+      background: #1c1c1e;
+      border-color: #38383a;
+    }
+    html[data-theme="dark"] .wb-db-item.is-active {
+      background: #102a43;
+      border-color: #0a84ff;
+    }
+    html[data-theme="dark"] .wb-db-item-name { color: #f2f2f7; }
+    html[data-theme="dark"] .wb-db-item-sub { color: #aeaeb2; }
     html[data-theme="dark"] .m-pill-btn.call.is-called,
     html[data-theme="dark"] .tbl-phone-btn.is-called,
     html[data-theme="dark"] .alt-phone-badge.is-called {
@@ -5386,6 +5605,17 @@
     html[data-theme="dark"] .stock-search-bar {
       background: #1c1c1e;
       border-color: #38383a;
+    }
+    html[data-theme="dark"] .stock-undo-btn {
+      background: #3b2608;
+      color: #fde68a;
+      border-color: #d97706;
+    }
+    html[data-theme="dark"] .stock-undo-btn:disabled {
+      background: #27272a;
+      color: #71717a;
+      border-color: #3f3f46;
+      opacity: 0.5;
     }
     html[data-theme="dark"] .modal-head-title,
     html[data-theme="dark"] .modal-pos-label { color: #f2f2f7; }
@@ -5602,14 +5832,15 @@
       background: rgba(28, 28, 30, 0.94);
       border-top-color: #38383a;
     }
-    html[data-theme="dark"] .quick-jump-btn {
-      background: rgba(28, 28, 30, 0.92);
-      border-color: #48484a;
-      color: #f2f2f7;
+    html[data-theme="dark"] .quick-jump-btn.jump-page-top {
+      background: #ffffff;
+      border-color: rgba(255, 255, 255, 0.35);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
     }
-    html[data-theme="dark"] .quick-jump-btn.jump-done.has-done {
-      background: rgba(15, 46, 23, 0.94);
-      border-color: #30d158;
+    html[data-theme="dark"] .quick-jump-btn.jump-step-nav {
+      background: #0084d4;
+      border-color: rgba(255, 255, 255, 0.25);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
     }
     html[data-theme="dark"] .toast {
       background: rgba(44, 44, 46, 0.96);
@@ -5699,7 +5930,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v12.99，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v12.99 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v13.00，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v13.00 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -5752,6 +5983,11 @@
           </div>
         </div>
       </div>
+      <div id="wbDbRow" class="wb-db-row hidden">
+        <span id="wbDbBadge" class="wb-db-badge">💾 已自動保存 30 天（可安心刪除手機原檔）</span>
+        <button id="wbDbToggleBtn" type="button" class="wb-db-toggle-btn">📚 30天資料庫 (0)</button>
+      </div>
+      <div id="wbDbDrawer" class="wb-db-drawer hidden"></div>
       <div id="statusMsg" class="status-msg"></div>
     </section>
 
@@ -5834,13 +6070,13 @@
       <div id="svcFilterBanner" class="svc-filter-banner hidden"></div>
       <div class="view-toolbar">
         <div class="seg-group" id="slotFilters"></div>
-        <div class="seg-group">
+        <div class="seg-group hidden" aria-hidden="true">
           <button id="viewCardsBtn" type="button" class="seg-btn active">iPhone 卡片</button>
         </div>
       </div>
 
-      <div class="done-tools">
-        <span id="doneProgressText"></span>
+      <div id="doneToolsBar" class="done-tools hidden">
+        <span id="doneProgressText" class="hidden"></span>
         <div class="done-tools-actions">
           <button id="resetCalledBtn" type="button" class="link-btn hidden">重設已打標記</button>
           <button id="resetDoneBtn" type="button" class="link-btn hidden">解除全部綠剔</button>
@@ -5857,10 +6093,27 @@
     </section>
   </main>
 
-  <!-- Floating Quick-Jump Buttons: ⬆️ Back to #1, ⬇️ Jump to Completed Section -->
-  <div id="quickJumpDock" class="quick-jump-dock hidden" aria-label="快速跳轉按鈕">
-    <button id="jumpTopBtn" type="button" class="quick-jump-btn jump-top" title="一鍵回 #1" aria-label="一鍵回 #1">⬆️</button>
-    <button id="jumpDoneBtn" type="button" class="quick-jump-btn jump-done no-done" title="一鍵至完成單位置" aria-label="一鍵至完成單位置">⬇️</button>
+  <!-- Floating Quick-Jump Buttons: Back to Top, Previous Stop, Next Stop -->
+  <div id="quickJumpDock" class="quick-jump-dock hidden" aria-label="快速導覽按鈕">
+    <button id="jumpPageTopBtn" type="button" class="quick-jump-btn jump-page-top" title="返回頂部" aria-label="返回頂部">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="5" y1="5" x2="19" y2="5"></line>
+        <polyline points="6.5 14 12 8.5 17.5 14"></polyline>
+        <line x1="12" y1="9" x2="12" y2="20"></line>
+      </svg>
+    </button>
+    <button id="jumpPrevStopBtn" type="button" class="quick-jump-btn jump-step-nav" title="上一單" aria-label="上一單">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="6.5 12.5 12 7 17.5 12.5"></polyline>
+        <line x1="12" y1="7.5" x2="12" y2="18.5"></line>
+      </svg>
+    </button>
+    <button id="jumpNextStopBtn" type="button" class="quick-jump-btn jump-step-nav" title="下一單" aria-label="下一單">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="12" y1="5.5" x2="12" y2="16.5"></line>
+        <polyline points="6.5 11.5 12 17 17.5 11.5"></polyline>
+      </svg>
+    </button>
   </div>
 
   <!-- Single-Order Streamlined Focus View Modal -->
@@ -5895,7 +6148,10 @@
           <button type="button" class="seg-btn" data-sfilter="TODO">未點貨</button>
           <button type="button" class="seg-btn" data-sfilter="DONE">已點貨</button>
         </div>
-        <button id="stockCheckAllBtn" type="button" class="btn btn-red btn-sm">全部點齊</button>
+        <div class="stock-toolbar-actions">
+          <button id="stockUndoBtn" type="button" class="btn btn-sm stock-undo-btn" disabled title="還原上一步點貨操作" aria-label="還原上一步點貨操作">↩ 還原</button>
+          <button id="stockCheckAllBtn" type="button" class="btn btn-red btn-sm">全部點齊</button>
+        </div>
       </div>
       <div class="stock-search-bar">
         <div class="stock-search-wrap">
@@ -9063,6 +9319,10 @@
     const STORAGE_APPT_PFX    = "dispatch_v12_appt_";
     const STORAGE_GEO_PFX     = "dispatch_v12_geo_";
     const STORAGE_PHONE_PFX   = "dispatch_v12_phone_";
+    const STORAGE_EXTRAPHONES_PFX = "dispatch_v13_extraphones_";
+    const STORAGE_ITEMOPS_SIG_PFX = "dispatch_v13_itemops_sig_";
+    const STORAGE_LOADUNDO_PFX    = "dispatch_v13_loadundo_";
+    const STORAGE_SESSION_UI      = "dispatch_v13_session_ui";
     const isLikelyMobile = window.innerWidth <= 900 || /iPhone|iPod|Android/i.test(navigator.userAgent || "");
     const SUPPORTS_FILE_SHARE = canNativeShareFile();
 
@@ -9150,12 +9410,18 @@
       unloadedSet: new Set(),  // itemKeys (green checkmark 已落貨)
       loadedSet: new Set(),    // itemKeys (red checkmark 點貨)
       loadedQtyMap: new Map(), // itemKey -> loaded count (number)
+      loadUndoStack: [],       // step-by-step undo snapshots for 點貨
       unloadedQtyMap: new Map(), // itemKey -> unloaded count (number)
       calledSet: new Set(),    // callKeys: stopKey__phoneDigits (greyed once dialed)
       apptMap: new Map(),      // stopKey -> appointment time string (e.g. "12:00-12:30")
       customGeoMap: new Map(), // stopKey -> driver-corrected estate name for Google Maps pin
       customPhoneMap: new Map(), // stopKey -> driver-entered customer phone fallback
+      extraPhonesMap: new Map(), // stopKey -> array of driver-added extra customer phones
+      addingPhoneStopKey: "",  // stopKey currently showing inline add-extra-phone input
       editingGeoStopKey: "",   // stopKey currently showing inline manual geo editor
+      wbArchiveList: [],       // 30-day IndexedDB workbook archive index
+      wbArchiveOpen: false,
+      activeArchiveId: "",
       focusStopKey: null,
       focusUnloadFilter: "ALL", // "ALL" | "TODO" | "DONE"
       stockModalOpen: false,
@@ -9198,6 +9464,10 @@
       fleetMetaTag: document.getElementById("fleetMetaTag"),
       sheetSelect: document.getElementById("sheetSelect"),
       reuploadBtn: document.getElementById("reuploadBtn"),
+      wbDbRow: document.getElementById("wbDbRow"),
+      wbDbBadge: document.getElementById("wbDbBadge"),
+      wbDbToggleBtn: document.getElementById("wbDbToggleBtn"),
+      wbDbDrawer: document.getElementById("wbDbDrawer"),
       statusMsg: document.getElementById("statusMsg"),
       truckPanel: document.getElementById("truckPanel"),
       truckSearch: document.getElementById("truckSearch"),
@@ -9239,6 +9509,7 @@
       routeOmitNote: document.getElementById("routeOmitNote"),
       slotFilters: document.getElementById("slotFilters"),
       viewCardsBtn: document.getElementById("viewCardsBtn"),
+      doneToolsBar: document.getElementById("doneToolsBar"),
       doneProgressText: document.getElementById("doneProgressText"),
       resetDoneBtn: document.getElementById("resetDoneBtn"),
       resetCalledBtn: document.getElementById("resetCalledBtn"),
@@ -9246,6 +9517,9 @@
       excelBoard: document.getElementById("excelBoard"),
       mobileCards: document.getElementById("mobileCards"),
       quickJumpDock: document.getElementById("quickJumpDock"),
+      jumpPageTopBtn: document.getElementById("jumpPageTopBtn"),
+      jumpPrevStopBtn: document.getElementById("jumpPrevStopBtn"),
+      jumpNextStopBtn: document.getElementById("jumpNextStopBtn"),
       jumpTopBtn: document.getElementById("jumpTopBtn"),
       jumpDoneBtn: document.getElementById("jumpDoneBtn"),
       openStockBtn: document.getElementById("openStockBtn"),
@@ -9263,6 +9537,7 @@
       stockCloseBtn: document.getElementById("stockCloseBtn"),
       stockModalProgress: document.getElementById("stockModalProgress"),
       stockResetBtn: document.getElementById("stockResetBtn"),
+      stockUndoBtn: document.getElementById("stockUndoBtn"),
       stockFilterTabs: document.getElementById("stockFilterTabs"),
       stockCheckAllBtn: document.getElementById("stockCheckAllBtn"),
       stockCodeInput: document.getElementById("stockCodeInput"),
@@ -9351,18 +9626,75 @@
     const apptKey = (m) => `${STORAGE_APPT_PFX}${m.serviceDate || "nodate"}_${m.truck}`;
     const geoKey  = (m) => `${STORAGE_GEO_PFX}${m.serviceDate || "nodate"}_${m.truck}`;
     const phoneKey = (m) => `${STORAGE_PHONE_PFX}${m.serviceDate || "nodate"}_${m.truck}`;
+    const extraPhonesKey = (m) => `${STORAGE_EXTRAPHONES_PFX}${m.serviceDate || "nodate"}_${m.truck}`;
+    const itemOpsSigKey = (m) => `${STORAGE_ITEMOPS_SIG_PFX}${m.serviceDate || "nodate"}_${m.truck}`;
+    const loadUndoKey = (m) => `${STORAGE_LOADUNDO_PFX}${m.serviceDate || "nodate"}_${m.truck}`;
+
+    function buildStopOrderRemapper(model) {
+      const ordToStopKey = new Map();
+      const phoneToStopKey = new Map();
+      for (const s of model.allStops) {
+        const prefix = String(s.key || "").replace(/_\d+$/, "").trim();
+        if (prefix && !ordToStopKey.has(prefix)) ordToStopKey.set(prefix, s.key);
+        for (const o of (s.orders || [])) {
+          const ono = String(o.orderNo || "").trim();
+          if (ono && !ordToStopKey.has(ono)) ordToStopKey.set(ono, s.key);
+        }
+        const pd = String(s.origPhone || s.phone || "").replace(/\D/g, "");
+        if (pd && !phoneToStopKey.has(pd)) phoneToStopKey.set(pd, s.key);
+      }
+      return function remapStopKey(rawKey) {
+        const k = String(rawKey || "").trim();
+        if (!k) return "";
+        if (model.stopMap.has(k)) return k;
+        const prefix = k.replace(/_\d+$/, "").trim();
+        if (prefix && ordToStopKey.has(prefix)) return ordToStopKey.get(prefix);
+        return k;
+      };
+    }
+
+    function buildItemSigKey(it, occIdx = 0) {
+      const ono = String(it.orderNo || "").trim();
+      const ino = normIkeaArticleCode(it.itemNo) || String(it.itemNo || "").trim();
+      return `${ono}||${ino}||${occIdx}`;
+    }
 
     function loadTruckPrefs(model) {
       stopActiveVoiceRec(true);
-      try { state.doneSet = new Set(JSON.parse(safeStorageGet(doneKey(model)) || "[]")); } catch (_e) { state.doneSet = new Set(); }
-      try { state.calledSet = new Set(JSON.parse(safeStorageGet(calledKey(model)) || "[]")); } catch (_e) { state.calledSet = new Set(); }
+      const remapStopKey = buildStopOrderRemapper(model);
+      state.doneSet = new Set();
+      try {
+        const rawDone = JSON.parse(safeStorageGet(doneKey(model)) || "[]");
+        if (Array.isArray(rawDone)) {
+          for (const k of rawDone) {
+            const rk = remapStopKey(k);
+            if (rk) state.doneSet.add(rk);
+          }
+        }
+      } catch (_e) { state.doneSet = new Set(); }
+      state.calledSet = new Set();
+      try {
+        const rawCalled = JSON.parse(safeStorageGet(calledKey(model)) || "[]");
+        if (Array.isArray(rawCalled)) {
+          for (const entry of rawCalled) {
+            const s = String(entry || "");
+            const sep = s.lastIndexOf("__");
+            if (sep > 0) {
+              const rk = remapStopKey(s.slice(0, sep));
+              state.calledSet.add(`${rk}__${s.slice(sep + 2)}`);
+            } else if (s) {
+              state.calledSet.add(s);
+            }
+          }
+        }
+      } catch (_e) { state.calledSet = new Set(); }
       state.apptMap = new Map();
       try {
         const rawAppt = JSON.parse(safeStorageGet(apptKey(model)) || "{}");
         if (rawAppt && typeof rawAppt === "object") {
           for (const [k, v] of Object.entries(rawAppt)) {
             const tv = String(v || "").trim();
-            if (tv) state.apptMap.set(k, tv);
+            if (tv) state.apptMap.set(remapStopKey(k), tv);
           }
         }
       } catch (_e) { state.apptMap = new Map(); }
@@ -9373,7 +9705,7 @@
         if (rawGeo && typeof rawGeo === "object") {
           for (const [k, v] of Object.entries(rawGeo)) {
             const tv = String(v || "").trim();
-            if (tv) state.customGeoMap.set(k, tv);
+            if (tv) state.customGeoMap.set(remapStopKey(k), tv);
           }
         }
       } catch (_e) { state.customGeoMap = new Map(); }
@@ -9384,10 +9716,27 @@
         if (rawPh && typeof rawPh === "object") {
           for (const [k, v] of Object.entries(rawPh)) {
             const tv = cleanPhone(v);
-            if (tv) state.customPhoneMap.set(k, tv);
+            if (tv) state.customPhoneMap.set(remapStopKey(k), tv);
           }
         }
       } catch (_e) { state.customPhoneMap = new Map(); }
+      state.extraPhonesMap = new Map();
+      state.addingPhoneStopKey = "";
+      try {
+        const rawExtra = JSON.parse(safeStorageGet(extraPhonesKey(model)) || "{}");
+        if (rawExtra && typeof rawExtra === "object") {
+          for (const [k, arr] of Object.entries(rawExtra)) {
+            if (!Array.isArray(arr)) continue;
+            const rk = remapStopKey(k);
+            const cleaned = [];
+            for (const p of arr) {
+              const cp = cleanPhone(p);
+              if (cp && !cleaned.includes(cp)) cleaned.push(cp);
+            }
+            if (cleaned.length) state.extraPhonesMap.set(rk, cleaned);
+          }
+        }
+      } catch (_e) { state.extraPhonesMap = new Map(); }
       for (const s of model.allStops) {
         const cp = state.customPhoneMap.get(s.key) || "";
         const eff = cp || s.origPhone || "";
@@ -9395,6 +9744,9 @@
         const td = String(eff).replace(/\D/g, "");
         s.telUrl = td ? `tel:${td}` : "";
       }
+      // Load companion item-signature fallback map so re-uploaded Excel with shifted row numbers retains load/unload progress
+      let itemOpsSig = null;
+      try { itemOpsSig = JSON.parse(safeStorageGet(itemOpsSigKey(model)) || "null"); } catch (_e) { itemOpsSig = null; }
       try { state.unloadedSet = new Set(JSON.parse(safeStorageGet(unldKey(model)) || "[]")); } catch (_e) { state.unloadedSet = new Set(); }
       state.unloadedQtyMap = new Map();
       try {
@@ -9406,9 +9758,18 @@
           }
         }
       } catch (_e) { state.unloadedQtyMap = new Map(); }
+      const seenItemSigCountU = new Map();
       for (const s of model.allStops) {
         for (const it of s.items) {
+          const baseSig = `${String(it.orderNo || "").trim()}||${normIkeaArticleCode(it.itemNo) || String(it.itemNo || "").trim()}`;
+          const occ = seenItemSigCountU.get(baseSig) || 0;
+          seenItemSigCountU.set(baseSig, occ + 1);
+          const fullSig = `${baseSig}||${occ}`;
           const target = getItemTargetQty(it);
+          if (!state.unloadedQtyMap.has(it.itemKey) && !state.unloadedSet.has(it.itemKey) && itemOpsSig && itemOpsSig.unld && itemOpsSig.unld[fullSig]) {
+            const n = Math.floor(Number(itemOpsSig.unld[fullSig]));
+            if (Number.isFinite(n) && n > 0) state.unloadedQtyMap.set(it.itemKey, n);
+          }
           if (state.unloadedQtyMap.has(it.itemKey)) {
             const clamped = Math.min(target, Math.max(0, state.unloadedQtyMap.get(it.itemKey)));
             if (clamped > 0) state.unloadedQtyMap.set(it.itemKey, clamped);
@@ -9432,14 +9793,23 @@
         }
       } catch (_e) { state.loadedQtyMap = new Map(); }
       // Normalize loadedSet <-> loadedQtyMap against each item's target quantity (skipping SR/ASA exempt items)
+      const seenItemSigCountL = new Map();
       for (const s of model.allStops) {
         for (const it of s.items) {
+          const baseSig = `${String(it.orderNo || "").trim()}||${normIkeaArticleCode(it.itemNo) || String(it.itemNo || "").trim()}`;
+          const occ = seenItemSigCountL.get(baseSig) || 0;
+          seenItemSigCountL.set(baseSig, occ + 1);
+          const fullSig = `${baseSig}||${occ}`;
           if (!itemNeedsLoad(it)) {
             state.loadedSet.delete(it.itemKey);
             state.loadedQtyMap.delete(it.itemKey);
             continue;
           }
           const target = getItemTargetQty(it);
+          if (!state.loadedQtyMap.has(it.itemKey) && !state.loadedSet.has(it.itemKey) && itemOpsSig && itemOpsSig.load && itemOpsSig.load[fullSig]) {
+            const n = Math.floor(Number(itemOpsSig.load[fullSig]));
+            if (Number.isFinite(n) && n > 0) state.loadedQtyMap.set(it.itemKey, n);
+          }
           if (state.loadedQtyMap.has(it.itemKey)) {
             const clamped = Math.min(target, Math.max(0, state.loadedQtyMap.get(it.itemKey)));
             if (clamped > 0) state.loadedQtyMap.set(it.itemKey, clamped);
@@ -9451,6 +9821,11 @@
           }
         }
       }
+      state.loadUndoStack = [];
+      try {
+        const rawUndo = JSON.parse(safeStorageGet(loadUndoKey(model)) || "[]");
+        if (Array.isArray(rawUndo)) state.loadUndoStack = rawUndo.slice(-300);
+      } catch (_e) { state.loadUndoStack = []; }
       state.focusStopKey = null;
       state.focusUnloadFilter = "ALL";
       state.legFromKey = "";
@@ -9570,6 +9945,46 @@
     function saveApptMap() { if (state.baseModel) safeStorageSet(apptKey(state.baseModel), JSON.stringify(Object.fromEntries(state.apptMap))); }
     function saveCustomGeoMap() { if (state.baseModel) safeStorageSet(geoKey(state.baseModel), JSON.stringify(Object.fromEntries(state.customGeoMap))); }
     function saveCustomPhoneMap() { if (state.baseModel) safeStorageSet(phoneKey(state.baseModel), JSON.stringify(Object.fromEntries(state.customPhoneMap))); }
+    function saveExtraPhonesMap() { if (state.baseModel) safeStorageSet(extraPhonesKey(state.baseModel), JSON.stringify(Object.fromEntries(state.extraPhonesMap))); }
+    function saveItemOpsSignatures() {
+      if (!state.baseModel) return;
+      const load = {};
+      const unld = {};
+      const seen = new Map();
+      for (const s of state.baseModel.allStops) {
+        for (const it of s.items) {
+          const baseSig = `${String(it.orderNo || "").trim()}||${normIkeaArticleCode(it.itemNo) || String(it.itemNo || "").trim()}`;
+          const occ = seen.get(baseSig) || 0;
+          seen.set(baseSig, occ + 1);
+          const fullSig = `${baseSig}||${occ}`;
+          const lq = state.loadedQtyMap.get(it.itemKey) || (state.loadedSet.has(it.itemKey) ? getItemTargetQty(it) : 0);
+          if (lq > 0) load[fullSig] = lq;
+          const uq = state.unloadedQtyMap.get(it.itemKey) || (state.unloadedSet.has(it.itemKey) ? getItemTargetQty(it) : 0);
+          if (uq > 0) unld[fullSig] = uq;
+        }
+      }
+      safeStorageSet(itemOpsSigKey(state.baseModel), JSON.stringify({ load, unld }));
+    }
+    let pendingScrollRestoreY = null;
+    function saveSessionUiState() {
+      try {
+        const payload = {
+          truck: state.selectedTruck || "",
+          slotFilter: state.slotFilter || "ALL",
+          svcFilter: state.svcFilter || "ALL",
+          scrollY: Math.max(0, Math.round(window.scrollY || window.pageYOffset || 0)),
+          ts: Date.now(),
+        };
+        safeStorageSet(STORAGE_SESSION_UI, JSON.stringify(payload));
+      } catch (_e) {}
+    }
+    function loadSavedSessionUiState() {
+      try {
+        const raw = JSON.parse(safeStorageGet(STORAGE_SESSION_UI) || "null");
+        if (raw && typeof raw === "object") return raw;
+      } catch (_e) {}
+      return null;
+    }
 
     // ===================== v12.88 Custom Estate (定位屋苑) Voice & Manual Editor =====================
     let geoFlashKey = "";
@@ -9830,13 +10245,52 @@
       return `${stopKey}__${d || "main"}`;
     }
 
+    const SVG_ADD_PHONE = `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#4cc452"/><line x1="12" y1="6.5" x2="12" y2="17.5" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/><line x1="6.5" y1="12" x2="17.5" y2="12" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/></svg>`;
+
+    function renderOrderSvcCardsHtml(svcList) {
+      const parts = String(svcList || "").split(/\s*\/\s*/).map((s) => s.trim()).filter(Boolean);
+      if (!parts.length) return "";
+      return `<span class="order-svc-cards">${parts.map((p) => `<span class="order-svc-card">${htmlEsc(p)}</span>`).join("")}</span>`;
+    }
+
     function isStopAnyPhoneCalled(stop) {
       if (!stop) return false;
       if (stop.telUrl && state.calledSet.has(makeCallKey(stop.key, stop.phone))) return true;
       for (const p of (stop.altPhones || [])) {
         if (state.calledSet.has(makeCallKey(stop.key, p.short8))) return true;
       }
+      for (const ep of (state.extraPhonesMap.get(stop.key) || [])) {
+        if (state.calledSet.has(makeCallKey(stop.key, ep))) return true;
+      }
       return false;
+    }
+
+    function renderExtraPhonesHtml(stop, { isDone = false } = {}) {
+      const disAttr = isDone ? ' tabindex="-1" aria-disabled="true"' : "";
+      const extras = state.extraPhonesMap.get(stop.key) || [];
+      const btns = extras.map((ep) => {
+        const cleanD = String(ep || "").replace(/\D/g, "");
+        if (!cleanD) return "";
+        const cKey = makeCallKey(stop.key, cleanD);
+        const isCalled = state.calledSet.has(cKey);
+        const resetBtn = (isCalled && !isDone)
+          ? `<button type="button" class="call-reset-btn" data-uncall-key="${htmlEsc(cKey)}" title="取消已打標記" aria-label="取消已打標記">↺</button>`
+          : "";
+        const delBtn = !isDone
+          ? `<button type="button" class="extra-phone-del-btn" data-del-extra-phone="${htmlEsc(stop.key)}" data-phone-val="${htmlEsc(ep)}" title="刪除此新增電話" aria-label="刪除此新增電話">✕</button>`
+          : "";
+        const lblHtml = isCalled ? `✓ 已打 ${htmlEsc(ep)}` : `📞 ${htmlEsc(ep)}`;
+        return `<span class="call-btn-group"><a class="m-pill-btn call${isCalled ? " is-called" : ""}" href="tel:${htmlEsc(cleanD)}" data-call-key="${htmlEsc(cKey)}" data-call-label="${htmlEsc(ep)}"${disAttr}>${lblHtml}</a>${resetBtn}${delBtn}</span>`;
+      }).join("");
+
+      const editorHtml = (!isDone && state.addingPhoneStopKey === stop.key)
+        ? `<div class="extra-phone-editor" data-extra-phone-editor="${htmlEsc(stop.key)}">` +
+            `<input type="tel" inputmode="tel" class="extra-phone-input" data-extra-phone-input="${htmlEsc(stop.key)}" placeholder="輸入 8 位電話自動儲存（如 91234567）" autocomplete="off" />` +
+            `<button type="button" class="extra-phone-save-btn" data-save-extra-phone="${htmlEsc(stop.key)}">儲存</button>` +
+            `<button type="button" class="extra-phone-cancel-btn" data-cancel-extra-phone="${htmlEsc(stop.key)}">取消</button>` +
+          `</div>`
+        : "";
+      return btns + editorHtml;
     }
 
     function renderPhoneBtnHtml(stop, { digits, label, variant = "card", isDone = false, isAlt = false }) {
@@ -9868,6 +10322,105 @@
           e.stopPropagation();
           const card = link.closest("[data-stop-card]");
           if (card && card.classList.contains("is-done-card")) { e.preventDefault(); }
+        });
+      });
+      container.querySelectorAll("[data-add-extra-phone]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const card = btn.closest("[data-stop-card]");
+          if (card && card.classList.contains("is-done-card")) return;
+          const sKey = btn.getAttribute("data-add-extra-phone") || "";
+          if (!sKey) return;
+          state.addingPhoneStopKey = (state.addingPhoneStopKey === sKey) ? "" : sKey;
+          renderResultPanel();
+          if (state.focusStopKey) renderFocusModal();
+          if (state.addingPhoneStopKey) {
+            setTimeout(() => {
+              const scope = state.focusStopKey ? el.focusBody : el.mobileCards;
+              const inp = scope && scope.querySelector(`[data-extra-phone-input="${CSS.escape(sKey)}"]`);
+              if (inp) inp.focus();
+            }, 40);
+          }
+        });
+      });
+      container.querySelectorAll("[data-extra-phone-editor]").forEach((ed) => {
+        ed.addEventListener("click", (e) => e.stopPropagation());
+      });
+      const commitExtraPhone = (sKey, rawVal) => {
+        const cleaned = cleanPhone(rawVal);
+        if (!cleaned) {
+          showToast("請輸入有效電話號碼（例如 8 位數字）");
+          return;
+        }
+        const cur = (state.extraPhonesMap.get(sKey) || []).slice();
+        if (!cur.includes(cleaned)) cur.push(cleaned);
+        state.extraPhonesMap.set(sKey, cur);
+        state.addingPhoneStopKey = "";
+        saveExtraPhonesMap();
+        renderResultPanel();
+        if (state.focusStopKey) renderFocusModal();
+        showToast(`📞 已新增客人電話：${cleaned}`);
+      };
+      container.querySelectorAll("[data-save-extra-phone]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const sKey = btn.getAttribute("data-save-extra-phone") || "";
+          const editor = btn.closest("[data-extra-phone-editor]");
+          const inp = editor && editor.querySelector("[data-extra-phone-input]");
+          commitExtraPhone(sKey, inp ? inp.value : "");
+        });
+      });
+      container.querySelectorAll("[data-extra-phone-input]").forEach((inp) => {
+        let autoSaved = false;
+        inp.addEventListener("input", () => {
+          if (autoSaved) return;
+          const rawDigits = String(inp.value || "").replace(/\D/g, "");
+          if (rawDigits.startsWith("852") && rawDigits.length < 11) return;
+          const normDigits = (rawDigits.startsWith("852") && rawDigits.length >= 11)
+            ? rawDigits.slice(3, 11)
+            : rawDigits;
+          if (normDigits.length >= 8) {
+            autoSaved = true;
+            const sKey = inp.getAttribute("data-extra-phone-input") || "";
+            commitExtraPhone(sKey, normDigits.slice(0, 8));
+          }
+        });
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            e.stopPropagation();
+            if (autoSaved) return;
+            autoSaved = true;
+            const sKey = inp.getAttribute("data-extra-phone-input") || "";
+            commitExtraPhone(sKey, inp.value);
+          } else if (e.key === "Escape") {
+            e.stopPropagation();
+            state.addingPhoneStopKey = "";
+            renderResultPanel();
+            if (state.focusStopKey) renderFocusModal();
+          }
+        });
+      });
+      container.querySelectorAll("[data-cancel-extra-phone]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          state.addingPhoneStopKey = "";
+          renderResultPanel();
+          if (state.focusStopKey) renderFocusModal();
+        });
+      });
+      container.querySelectorAll("[data-del-extra-phone]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const sKey = btn.getAttribute("data-del-extra-phone") || "";
+          const ph = btn.getAttribute("data-phone-val") || "";
+          const cur = (state.extraPhonesMap.get(sKey) || []).filter((x) => x !== ph);
+          if (cur.length) state.extraPhonesMap.set(sKey, cur);
+          else state.extraPhonesMap.delete(sKey);
+          saveExtraPhonesMap();
+          renderResultPanel();
+          if (state.focusStopKey) renderFocusModal();
+          showToast(`已移除新增電話 ${ph}`);
         });
       });
       container.querySelectorAll("[data-edit-phone]").forEach((btn) => {
@@ -11199,6 +11752,7 @@
       if (!state.baseModel) return;
       safeStorageSet(unldKey(state.baseModel), JSON.stringify(Array.from(state.unloadedSet)));
       safeStorageSet(unldQtyKey(state.baseModel), JSON.stringify(Object.fromEntries(state.unloadedQtyMap)));
+      saveItemOpsSignatures();
     }
     function getItemUnloadedQty(it) {
       if (!it) return 0;
@@ -11501,6 +12055,90 @@
       return clean >= target;
     }
 
+    function saveLoadUndoStack() {
+      if (!state.baseModel) return;
+      try {
+        safeStorageSet(loadUndoKey(state.baseModel), JSON.stringify((state.loadUndoStack || []).slice(-300)));
+      } catch (_e) {
+        // Trim aggressively if storage quota is tight
+        try {
+          state.loadUndoStack = (state.loadUndoStack || []).slice(-60);
+          safeStorageSet(loadUndoKey(state.baseModel), JSON.stringify(state.loadUndoStack));
+        } catch (_e2) {}
+      }
+    }
+
+    function captureLoadSnapshot({ itemKey = "", label = "" } = {}) {
+      return {
+        loadedSet: Array.from(state.loadedSet),
+        loadedQty: Object.fromEntries(state.loadedQtyMap),
+        itemKey: itemKey || "",
+        label: label || "",
+        ts: Date.now(),
+      };
+    }
+
+    function pushLoadUndoSnapshot(snap) {
+      if (!snap) return;
+      if (!Array.isArray(state.loadUndoStack)) state.loadUndoStack = [];
+      state.loadUndoStack.push(snap);
+      if (state.loadUndoStack.length > 300) state.loadUndoStack.shift();
+      saveLoadUndoStack();
+      updateStockUndoBtnUi();
+    }
+
+    function updateStockUndoBtnUi() {
+      if (!el.stockUndoBtn) return;
+      const cnt = Array.isArray(state.loadUndoStack) ? state.loadUndoStack.length : 0;
+      el.stockUndoBtn.disabled = cnt === 0;
+      el.stockUndoBtn.textContent = cnt > 0 ? `↩ 還原 (${cnt})` : "↩ 還原";
+    }
+
+    function undoLastLoadStep() {
+      if (!state.baseModel) return;
+      if (!Array.isArray(state.loadUndoStack) || !state.loadUndoStack.length) {
+        showToast("已經還原到最初始未點貨狀態");
+        updateStockUndoBtnUi();
+        return;
+      }
+      cancelLoadQtyBlurRender();
+      const snap = state.loadUndoStack.pop();
+      state.loadedSet = new Set(Array.isArray(snap.loadedSet) ? snap.loadedSet : []);
+      state.loadedQtyMap = new Map();
+      if (snap.loadedQty && typeof snap.loadedQty === "object") {
+        for (const [k, v] of Object.entries(snap.loadedQty)) {
+          const n = Math.floor(Number(v));
+          if (Number.isFinite(n) && n > 0) state.loadedQtyMap.set(k, n);
+        }
+      }
+      saveLoadedSet();
+      saveLoadUndoStack();
+      if (snap.itemKey && state.stockModalOpen && state.stockFilter !== "ALL") {
+        state.stockFilter = "ALL";
+      }
+      renderResultPanel();
+      updateStockUndoBtnUi();
+      showToast(snap.label ? `↩ 已還原：${snap.label}` : "↩ 已還原上一步點貨");
+      if (snap.itemKey && state.stockModalOpen && el.stockBody) {
+        requestAnimationFrame(() => {
+          const rowEl = el.stockBody.querySelector(`[data-stock-item-key="${CSS.escape(snap.itemKey)}"]`);
+          if (rowEl) {
+            rowEl.scrollIntoView({ behavior: "smooth", block: "center" });
+            rowEl.classList.remove("stock-jump-flash");
+            void rowEl.offsetWidth;
+            rowEl.classList.add("stock-jump-flash");
+          }
+        });
+      }
+    }
+
+    function formatItemUndoLabel(it, fromQty, toQty) {
+      if (!it) return "點貨操作";
+      const code = it.itemNo ? `${it.itemNo} ` : "";
+      const name = String(it.itemDesc || "").slice(0, 18);
+      return `${code}${name} (${toQty}→${fromQty})`;
+    }
+
     function toggleItemLoadSatisfy(ik) {
       cancelLoadQtyBlurRender();
       if (!state.baseModel) return;
@@ -11508,7 +12146,10 @@
       if (!it || !itemNeedsLoad(it)) return;
       const target = getItemTargetQty(it);
       const cur = getItemLoadedQty(it);
-      setItemLoadedQty(it, cur < target ? target : 0);
+      const next = cur < target ? target : 0;
+      if (next === cur) return;
+      pushLoadUndoSnapshot(captureLoadSnapshot({ itemKey: it.itemKey, label: formatItemUndoLabel(it, cur, next) }));
+      setItemLoadedQty(it, next);
       saveLoadedSet();
       renderResultPanel();
     }
@@ -11573,11 +12214,15 @@
           const it = state.baseModel.itemMap.get(ik);
           if (!it) return;
           const target = getItemTargetQty(it);
+          const prevQty = getItemLoadedQty(it);
           const raw = inp.value.replace(/\D/g, "");
           const ctrl = inp.closest(".item-load-ctrl");
           const btn = ctrl ? ctrl.querySelector(".item-load-btn") : null;
 
           if (raw === "") {
+            if (prevQty !== 0) {
+              pushLoadUndoSnapshot(captureLoadSnapshot({ itemKey: it.itemKey, label: formatItemUndoLabel(it, prevQty, 0) }));
+            }
             setItemLoadedQty(it, 0);
             saveLoadedSet();
             if (wrap) { wrap.classList.remove("is-full", "is-partial"); }
@@ -11590,6 +12235,9 @@
           if (n > target) n = target;
           if (inp.value !== String(n)) inp.value = String(n);
 
+          if (n !== prevQty) {
+            pushLoadUndoSnapshot(captureLoadSnapshot({ itemKey: it.itemKey, label: formatItemUndoLabel(it, prevQty, n) }));
+          }
           const wasLoaded = state.loadedSet.has(ik);
           const isNowLoaded = setItemLoadedQty(it, n);
           saveLoadedSet();
@@ -11661,6 +12309,7 @@
             const cur = getItemLoadedQty(it);
             const next = Math.min(target, Math.max(0, cur + dir));
             if (next === cur) return false;
+            pushLoadUndoSnapshot(captureLoadSnapshot({ itemKey: it.itemKey, label: formatItemUndoLabel(it, cur, next) }));
             const isNowLoaded = setItemLoadedQty(it, next);
             saveLoadedSet();
             if (inp) inp.value = String(next);
@@ -11687,6 +12336,7 @@
       if (!state.baseModel) return;
       safeStorageSet(loadKey(state.baseModel), JSON.stringify(Array.from(state.loadedSet)));
       safeStorageSet(loadQtyKey(state.baseModel), JSON.stringify(Object.fromEntries(state.loadedQtyMap)));
+      saveItemOpsSignatures();
     }
     function saveOrder() {
       if (!state.baseModel) return;
@@ -12353,6 +13003,7 @@
       ).join("");
       if (toolId === "phone") {
         const phIcon = renderToolIconHtml("phone");
+        const extraHtml = renderExtraPhonesHtml(stop, { isDone });
         if (stop.telUrl) {
           const cleanD = String(stop.phone || "").replace(/\D/g, "");
           const cKey = makeCallKey(stop.key, cleanD);
@@ -12361,9 +13012,9 @@
             ? `<button type="button" class="call-reset-btn" data-uncall-key="${htmlEsc(cKey)}" title="取消已打標記" aria-label="取消已打標記">↺</button>`
             : "";
           const lblHtml = isCalled ? `✓ 已打 ${htmlEsc(stop.phone)}` : `${phIcon} ${htmlEsc(stop.phone)}`;
-          return `<span class="call-btn-group"><a class="m-pill-btn call${isCalled ? " is-called" : ""}" href="tel:${htmlEsc(cleanD)}" data-call-key="${htmlEsc(cKey)}" data-call-label="${htmlEsc(stop.phone)}"${disAttr}>${lblHtml}</a>${resetBtn}</span>${altBtns}`;
+          return `<span class="call-btn-group"><a class="m-pill-btn call${isCalled ? " is-called" : ""}" href="tel:${htmlEsc(cleanD)}" data-call-key="${htmlEsc(cKey)}" data-call-label="${htmlEsc(stop.phone)}"${disAttr}>${lblHtml}</a>${resetBtn}</span>${altBtns}${extraHtml}`;
         }
-        return `<button type="button" class="m-pill-btn call-empty" data-edit-phone="${htmlEsc(stop.key)}"${disAttr}>${phIcon} 補填客人電話</button>${altBtns}`;
+        return `<button type="button" class="m-pill-btn call-empty" data-edit-phone="${htmlEsc(stop.key)}"${disAttr}>${phIcon} 補填客人電話</button>${altBtns}${extraHtml}`;
       }
       if (toolId === "map") {
         if (!stop.mapUrl) return "";
@@ -12377,7 +13028,8 @@
         return `<button type="button" class="ikea-tool-btn${isPhoto ? " has-photo" : ""}" data-open-ikea-tool="1" title="開啟 IKEA 師傅速查工具" aria-label="開啟 IKEA 師傅速查工具"${disAttr}>${renderToolIconHtml("ikea", { fullTile: isPhoto })}</button>`;
       }
       if (toolId === "call702") {
-        return `<a class="m-pill-btn call-702" href="tel:31250702" data-call-702="1" title="一鍵聯絡702（31250702）" aria-label="一鍵聯絡702（31250702）"${disAttr}>${renderToolIconHtml("call702")}</a>`;
+        const addBtn = `<button type="button" class="m-pill-btn add-phone-btn" data-add-extra-phone="${htmlEsc(stop.key)}" title="手動新增客人電話" aria-label="手動新增客人電話"${disAttr}>${SVG_ADD_PHONE}</button>`;
+        return `<a class="m-pill-btn call-702" href="tel:31250702" data-call-702="1" title="一鍵聯絡702（31250702）" aria-label="一鍵聯絡702（31250702）"${disAttr}>${renderToolIconHtml("call702")}</a>${addBtn}`;
       }
       if (toolId === "report") {
         return `<button type="button" class="m-card-tool-btn is-report" data-open-report-tool="${htmlEsc(stop.key)}" title="車隊匯報"${disAttr}>${renderToolIconHtml("report")} 匯報</button>`;
@@ -12734,7 +13386,7 @@
           }).join("") + (ord.items.length > 3 ? `<div style="font-size:11px;color:#64748b;font-weight:700;padding:4px 0;">…其餘 ${ord.items.length - 3} 件貨品</div>` : "");
           return `<div class="m-order${isAlt ? " alt-order" : ""}">` +
             `<div class="m-order-top">` +
-              `<strong style="color:${isAlt ? "#b91c1c" : "#0f172a"};font-size:13.5px;">${htmlEsc(ord.orderNo)}${svcList ? " · " + htmlEsc(svcList) : ""}</strong>` +
+              `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;"><strong style="color:${isAlt ? "#b91c1c" : "#0f172a"};font-size:13.5px;">${htmlEsc(ord.orderNo)}</strong>${renderOrderSvcCardsHtml(svcList)}</div>` +
               `<span class="card-order-freecap${isAlt ? " is-alt" : ""}" style="font-weight:800;font-size:12px;padding:2px 8px;border-radius:7px;background:${isAlt ? "#ffe4e6" : "#" + pal.sumBg};color:${isAlt ? "#b91c1c" : "#" + pal.sumText};">本單 FreeCap ${ord.asmTimeSum}</span>` +
             `</div>` +
             itemsHtml +
@@ -12770,7 +13422,7 @@
         }).join("") + (ord.items.length > 3 ? `<div style="font-size:11px;color:#64748b;font-weight:700;padding:7px 12px;border-top:1px solid #e2e8f0;">…其餘 ${ord.items.length - 3} 件貨品</div>` : "");
         return `<div class="focus-order-box${isAlt ? " alt" : ""}" style="margin-bottom:0;">` +
           `<div class="focus-order-hdr">` +
-            `<span>${htmlEsc(ord.orderNo)}${svcList ? " · " + htmlEsc(svcList) : ""}</span>` +
+            `<span style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;"><span>${htmlEsc(ord.orderNo)}</span>${renderOrderSvcCardsHtml(svcList)}</span>` +
             `<span class="focus-order-freecap${isAlt ? " is-alt" : ""}" style="font-size:12px;color:#${isAlt ? "b91c1c" : pal.sumText};">FreeCap ${ord.asmTimeSum}</span>` +
           `</div>` +
           itemsHtml +
@@ -14449,6 +15101,241 @@
       return lsRec;
     }
 
+    // ===================== v13.00 30-Day Local Workbook Archive Database =====================
+    const IDB_ARCHIVE_INDEX_KEY = "wb_archive_index";
+    const IDB_ARCHIVE_ITEM_PFX  = "wb_archive_";
+    const WB_ARCHIVE_TTL_MS     = 30 * 24 * 60 * 60 * 1000;
+
+    async function idbGetVal(key) {
+      try {
+        const db = await openFileDb();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, "readonly");
+          const req = tx.objectStore(IDB_STORE).get(key);
+          req.onsuccess = () => resolve(req.result ?? null);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (_e) { return null; }
+    }
+    async function idbPutVal(key, val) {
+      try {
+        const db = await openFileDb();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).put(val, key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        return true;
+      } catch (_e) { return false; }
+    }
+    async function idbDeleteVal(key) {
+      try {
+        const db = await openFileDb();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).delete(key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (_e) {}
+    }
+
+    function formatBytesCompact(n) {
+      const num = Number(n) || 0;
+      if (num >= 1048576) return `${(num / 1048576).toFixed(1)} MB`;
+      if (num >= 1024) return `${Math.round(num / 1024)} KB`;
+      return `${num} B`;
+    }
+    function formatArchiveDate(ts) {
+      try {
+        const d = new Date(ts);
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mi = String(d.getMinutes()).padStart(2, "0");
+        return `${mm}/${dd} ${hh}:${mi}`;
+      } catch (_e) { return ""; }
+    }
+
+    async function pruneAndLoadWbArchiveIndex() {
+      const now = Date.now();
+      let list = await idbGetVal(IDB_ARCHIVE_INDEX_KEY);
+      if (!Array.isArray(list)) list = [];
+      const kept = [];
+      let changed = false;
+      for (const item of list) {
+        if (!item || !item.id || !item.name) { changed = true; continue; }
+        const exp = Number(item.expiresAt) || ((Number(item.savedAt) || now) + WB_ARCHIVE_TTL_MS);
+        if (exp <= now) {
+          changed = true;
+          await idbDeleteVal(IDB_ARCHIVE_ITEM_PFX + item.id);
+        } else {
+          kept.push(item);
+        }
+      }
+      kept.sort((a, b) => (Number(b.savedAt) || 0) - (Number(a.savedAt) || 0));
+      if (changed) await idbPutVal(IDB_ARCHIVE_INDEX_KEY, kept);
+      state.wbArchiveList = kept;
+      renderWbArchiveBar();
+      return kept;
+    }
+
+    async function saveWorkbookToArchive(fileName, arrayBuffer, sheetName = "", serviceDate = "") {
+      const u8 = toUint8Copy(arrayBuffer);
+      if (!u8 || u8.byteLength < 32 || !fileName) return null;
+      const now = Date.now();
+      const list = await pruneAndLoadWbArchiveIndex();
+      // Reuse existing slot if same filename (and same serviceDate when known) so re-uploads update cleanly
+      let existing = list.find((x) => x.name === fileName && (!serviceDate || !x.serviceDate || x.serviceDate === serviceDate));
+      const id = existing ? existing.id : `wb_${now}_${Math.random().toString(36).slice(2, 7)}`;
+      const entry = {
+        id,
+        name: fileName,
+        sheetName: sheetName || (existing && existing.sheetName) || "",
+        serviceDate: serviceDate || (existing && existing.serviceDate) || "",
+        size: u8.byteLength,
+        savedAt: now,
+        expiresAt: now + WB_ARCHIVE_TTL_MS,
+      };
+      const ok = await idbPutVal(IDB_ARCHIVE_ITEM_PFX + id, { ...entry, data: u8 });
+      if (!ok) return null;
+      const nextList = [entry, ...list.filter((x) => x.id !== id)];
+      await idbPutVal(IDB_ARCHIVE_INDEX_KEY, nextList);
+      state.wbArchiveList = nextList;
+      state.activeArchiveId = id;
+      renderWbArchiveBar();
+      return entry;
+    }
+
+    async function updateArchiveMeta(fileName, sheetName, serviceDate) {
+      if (!fileName) return;
+      const list = state.wbArchiveList.length ? state.wbArchiveList : await pruneAndLoadWbArchiveIndex();
+      const target = list.find((x) => x.id === state.activeArchiveId) || list.find((x) => x.name === fileName);
+      if (!target) return;
+      let dirty = false;
+      if (sheetName && target.sheetName !== sheetName) { target.sheetName = sheetName; dirty = true; }
+      if (serviceDate && target.serviceDate !== serviceDate) { target.serviceDate = serviceDate; dirty = true; }
+      if (dirty) {
+        await idbPutVal(IDB_ARCHIVE_INDEX_KEY, list);
+        renderWbArchiveBar();
+      }
+    }
+
+    async function loadArchivedWorkbookById(id) {
+      const rec = await idbGetVal(IDB_ARCHIVE_ITEM_PFX + id);
+      if (!rec || !rec.data) {
+        showToast("搵唔到該工作表存檔，可能已過期");
+        await pruneAndLoadWbArchiveIndex();
+        return;
+      }
+      const u8 = toUint8Copy(rec.data);
+      if (!u8 || u8.byteLength < 32) return;
+      state.activeArchiveId = id;
+      state.wbArchiveOpen = false;
+      await saveLastWorkbookToDb(rec.name, u8, rec.sheetName || "");
+      state.fileName = rec.name;
+      el.fileNameLabel.textContent = rec.name;
+      el.dropzone.classList.add("compact");
+      el.dropEmpty.classList.add("hidden");
+      el.dropLoaded.classList.remove("hidden");
+      setStatus(`正在從 30 天資料庫載入：${rec.name}…`, "info");
+      try {
+        const ab = u8.buffer;
+        const isLegacyXls = /\.xls$/i.test(rec.name) && !/\.xlsx$/i.test(rec.name);
+        if (isLegacyXls) state.wb = await readWithSheetJsFallback(ab);
+        else {
+          try { state.wb = await readXlsxWorkbook(ab); }
+          catch (err) {
+            if (err && err.message === "NO_DECOMPRESSION_STREAM") state.wb = await readWithSheetJsFallback(ab);
+            else throw err;
+          }
+        }
+        el.sheetSelect.innerHTML = state.wb.sheets.map((s, i) => `<option value="${i}">${htmlEsc(s.name)}</option>`).join("");
+        let bestIdx = 0;
+        if (rec.sheetName) {
+          const found = state.wb.sheets.findIndex((s) => s.name === rec.sheetName);
+          if (found >= 0) bestIdx = found;
+        }
+        el.sheetSelect.value = String(bestIdx);
+        await loadSelectedSheet(bestIdx);
+        renderWbArchiveBar();
+        showToast(`📚 已從資料庫載入「${rec.name}」`);
+      } catch (err) {
+        console.error(err);
+        setStatus("載入存檔失敗：" + (err.message || err), "error");
+      }
+    }
+
+    async function deleteArchivedWorkbookById(id) {
+      await idbDeleteVal(IDB_ARCHIVE_ITEM_PFX + id);
+      const next = state.wbArchiveList.filter((x) => x.id !== id);
+      await idbPutVal(IDB_ARCHIVE_INDEX_KEY, next);
+      state.wbArchiveList = next;
+      if (state.activeArchiveId === id) state.activeArchiveId = "";
+      renderWbArchiveBar();
+      showToast("已從 30 天資料庫移除該表格");
+    }
+
+    function renderWbArchiveBar() {
+      if (!el.wbDbRow || !el.wbDbDrawer || !el.wbDbToggleBtn) return;
+      const list = state.wbArchiveList || [];
+      if (!list.length) {
+        el.wbDbRow.classList.add("hidden");
+        el.wbDbDrawer.classList.add("hidden");
+        return;
+      }
+      el.wbDbRow.classList.remove("hidden");
+      const activeItem = list.find((x) => x.name === state.fileName) || list[0];
+      const daysLeft = Math.max(1, Math.ceil(((Number(activeItem.expiresAt) || (Date.now() + WB_ARCHIVE_TTL_MS)) - Date.now()) / 86400000));
+      if (el.wbDbBadge) {
+        el.wbDbBadge.textContent = `💾 已保存至本機資料庫（剩餘 ${daysLeft} 天・可安心刪除原檔）`;
+      }
+      el.wbDbToggleBtn.textContent = `${state.wbArchiveOpen ? "▲" : "📚"} 30天資料庫 (${list.length})`;
+      el.wbDbDrawer.classList.toggle("hidden", !state.wbArchiveOpen);
+      if (!state.wbArchiveOpen) return;
+
+      el.wbDbDrawer.innerHTML = list.map((item) => {
+        const rem = Math.max(1, Math.ceil(((Number(item.expiresAt) || (Date.now() + WB_ARCHIVE_TTL_MS)) - Date.now()) / 86400000));
+        const isCurrent = item.name === state.fileName && (!state.activeArchiveId || state.activeArchiveId === item.id);
+        const metaParts = [
+          item.serviceDate ? `日期 ${item.serviceDate}` : "",
+          formatBytesCompact(item.size),
+          `保存於 ${formatArchiveDate(item.savedAt)}`,
+          `剩 ${rem} 天`,
+        ].filter(Boolean).join(" · ");
+        return (
+          `<div class="wb-db-item${isCurrent ? " is-active" : ""}">` +
+            `<button type="button" class="wb-db-item-main" data-wb-load="${htmlEsc(item.id)}">` +
+              `<span class="wb-db-item-name">${isCurrent ? "✅ " : "📄 "}${htmlEsc(item.name)}</span>` +
+              `<span class="wb-db-item-meta">${htmlEsc(metaParts)}</span>` +
+            `</button>` +
+            `<button type="button" class="wb-db-del-btn" data-wb-del="${htmlEsc(item.id)}" aria-label="刪除存檔">刪除</button>` +
+          `</div>`
+        );
+      }).join("");
+
+      el.wbDbDrawer.querySelectorAll("[data-wb-load]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-wb-load");
+          if (id) loadArchivedWorkbookById(id);
+        });
+      });
+      el.wbDbDrawer.querySelectorAll("[data-wb-del]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-wb-del");
+          if (id) deleteArchivedWorkbookById(id);
+        });
+      });
+    }
+
+    if (el.wbDbToggleBtn) {
+      el.wbDbToggleBtn.addEventListener("click", () => {
+        state.wbArchiveOpen = !state.wbArchiveOpen;
+        renderWbArchiveBar();
+      });
+    }
+
     // Sync full-screen iframe modals to window.visualViewport on iOS so keyboard never shifts/desyncs input caret
     function syncEmbeddedModalViewport() {
       const vv = window.visualViewport;
@@ -14592,8 +15479,10 @@
 
     function buildStopCopyText(stop) {
       const apptStr = state.apptMap.get(stop.key) || "";
+      const extraPhs = state.extraPhonesMap.get(stop.key) || [];
+      const phoneStr = [stop.phone, ...extraPhs].filter(Boolean).join(" / ");
       const lines = [
-        `【#${stop.seqNo}｜${stop.slotZh}】${stop.slot}${apptStr ? `｜約客：${apptStr}` : ""}｜電話：${stop.phone}`,
+        `【#${stop.seqNo}｜${stop.slotZh}】${stop.slot}${apptStr ? `｜約客：${apptStr}` : ""}｜電話：${phoneStr}`,
         `地址：${stop.addr}${stop.addrZh ? `（${stop.addrZh}）` : ""}${stop.stair > 0 ? `（樓梯×${stop.stair}）` : ""}`,
         `定位：${stop.geo.label} (${stop.mapUrl})`,
         `棄置/拆卸：${stop.dispText.replace("\n", " ")}｜吊櫃(WM)：${stop.hasWM ? "是" : "否"}｜裝燈(LA)：${stop.hasLA ? "是" : "否"}｜鑽窿(PHD)：${stop.hasPHD ? "是" : "否"}｜總 FreeCap：${stop.asmTimeSum}`,
@@ -15239,15 +16128,21 @@
       el.slotFilters.innerHTML = fBtns.map((b) =>
         `<button type="button" class="seg-btn${state.slotFilter === b.key ? " active" : ""}" data-slot="${htmlEsc(b.key)}">${htmlEsc(b.label)}</button>`
       ).join("");
-      el.slotFilters.querySelectorAll(".seg-btn").forEach((b) => b.addEventListener("click", () => { state.slotFilter = b.getAttribute("data-slot"); renderResultPanel(); }));
+      el.slotFilters.querySelectorAll(".seg-btn").forEach((b) => b.addEventListener("click", () => { state.slotFilter = b.getAttribute("data-slot"); saveSessionUiState(); renderResultPanel(); }));
 
-      el.doneProgressText.textContent = doneCnt > 0
-        ? `已完成 ${doneCnt} / ${base.totalStops} 站（已自動移去最下方並鎖定，取消綠剔即復位）`
-        : "按住 ≡ 上下拖動改 #1–#" + base.totalStops + " 排序；點方格標記已完成會自動沉底";
+      if (el.doneProgressText) {
+        el.doneProgressText.textContent = "";
+        el.doneProgressText.classList.add("hidden");
+      }
       el.resetDoneBtn.classList.toggle("hidden", doneCnt === 0);
       el.resetCalledBtn.classList.toggle("hidden", state.calledSet.size === 0);
-      el.jumpDoneBtn.classList.toggle("has-done", doneCnt > 0);
-      el.jumpDoneBtn.classList.toggle("no-done", doneCnt === 0);
+      if (el.doneToolsBar) {
+        el.doneToolsBar.classList.toggle("hidden", doneCnt === 0 && state.calledSet.size === 0);
+      }
+      if (el.jumpDoneBtn) {
+        el.jumpDoneBtn.classList.toggle("has-done", doneCnt > 0);
+        el.jumpDoneBtn.classList.toggle("no-done", doneCnt === 0);
+      }
 
       const visibleStops = displayStops.filter((s) => (state.slotFilter === "ALL" || s.slot === state.slotFilter) && (state.svcFilter === "ALL" || stopHasSvc(s, state.svcFilter)));
       visibleStops.forEach((s, i) => { s.seqNo = i + 1; });
@@ -15412,7 +16307,7 @@
           ].filter(Boolean).join(" ");
           return `<div class="m-order${isAlt ? " alt-order" : ""}">` +
             `<div class="m-order-top">` +
-              `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;"><strong style="color:${isAlt ? "#b91c1c" : "#0f172a"};font-size:14px;">${htmlEsc(ord.orderNo)} · ${htmlEsc(svcList)}</strong>${ordSvcBadges}</div>` +
+              `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;"><strong style="color:${isAlt ? "#b91c1c" : "#0f172a"};font-size:14px;">${htmlEsc(ord.orderNo)}</strong>${renderOrderSvcCardsHtml(svcList)}${ordSvcBadges}</div>` +
               `<span class="card-order-freecap${isAlt ? " is-alt" : ""}" style="font-weight:800;font-size:12.5px;padding:3px 9px;border-radius:7px;background:${isAlt ? "#ffe4e6" : "#" + pal.sumBg};color:${isAlt ? "#b91c1c" : "#" + pal.sumText};">本單 FreeCap ${ord.asmTimeSum}</span>` +
             `</div>` +
             itemsHtml +
@@ -15515,6 +16410,7 @@
           if (!st || !loadables.length) return;
           const curL = loadables.filter((x) => state.loadedSet.has(x.itemKey)).length;
           const turnOn = curL < loadables.length;
+          pushLoadUndoSnapshot(captureLoadSnapshot({ label: `#${st.seqNo} 整單${turnOn ? "點齊" : "取消點貨"}` }));
           for (const it of loadables) { setItemLoadedQty(it, turnOn ? getItemTargetQty(it) : 0); }
           saveLoadedSet();
           renderResultPanel();
@@ -16673,7 +17569,7 @@
           ].filter(Boolean).join(" ");
           orderBlocks.push(`<div class="focus-order-box${isAlt ? " alt" : ""}">` +
           `<div class="focus-order-hdr">` +
-            `<span style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">${htmlEsc(ord.orderNo)} · ${htmlEsc(svcList)} ${fSvcBadges}</span>` +
+            `<span style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;"><span>${htmlEsc(ord.orderNo)}</span>${renderOrderSvcCardsHtml(svcList)}${fSvcBadges}</span>` +
             `<span class="focus-order-freecap${isAlt ? " is-alt" : ""}" style="color:#${isAlt ? "b91c1c" : pal.sumText};">FreeCap ${ord.asmTimeSum}</span>` +
           `</div>` +
           `<div>${itemsHtml}</div>` +
@@ -16743,6 +17639,7 @@
       if (laB) laB.addEventListener("click", () => {
         if (isDone || !stLoadTot) return;
         const turnOn = stLoaded < stLoadTot;
+        pushLoadUndoSnapshot(captureLoadSnapshot({ label: `#${stop.seqNo} 整單${turnOn ? "點齊" : "取消點貨"}` }));
         for (const it of stLoadable) { setItemLoadedQty(it, turnOn ? getItemTargetQty(it) : 0); }
         saveLoadedSet(); renderResultPanel();
       });
@@ -16796,6 +17693,7 @@
         }
       }
       el.stockModalProgress.textContent = totalCnt > 0 ? `${loadedCnt}/${totalCnt}` : "免點";
+      updateStockUndoBtnUi();
 
       el.stockFilterTabs.querySelectorAll(".seg-btn").forEach((b) => {
         b.classList.toggle("active", b.getAttribute("data-sfilter") === state.stockFilter);
@@ -16856,7 +17754,7 @@
       bindLoadQtyInputs(el.stockBody, "data-s-load-qty", null);
     }
 
-    async function loadSelectedSheet(sheetIdx) {
+    async function loadSelectedSheet(sheetIdx, { restoreSession = false } = {}) {
       if (!state.wb) return;
       const sheetObj = state.wb.sheets[sheetIdx]; if (!sheetObj) return;
       setStatus(`正在讀取「${sheetObj.name}」…`, "info");
@@ -16875,11 +17773,36 @@
         el.serviceDateTag.classList.toggle("hidden", !ds.serviceDate);
         el.fleetMetaTag.textContent = `${ds.trucks.length}架車・${ds.records.length}行`;
         el.truckPanel.classList.remove("hidden");
-        const saved = safeStorageGet(STORAGE_KEY_TRUCK) || "";
-        const initTruck = findBestTruckMatch("727", ds.trucks) || findBestTruckMatch(saved, ds.trucks) || ds.trucks[0].truck;
+        const savedUi = loadSavedSessionUiState();
+        const saved = (savedUi && savedUi.truck) || safeStorageGet(STORAGE_KEY_TRUCK) || "";
+        const initTruck = findBestTruckMatch(saved, ds.trucks) || findBestTruckMatch("727", ds.trucks) || ds.trucks[0].truck;
         el.truckSearch.value = "";
         selectTruck(initTruck);
+        if (restoreSession && savedUi) {
+          let needsRerender = false;
+          if (savedUi.slotFilter && savedUi.slotFilter !== "ALL") {
+            const hasSlot = state.baseModel && state.baseModel.allStops.some((s) => s.slot === savedUi.slotFilter);
+            if (hasSlot) { state.slotFilter = savedUi.slotFilter; needsRerender = true; }
+          }
+          if (savedUi.svcFilter && savedUi.svcFilter !== "ALL") {
+            state.svcFilter = savedUi.svcFilter;
+            needsRerender = true;
+          }
+          if (needsRerender) renderResultPanel();
+          if (Number.isFinite(savedUi.scrollY) && savedUi.scrollY > 20) {
+            pendingScrollRestoreY = savedUi.scrollY;
+            requestAnimationFrame(() => {
+              setTimeout(() => {
+                if (pendingScrollRestoreY != null) {
+                  window.scrollTo({ top: pendingScrollRestoreY, behavior: "auto" });
+                  pendingScrollRestoreY = null;
+                }
+              }, 80);
+            });
+          }
+        }
         setStatus("", "");
+        updateArchiveMeta(state.fileName, sheetObj.name, ds.serviceDate || "");
         loadLastWorkbookFromDb().then((rec) => {
           if (rec && rec.data && rec.name === state.fileName) {
             saveLastWorkbookToDb(rec.name, rec.data, sheetObj.name);
@@ -16899,7 +17822,9 @@
       setStatus(`正在讀取 ${file.name}…`, "info");
       try {
         const ab = await file.arrayBuffer();
-        const savedAb = ab.slice(0); await saveLastWorkbookToDb(file.name, savedAb, "");
+        const savedAb = ab.slice(0);
+        await saveLastWorkbookToDb(file.name, savedAb, "");
+        const archived = await saveWorkbookToArchive(file.name, savedAb, "", "");
         const isLegacyXls = /\.xls$/i.test(file.name) && !/\.xlsx$/i.test(file.name);
         if (isLegacyXls) state.wb = await readWithSheetJsFallback(ab);
         else {
@@ -16914,6 +17839,7 @@
         }
         el.sheetSelect.value = String(bestIdx);
         await loadSelectedSheet(bestIdx);
+        if (archived) showToast("💾 已自動保存 30 天，可安心刪除手機原檔");
       } catch (err) {
         console.error(err);
         state.wb = null; state.dataset = null;
@@ -17162,45 +18088,110 @@
       });
     }
 
-    el.jumpTopBtn.addEventListener("click", () => {
-      if (!state.baseModel) return;
+    function getVisibleStopCards() {
       const box = getActiveListContainer();
-      const firstCard = box.querySelector('[data-stop-card="1"]:not(.is-done-card)') || box.querySelector('[data-stop-card="1"]') || el.previewRoot;
-      const toolbar = document.querySelector(".view-toolbar");
-      const anchorEl = toolbar || document.querySelector(".done-tools") || firstCard;
-      const offset = toolbar ? 4 : 14;
-      const targetTop = Math.max(0, Math.round(anchorEl.getBoundingClientRect().top + window.scrollY - offset));
-      window.scrollTo({ top: targetTop, behavior: "smooth" });
-      firstCard.classList.remove("jump-flash");
-      void firstCard.offsetWidth;
-      firstCard.classList.add("jump-flash");
-      setTimeout(() => firstCard.classList.remove("jump-flash"), 1000);
-    });
+      if (!box) return [];
+      return Array.from(box.querySelectorAll('[data-stop-card="1"]')).filter((c) => c.offsetParent !== null);
+    }
 
-    el.jumpDoneBtn.addEventListener("click", () => {
+    function jumpRelativeStop(delta) {
       if (!state.baseModel) return;
-      if (state.doneSet.size === 0) {
-        showToast("暫時未有已完成單");
+      const cards = getVisibleStopCards();
+      if (!cards.length) {
+        showToast("目前清單無可跳轉單據");
         return;
       }
-      let box = getActiveListContainer();
-      let doneAnchor = box.querySelector(".done-section-divider") || box.querySelector('[data-stop-card="1"].is-done-card');
-      if (!doneAnchor && state.slotFilter !== "ALL") {
-        state.slotFilter = "ALL";
-        renderResultPanel();
-        box = getActiveListContainer();
-        doneAnchor = box.querySelector(".done-section-divider") || box.querySelector('[data-stop-card="1"].is-done-card');
-        if (doneAnchor) {
-          scrollTargetWithFlash(doneAnchor);
+      const anchorY = getSafeAreaTopPx() + 26;
+      // Find the card currently closest to / at the top anchor
+      let curIdx = -1;
+      for (let i = 0; i < cards.length; i++) {
+        const rect = cards[i].getBoundingClientRect();
+        if (rect.top <= anchorY + 18) curIdx = i;
+        else break;
+      }
+      let targetIdx;
+      if (delta > 0) {
+        // Next stop: if above #1, jump to #1; otherwise advance by 1
+        targetIdx = curIdx < 0 ? 0 : Math.min(cards.length - 1, curIdx + 1);
+        if (curIdx >= cards.length - 1) {
+          showToast("已經係最後一單");
+          scrollTargetWithFlash(cards[cards.length - 1], { alignExact: true });
           return;
         }
-      }
-      if (doneAnchor) {
-        scrollTargetWithFlash(doneAnchor);
       } else {
-        showToast("暫時未有已完成單");
+        // Prev stop: if scrolled below a card's top by >40px, first snap to current card's top, else go to curIdx - 1
+        if (curIdx <= 0) {
+          if (curIdx === 0 && cards[0].getBoundingClientRect().top < anchorY - 40) {
+            targetIdx = 0;
+          } else {
+            showToast("已經係第 #1 單");
+            scrollTargetWithFlash(cards[0], { alignExact: true });
+            return;
+          }
+        } else {
+          const curTop = cards[curIdx].getBoundingClientRect().top;
+          targetIdx = curTop < anchorY - 40 ? curIdx : curIdx - 1;
+        }
       }
-    });
+      const targetCard = cards[targetIdx];
+      if (targetCard) scrollTargetWithFlash(targetCard, { alignExact: true });
+    }
+
+    if (el.jumpPageTopBtn) {
+      el.jumpPageTopBtn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+    if (el.jumpPrevStopBtn) {
+      el.jumpPrevStopBtn.addEventListener("click", () => jumpRelativeStop(-1));
+    }
+    if (el.jumpNextStopBtn) {
+      el.jumpNextStopBtn.addEventListener("click", () => jumpRelativeStop(1));
+    }
+
+    if (el.jumpTopBtn) {
+      el.jumpTopBtn.addEventListener("click", () => {
+        if (!state.baseModel) return;
+        const box = getActiveListContainer();
+        const firstCard = box.querySelector('[data-stop-card="1"]:not(.is-done-card)') || box.querySelector('[data-stop-card="1"]') || el.previewRoot;
+        const toolbar = document.querySelector(".view-toolbar");
+        const anchorEl = toolbar || document.querySelector(".done-tools") || firstCard;
+        const offset = toolbar ? 4 : 14;
+        const targetTop = Math.max(0, Math.round(anchorEl.getBoundingClientRect().top + window.scrollY - offset));
+        window.scrollTo({ top: targetTop, behavior: "smooth" });
+        firstCard.classList.remove("jump-flash");
+        void firstCard.offsetWidth;
+        firstCard.classList.add("jump-flash");
+        setTimeout(() => firstCard.classList.remove("jump-flash"), 1000);
+      });
+    }
+
+    if (el.jumpDoneBtn) {
+      el.jumpDoneBtn.addEventListener("click", () => {
+        if (!state.baseModel) return;
+        if (state.doneSet.size === 0) {
+          showToast("暫時未有已完成單");
+          return;
+        }
+        let box = getActiveListContainer();
+        let doneAnchor = box.querySelector(".done-section-divider") || box.querySelector('[data-stop-card="1"].is-done-card');
+        if (!doneAnchor && state.slotFilter !== "ALL") {
+          state.slotFilter = "ALL";
+          renderResultPanel();
+          box = getActiveListContainer();
+          doneAnchor = box.querySelector(".done-section-divider") || box.querySelector('[data-stop-card="1"].is-done-card');
+          if (doneAnchor) {
+            scrollTargetWithFlash(doneAnchor);
+            return;
+          }
+        }
+        if (doneAnchor) {
+          scrollTargetWithFlash(doneAnchor);
+        } else {
+          showToast("暫時未有已完成單");
+        }
+      });
+    }
 
     // Focus modal bindings + Swipe Left-to-Right to exit Focus Mode
     el.focusCloseBtn.addEventListener("click", closeFocusModal);
@@ -17831,6 +18822,7 @@
       const curQty = getItemLoadedQty(targetItem);
       let isNowFull = curQty >= targetQty;
       if (curQty < targetQty) {
+        pushLoadUndoSnapshot(captureLoadSnapshot({ itemKey: targetItem.itemKey, label: formatItemUndoLabel(targetItem, curQty, curQty + 1) }));
         isNowFull = setItemLoadedQty(targetItem, curQty + 1);
         saveLoadedSet();
       }
@@ -17896,8 +18888,20 @@
         renderStockModal();
       });
     });
+    if (el.stockUndoBtn) {
+      el.stockUndoBtn.addEventListener("click", undoLastLoadStep);
+    }
     el.stockCheckAllBtn.addEventListener("click", () => {
       if (!state.baseModel) return;
+      let anyChange = false;
+      for (const s of state.baseModel.allStops) {
+        for (const it of s.items) {
+          if (itemNeedsLoad(it) && getItemLoadedQty(it) < getItemTargetQty(it)) { anyChange = true; break; }
+        }
+        if (anyChange) break;
+      }
+      if (!anyChange) return;
+      pushLoadUndoSnapshot(captureLoadSnapshot({ label: "全部點齊" }));
       for (const s of state.baseModel.allStops) {
         for (const it of s.items) {
           if (itemNeedsLoad(it)) setItemLoadedQty(it, getItemTargetQty(it));
@@ -17908,6 +18912,8 @@
     });
     el.stockResetBtn.addEventListener("click", () => {
       if (!state.baseModel) return;
+      if (state.loadedSet.size === 0 && state.loadedQtyMap.size === 0) return;
+      pushLoadUndoSnapshot(captureLoadSnapshot({ label: "重置點貨" }));
       state.loadedSet.clear();
       state.loadedQtyMap.clear();
       saveLoadedSet();
@@ -18110,10 +19116,15 @@
     // Auto-restore last uploaded workbook on startup (stays until a new Excel file is uploaded)
     async function restoreLastWorkbookOnStartup() {
       try {
+        const archiveList = await pruneAndLoadWbArchiveIndex();
         const saved = await loadLastWorkbookFromDb();
         if (!saved || !saved.data || !saved.name || state.dataset) return;
         const u8 = toUint8Copy(saved.data);
         if (!u8 || u8.byteLength < 32) return;
+        // Migrate existing last_workbook into 30-day archive if not yet archived
+        if (!archiveList.some((x) => x.name === saved.name)) {
+          await saveWorkbookToArchive(saved.name, u8, saved.sheetName || "", "");
+        }
         const ab = u8.buffer;
 
         state.fileName = saved.name;
@@ -18146,12 +19157,24 @@
           }
         }
         el.sheetSelect.value = String(bestIdx);
-        await loadSelectedSheet(bestIdx);
+        await loadSelectedSheet(bestIdx, { restoreSession: true });
       } catch (err) {
         console.error("Auto-restore failed:", err);
         setStatus("", "");
       }
     }
+
+    // Persist active truck, filters, and scroll position across app close / reload / auto-update
+    let sessionSaveScrollTimer = null;
+    window.addEventListener("scroll", () => {
+      if (!state.baseModel) return;
+      clearTimeout(sessionSaveScrollTimer);
+      sessionSaveScrollTimer = setTimeout(saveSessionUiState, 260);
+    }, { passive: true });
+    window.addEventListener("pagehide", saveSessionUiState);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") saveSessionUiState();
+    });
 
     // ===================== v12.88 iPhone-Style Light / Dark Mode Toggle (🌗) =====================
     const STORAGE_THEME_KEY = "momo_tools_theme_mode";
@@ -18207,14 +19230,25 @@
       }, { passive: false });
     })();
 
-    // ===================== v12.99 Auto Update Detection, Floating Update Banner & One-Tap Refresh =====================
-    const APP_VERSION = "v12.99";
+    // ===================== v13.00 Automatic Background Update & One-Tap Refresh =====================
+    const APP_VERSION = "v13.00";
     (() => {
       try {
         const u = new URL(location.href);
         if (u.searchParams.has("_v")) {
           u.searchParams.delete("_v");
           history.replaceState(null, "", u.pathname + u.search + u.hash);
+        }
+      } catch (_e) {}
+
+      // Show confirmation toast if we just finished an automatic background update
+      try {
+        const justUpdated = sessionStorage.getItem("nav_auto_updated_to") || "";
+        if (justUpdated) {
+          sessionStorage.removeItem("nav_auto_updated_to");
+          if (justUpdated === APP_VERSION) {
+            setTimeout(() => showToast(`✅ 已自動更新至 ${APP_VERSION}（操作已完整保留）`), 650);
+          }
         }
       } catch (_e) {}
 
@@ -18233,6 +19267,7 @@
       let latestDetectedVer = "";
       let dismissedVer = "";
       let systemNotifiedVer = "";
+      let deferredUpdateTimer = null;
 
       function parseVerParts(v) {
         const m = String(v || "").match(/v?(\d+)(?:\.(\d+))?(?:\.(\d+))?/i);
@@ -18250,6 +19285,15 @@
         return false;
       }
 
+      function isUserBusyForReload() {
+        try {
+          if (typeof voiceRecState !== "undefined" && voiceRecState && voiceRecState.active) return true;
+        } catch (_e) {}
+        const ae = document.activeElement;
+        if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA")) return true;
+        return false;
+      }
+
       async function fetchRemoteVersion() {
         const ts = Date.now();
         const res = await fetch(`./index.html?_v=${ts}`, { cache: "no-store" });
@@ -18260,9 +19304,46 @@
       }
 
       function reloadWithCacheBust(ts) {
+        saveSessionUiState();
         const nextUrl = new URL(location.href);
         nextUrl.searchParams.set("_v", String(ts || Date.now()));
         location.replace(nextUrl.toString());
+      }
+
+      function triggerAutoApplyUpdate(remoteVer, ts) {
+        if (refreshing) return;
+        // Loop guard: don't repeatedly auto-reload for the exact same remoteVer within 2 minutes
+        try {
+          const prevAttempt = JSON.parse(sessionStorage.getItem("nav_auto_update_attempt") || "null");
+          if (prevAttempt && prevAttempt.ver === remoteVer && (Date.now() - prevAttempt.ts) < 120000) {
+            showUpdateBanner(remoteVer);
+            return;
+          }
+        } catch (_e) {}
+
+        if (isUserBusyForReload()) {
+          showUpdateBanner(remoteVer);
+          if (!deferredUpdateTimer) {
+            deferredUpdateTimer = setInterval(() => {
+              if (!isUserBusyForReload()) {
+                clearInterval(deferredUpdateTimer);
+                deferredUpdateTimer = null;
+                triggerAutoApplyUpdate(remoteVer, Date.now());
+              }
+            }, 1500);
+          }
+          return;
+        }
+
+        refreshing = true;
+        if (verDot) verDot.classList.remove("hidden");
+        trigger.classList.add("is-refreshing");
+        try {
+          sessionStorage.setItem("nav_auto_updated_to", remoteVer);
+          sessionStorage.setItem("nav_auto_update_attempt", JSON.stringify({ ver: remoteVer, ts: Date.now() }));
+        } catch (_e) {}
+        showToast(`✨ 偵測到新版本 ${remoteVer}，自動更新中…`);
+        setTimeout(() => reloadWithCacheBust(ts || Date.now()), 320);
       }
 
       function showUpdateBanner(remoteVer) {
@@ -18276,7 +19357,6 @@
           }
           banner.classList.remove("hidden");
         }
-        // If user enabled browser Notifications and isn't currently looking at this tab, send a system notification
         try {
           if (
             typeof Notification !== "undefined" &&
@@ -18286,7 +19366,7 @@
           ) {
             systemNotifiedVer = remoteVer;
             const n = new Notification("領航者新版本已部署完成", {
-              body: `最新版本 ${remoteVer} 已上線，點此返回一鍵更新`,
+              body: `最新版本 ${remoteVer} 已自動上線`,
               icon: "./icon-192.png",
               tag: "navigator-app-update",
             });
@@ -18305,9 +19385,9 @@
         lastAutoCheckTs = now;
         checking = true;
         try {
-          const { remoteVer } = await fetchRemoteVersion();
+          const { remoteVer, ts } = await fetchRemoteVersion();
           if (remoteVer && isRemoteVersionNewer(remoteVer, APP_VERSION)) {
-            showUpdateBanner(remoteVer);
+            triggerAutoApplyUpdate(remoteVer, ts);
           }
         } catch (_e) {
           // Silent on offline / transient network errors
@@ -18329,6 +19409,7 @@
         try {
           const { remoteVer, ts } = await fetchRemoteVersion();
           if (remoteVer && remoteVer !== APP_VERSION) {
+            try { sessionStorage.setItem("nav_auto_updated_to", remoteVer); } catch (_e) {}
             showToast(`✨ 發現新版本 ${remoteVer}，正在更新…`);
           } else {
             showToast(`✅ 已載入最新 ${remoteVer || APP_VERSION}，重新整理中…`);
@@ -18372,13 +19453,13 @@
         });
       }
 
-      // Auto-check on startup, when returning to app/tab, on reconnect, and periodically (90s)
-      setTimeout(() => silentCheckForUpdate(true), 2500);
+      // Auto-check on startup, when returning to app/tab, on reconnect, and every 30s in background
+      setTimeout(() => silentCheckForUpdate(true), 2000);
       document.addEventListener("visibilitychange", () => {
-        if (!document.hidden) silentCheckForUpdate(false);
+        if (!document.hidden) silentCheckForUpdate(true);
       });
       window.addEventListener("online", () => silentCheckForUpdate(true));
-      setInterval(() => silentCheckForUpdate(false), 90000);
+      setInterval(() => silentCheckForUpdate(false), 30000);
     })();
 
     scanAutoLayoutDomTools();
