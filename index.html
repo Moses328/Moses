@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v12.90)</title>
+  <title>領航者 (v12.91)</title>
   <script>
     (function () {
       try {
@@ -5501,7 +5501,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v12.90，輕觸檢查並載入最新版本">領航者 <span class="brand-ver">v12.90 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v12.91，輕觸檢查並載入最新版本">領航者 <span class="brand-ver">v12.91 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -8106,12 +8106,12 @@
         const dispSvcQty = dispColQty > 0 ? r2(dispColQty) : parseSvcQtyFromText(remarkJoin, ["DISP", "DISPOSAL"], ["棄置"]);
         const dismSvcQty = dismColQty > 0 ? r2(dismColQty) : parseSvcQtyFromText(remarkJoin, ["DISM", "DISMANTLE"], ["拆卸"]);
         const dispQty = r2(dispSvcQty + dismSvcQty);
-        const wmSvcQty = wmColQty > 0 ? r2(wmColQty) : parseSvcQtyFromText(remarkJoin, ["WM", "WALL\s*MOUNT"], ["吊櫃"]);
+        const wmSvcQty = wmColQty > 0 ? r2(wmColQty) : parseSvcQtyFromText(remarkJoin, ["WM", "ASWM", "WALL\\s*MOUNT"], ["吊櫃"]);
         const laSvcQty = laColQty > 0 ? r2(laColQty) : parseSvcQtyFromText(remarkJoin, ["LA"], ["裝燈"]);
         const phdSvcQty = phdColQty > 0 ? r2(phdColQty) : parseSvcQtyFromText(remarkJoin, ["PHD"], ["鑽窿", "鑽孔"]);
         const hasDISP = svcU.includes("DISP") || otU.includes("DISP") || dispSvcQty > 0;
         const hasDISM = svcU.includes("DISM") || otU.includes("DISM") || dismSvcQty > 0;
-        const hasWM = hasSvcToken("WM") || wmSvcQty > 0;
+        const hasWM = hasSvcToken("WM") || hasSvcToken("ASWM") || wmSvcQty > 0;
         const hasLA = hasSvcToken("LA") || laSvcQty > 0;
         const hasPHD = hasSvcToken("PHD") || phdSvcQty > 0;
         const isDismantleItem = /DISMANTLE|DISMAN/i.test(itemDesc) || /^DISMAN/i.test(itemNo) || svcU.includes("DISM");
@@ -14541,10 +14541,12 @@
 
     function getServiceOrderAndPieceStats(items, token) {
       const list = Array.isArray(items) ? items : [];
+      const tokenPattern = token === "WM" ? "(?:WM|ASWM)" : token;
+      const tokRe = new RegExp(`(?:^|[^A-Z0-9])${tokenPattern}(?:$|[^A-Z0-9])`);
       const matched = list.filter((it) => {
+        if (token === "WM" && it.hasWM) return true;
         const s = `${it.svcInd || ""} ${it.orderType || ""}`.toUpperCase();
-        const hasTok = new RegExp(`(?:^|[^A-Z0-9])${token}(?:$|[^A-Z0-9])`).test(s);
-        return hasTok || getItemServiceQty(it, token) > 0;
+        return tokRe.test(s) || getItemServiceQty(it, token) > 0;
       });
       if (!matched.length) return null;
       const orders = new Set(matched.map((it) => it.orderNo || "(無單號)")).size;
@@ -17804,8 +17806,8 @@
       }, { passive: false });
     })();
 
-    // ===================== v12.90 One-Tap Version Check & Cache-Bypass Refresh (for iOS PWA) =====================
-    const APP_VERSION = "v12.90";
+    // ===================== v12.91 One-Tap Version Check & Cache-Bypass Refresh (for iOS PWA) =====================
+    const APP_VERSION = "v12.91";
     (() => {
       try {
         const u = new URL(location.href);
