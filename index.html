@@ -9,12 +9,12 @@
   <meta name="apple-mobile-web-app-title" content="領航者" />
   <meta name="application-name" content="領航者" />
   <meta name="format-detection" content="telephone=no" />
-  <meta name="theme-color" content="#0f2c4c" />
+  <meta name="theme-color" content="#f2f2f7" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v13.09)</title>
+  <title>領航者 (v13.10)</title>
   <script>
     (function () {
       try {
@@ -5979,6 +5979,609 @@
       background: #3a1414;
       border-color: #ef4444;
     }
+
+    /* ========= v13.10 Native iOS 18 HIG Design System (Light & Dark) ========= */
+    :root {
+      --ios-bg: #f2f2f7;
+      --ios-surface: #ffffff;
+      --ios-surface-2: #f9f9fb;
+      --ios-fill: rgba(118, 118, 128, 0.12);
+      --ios-fill-2: rgba(120, 120, 128, 0.16);
+      --ios-sep: rgba(60, 60, 67, 0.14);
+      --ios-sep-soft: rgba(60, 60, 67, 0.08);
+      --ios-blue: #007aff;
+      --ios-blue-soft: rgba(0, 122, 255, 0.12);
+      --ios-green: #34c759;
+      --ios-red: #ff3b30;
+      --ios-orange: #ff9500;
+      --ios-label: #000000;
+      --ios-label-2: rgba(60, 60, 67, 0.68);
+      --ios-shadow-card: 0 2px 12px rgba(0, 0, 0, 0.045), 0 0.5px 1px rgba(0, 0, 0, 0.05);
+      --ios-shadow-float: 0 10px 30px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06);
+      --ios-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --bg: var(--ios-bg);
+      --surface: var(--ios-surface);
+      --text: #1c1c1e;
+      --muted: #6e6e73;
+      --blue: var(--ios-blue);
+      --radius: 20px;
+    }
+
+    html[data-theme="dark"] {
+      --ios-bg: #000000;
+      --ios-surface: #1c1c1e;
+      --ios-surface-2: #2c2c2e;
+      --ios-fill: rgba(118, 118, 128, 0.24);
+      --ios-fill-2: rgba(120, 120, 128, 0.32);
+      --ios-sep: rgba(84, 84, 88, 0.55);
+      --ios-sep-soft: rgba(255, 255, 255, 0.08);
+      --ios-blue: #0a84ff;
+      --ios-blue-soft: rgba(10, 132, 255, 0.18);
+      --ios-green: #30d158;
+      --ios-red: #ff453a;
+      --ios-orange: #ff9f0a;
+      --ios-label: #ffffff;
+      --ios-label-2: rgba(235, 235, 245, 0.65);
+      --ios-shadow-card: 0 4px 20px rgba(0, 0, 0, 0.42), inset 0 0.5px 0 rgba(255, 255, 255, 0.09);
+      --ios-shadow-float: 0 14px 36px rgba(0, 0, 0, 0.68), inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
+      --blue: var(--ios-blue);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang HK", "PingFang TC", system-ui, sans-serif;
+      background: var(--ios-bg);
+      color: var(--ios-label);
+      letter-spacing: -0.01em;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+
+    /* Sticky Frosted-Glass iOS Navigation Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background: rgba(242, 242, 247, 0.82);
+      -webkit-backdrop-filter: saturate(180%) blur(22px);
+      backdrop-filter: saturate(180%) blur(22px);
+      color: var(--ios-label);
+      padding: calc(10px + var(--safe-top)) calc(16px + var(--safe-right)) 10px calc(16px + var(--safe-left));
+      border-bottom: 0.5px solid var(--ios-sep);
+      box-shadow: none;
+    }
+    html[data-theme="dark"] .topbar {
+      background: rgba(18, 18, 20, 0.82);
+      border-bottom: 0.5px solid rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      box-shadow: none;
+    }
+    .brand h1 {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--ios-label);
+    }
+    .brand-refresh-trigger:active {
+      opacity: 0.65;
+      background: var(--ios-fill);
+      transform: scale(0.97);
+    }
+    .brand-ver {
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding: 3px 8px;
+      background: var(--ios-fill);
+      border: 0.5px solid var(--ios-sep-soft);
+      color: var(--ios-label-2);
+    }
+    html[data-theme="dark"] .brand-ver {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #e5e5ea;
+    }
+    .theme-toggle-btn {
+      min-width: 34px;
+      min-height: 34px;
+      padding: 0;
+      border-radius: 999px;
+      background: var(--ios-fill);
+      border: 0.5px solid var(--ios-sep-soft);
+      color: var(--ios-label);
+      box-shadow: none;
+      transition: transform 0.16s var(--ios-spring), background-color 0.16s;
+    }
+    .theme-toggle-btn:active { transform: scale(0.9); }
+    html[data-theme="dark"] .theme-toggle-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    .holiday-entry-btn {
+      min-height: 34px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      background: rgba(255, 149, 0, 0.14);
+      border: 0.5px solid rgba(255, 149, 0, 0.32);
+      color: #b25000;
+      box-shadow: none;
+      transition: transform 0.16s var(--ios-spring), opacity 0.15s;
+    }
+    .holiday-entry-btn:active { transform: scale(0.94); opacity: 0.8; }
+    html[data-theme="dark"] .holiday-entry-btn {
+      background: rgba(255, 159, 10, 0.2);
+      border-color: rgba(255, 159, 10, 0.38);
+      color: #ffd60a;
+      box-shadow: none;
+    }
+
+    /* Inset Grouped Panels */
+    .container {
+      margin-top: 12px;
+      padding: 0 calc(14px + var(--safe-right)) 0 calc(14px + var(--safe-left));
+    }
+    .panel {
+      background: var(--ios-surface);
+      border-radius: 20px;
+      border: 0.5px solid var(--ios-sep-soft);
+      box-shadow: var(--ios-shadow-card);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    html[data-theme="dark"] .panel {
+      background: #1c1c1e;
+      border: 0.5px solid rgba(255, 255, 255, 0.08);
+      box-shadow: var(--ios-shadow-card);
+    }
+
+    /* iOS Dropzone & DB Action Strip */
+    .dropzone {
+      border-radius: 16px;
+      border: 1.5px dashed rgba(0, 122, 255, 0.35);
+      background: rgba(0, 122, 255, 0.04);
+      padding: 20px 16px;
+      transition: transform 0.16s var(--ios-spring), background-color 0.18s, border-color 0.18s;
+    }
+    .dropzone:active { transform: scale(0.985); }
+    .dropzone.compact {
+      border-style: solid;
+      border-width: 0.5px;
+      border-color: var(--ios-sep-soft);
+      background: var(--ios-surface-2);
+      padding: 11px 13px;
+    }
+    html[data-theme="dark"] .dropzone {
+      background: rgba(10, 132, 255, 0.08);
+      border-color: rgba(10, 132, 255, 0.35);
+    }
+    html[data-theme="dark"] .dropzone.compact {
+      background: #2c2c2e;
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+    .drop-icon {
+      border-radius: 14px;
+      background: var(--ios-blue-soft);
+      color: var(--ios-blue);
+    }
+    .pick-file-cta {
+      border-radius: 13px;
+      background: var(--ios-blue);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      box-shadow: 0 4px 14px rgba(0, 122, 255, 0.28);
+      transition: transform 0.15s var(--ios-spring), opacity 0.15s;
+    }
+    .file-pill {
+      border-radius: 10px;
+      border: 0.5px solid var(--ios-sep-soft);
+      background: var(--ios-surface);
+      font-weight: 700;
+    }
+    html[data-theme="dark"] .file-pill {
+      background: #1c1c1e;
+      border-color: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+    .meta-tag {
+      background: var(--ios-fill);
+      color: var(--ios-label-2);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      border: none;
+    }
+    html[data-theme="dark"] .meta-tag {
+      background: rgba(255, 255, 255, 0.1);
+      color: #d1d1d6;
+    }
+    .wb-db-row {
+      margin-top: 10px;
+      padding: 0;
+      background: transparent !important;
+      border: none !important;
+    }
+    .wb-db-toggle-btn {
+      border-radius: 999px;
+      min-height: 34px;
+      padding: 5px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--ios-blue-soft);
+      border: 0.5px solid rgba(0, 122, 255, 0.25);
+      color: var(--ios-blue);
+      transition: transform 0.15s var(--ios-spring), opacity 0.15s;
+    }
+    .wb-db-toggle-btn:active { transform: scale(0.94); opacity: 0.78; }
+    html[data-theme="dark"] .wb-db-toggle-btn {
+      background: rgba(10, 132, 255, 0.18);
+      border-color: rgba(10, 132, 255, 0.34);
+      color: #64b5ff;
+    }
+    .wb-db-drawer {
+      margin-top: 9px;
+      border-radius: 16px;
+      padding: 10px;
+      background: var(--ios-surface-2);
+      border: 0.5px solid var(--ios-sep-soft);
+    }
+    html[data-theme="dark"] .wb-db-drawer {
+      background: #242426;
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+    .wb-db-item {
+      border-radius: 13px;
+      border: 0.5px solid var(--ios-sep-soft);
+      background: var(--ios-surface);
+      padding: 8px 10px;
+      transition: transform 0.15s var(--ios-spring);
+    }
+    .wb-db-item:active { transform: scale(0.985); }
+    html[data-theme="dark"] .wb-db-item {
+      background: #2c2c2e;
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+    .wb-db-item.is-active {
+      border-color: var(--ios-blue);
+      box-shadow: 0 0 0 1px var(--ios-blue);
+    }
+
+    /* Native iOS Search Bar & Inputs */
+    select, input[type="text"], input[type="search"], input[type="url"], input[type="tel"] {
+      border-radius: 12px;
+      border: 0.5px solid transparent;
+      background: var(--ios-fill);
+      color: var(--ios-label);
+      font-size: 16px;
+      transition: background-color 0.18s, border-color 0.18s, box-shadow 0.18s;
+    }
+    html[data-theme="dark"] select,
+    html[data-theme="dark"] input[type="text"],
+    html[data-theme="dark"] input[type="search"],
+    html[data-theme="dark"] input[type="url"],
+    html[data-theme="dark"] input[type="tel"] {
+      background: rgba(118, 118, 128, 0.24);
+      border-color: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+    }
+    select:focus, input[type="text"]:focus, input[type="search"]:focus, input[type="url"]:focus, input[type="tel"]:focus {
+      background: var(--ios-surface);
+      border-color: var(--ios-blue);
+      box-shadow: 0 0 0 3.5px var(--ios-blue-soft);
+    }
+    html[data-theme="dark"] select:focus,
+    html[data-theme="dark"] input[type="text"]:focus,
+    html[data-theme="dark"] input[type="search"]:focus,
+    html[data-theme="dark"] input[type="url"]:focus,
+    html[data-theme="dark"] input[type="tel"]:focus {
+      background: #2c2c2e;
+      border-color: #0a84ff;
+    }
+
+    /* Native iOS Buttons */
+    .btn {
+      border-radius: 12px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      transition: transform 0.15s var(--ios-spring), opacity 0.15s, background-color 0.15s;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.95); opacity: 0.85; }
+    .btn-sm { border-radius: 10px; min-height: 36px; padding: 5px 12px; }
+    .btn-primary {
+      background: var(--ios-blue);
+      box-shadow: 0 2px 10px rgba(0, 122, 255, 0.26);
+    }
+    .btn-outline {
+      background: var(--ios-fill);
+      border: 0.5px solid var(--ios-sep-soft);
+      color: var(--ios-label);
+    }
+    html[data-theme="dark"] .btn-outline {
+      background: #2c2c2e;
+      border-color: rgba(255, 255, 255, 0.1);
+      color: #f2f2f7;
+    }
+
+    /* iOS Capsule Chips & Filter Toggles */
+    .chips-wrap, .seg-group {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .chips-wrap::-webkit-scrollbar, .seg-group::-webkit-scrollbar { display: none; }
+    .disp-toggle {
+      border-radius: 10px;
+      border: 0.5px solid var(--ios-sep-soft);
+      background: var(--ios-fill);
+      color: var(--ios-label);
+      font-weight: 700;
+      transition: transform 0.14s var(--ios-spring), background-color 0.16s;
+    }
+    .disp-toggle:active { transform: scale(0.96); }
+    html[data-theme="dark"] .disp-toggle {
+      background: #2c2c2e;
+      border-color: rgba(255, 255, 255, 0.08);
+      color: #e5e5ea;
+    }
+    .truck-chip {
+      border-radius: 999px;
+      min-height: 38px;
+      padding: 6px 14px;
+      border: 0.5px solid var(--ios-sep-soft);
+      background: var(--ios-surface-2);
+      color: var(--ios-label);
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.15s var(--ios-spring), background-color 0.16s, box-shadow 0.16s;
+    }
+    .truck-chip:active { transform: scale(0.95); }
+    .truck-chip.active {
+      background: var(--ios-blue);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 3px 12px rgba(0, 122, 255, 0.34);
+    }
+    html[data-theme="dark"] .truck-chip {
+      background: #2c2c2e;
+      border-color: rgba(255, 255, 255, 0.08);
+      color: #f2f2f7;
+    }
+    html[data-theme="dark"] .truck-chip.active {
+      background: #0a84ff;
+      color: #ffffff;
+      box-shadow: 0 3px 14px rgba(10, 132, 255, 0.42);
+    }
+
+    /* Native iOS Segmented Control (UISegmentedControl) */
+    .seg-group {
+      background: var(--ios-fill);
+      padding: 3px;
+      border-radius: 12px;
+      gap: 3px;
+      align-items: center;
+    }
+    .seg-btn {
+      border-radius: 9.5px;
+      min-height: 32px;
+      padding: 5px 12px;
+      border: none;
+      background: transparent;
+      color: var(--ios-label-2);
+      font-size: 12.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.14s var(--ios-spring), background-color 0.18s, color 0.18s, box-shadow 0.18s;
+    }
+    .seg-btn.active {
+      background: var(--ios-surface);
+      color: var(--ios-label);
+      box-shadow: 0 2px 7px rgba(0, 0, 0, 0.12), 0 0.5px 1px rgba(0, 0, 0, 0.06);
+    }
+    html[data-theme="dark"] .seg-group {
+      background: rgba(118, 118, 128, 0.24);
+    }
+    html[data-theme="dark"] .seg-btn {
+      color: rgba(235, 235, 245, 0.65);
+      background: transparent;
+      border: none;
+    }
+    html[data-theme="dark"] .seg-btn.active {
+      background: #636366;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.42);
+    }
+
+    /* Apple Health / Fitness Style KPI Bento Tiles */
+    .summary-bar {
+      border-bottom: 0.5px solid var(--ios-sep);
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+    }
+    .kpi {
+      border-radius: 14px;
+      padding: 9px 11px;
+      border: 0.5px solid var(--ios-sep-soft);
+      background: var(--ios-surface-2);
+      transition: transform 0.15s var(--ios-spring);
+    }
+    .kpi:active { transform: scale(0.96); }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--ios-label-2);
+    }
+    .kpi-val {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+    .kpi.highlight { background: rgba(0, 122, 255, 0.1); border-color: rgba(0, 122, 255, 0.2); }
+    .kpi.done { background: rgba(52, 199, 89, 0.11); border-color: rgba(52, 199, 89, 0.24); }
+    .kpi.alert { background: rgba(255, 59, 48, 0.1); border-color: rgba(255, 59, 48, 0.24); }
+    html[data-theme="dark"] .kpi {
+      background: #2c2c2e;
+      border-color: rgba(255, 255, 255, 0.07);
+    }
+    html[data-theme="dark"] .kpi.highlight { background: rgba(10, 132, 255, 0.18); border-color: rgba(10, 132, 255, 0.3); }
+    html[data-theme="dark"] .kpi.done { background: rgba(48, 209, 88, 0.16); border-color: rgba(48, 209, 88, 0.28); }
+    html[data-theme="dark"] .kpi.alert { background: rgba(255, 69, 58, 0.18); border-color: rgba(255, 69, 58, 0.32); }
+
+    /* Apple Maps Style Route Overview Box */
+    .route-box {
+      border-radius: 18px;
+      border: 0.5px solid rgba(0, 122, 255, 0.2);
+      background: linear-gradient(180deg, rgba(0, 122, 255, 0.05) 0%, rgba(0, 122, 255, 0.02) 100%);
+      padding: 13px;
+    }
+    html[data-theme="dark"] .route-box {
+      background: linear-gradient(180deg, rgba(10, 132, 255, 0.11) 0%, rgba(28, 28, 30, 0.9) 100%);
+      border-color: rgba(10, 132, 255, 0.26);
+    }
+    .route-badge {
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-weight: 700;
+      font-size: 11px;
+    }
+    .gps-first-box, .custom-leg-box {
+      border-radius: 14px;
+      border-width: 0.5px;
+    }
+    .rc-node-jump {
+      border-radius: 10px;
+      transition: transform 0.14s var(--ios-spring), opacity 0.14s;
+    }
+    .rc-node-jump:active { transform: scale(0.94); }
+
+    /* Native iOS Stop Cards */
+    .mobile-cards { gap: 14px; }
+    .m-card {
+      border-radius: 20px;
+      border: 0.5px solid var(--ios-sep);
+      border-left: 4.5px solid var(--card-accent, var(--ios-blue));
+      background: var(--ios-surface);
+      box-shadow: var(--ios-shadow-card);
+      transition: transform 0.18s var(--ios-spring), box-shadow 0.2s, border-color 0.2s;
+    }
+    html[data-theme="dark"] .m-card {
+      background: #1c1c1e;
+      border: 0.5px solid rgba(255, 255, 255, 0.1);
+      border-left: 4.5px solid var(--card-accent, #0a84ff);
+      box-shadow: var(--ios-shadow-card);
+    }
+    .m-card-head {
+      padding: 12px 13px;
+      border-bottom: 0.5px solid var(--ios-sep-soft);
+    }
+    .m-stop-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .m-card-body { padding: 12px 14px 14px; }
+    .m-addr {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.45;
+    }
+    .m-pill-btn {
+      border-radius: 12px;
+      transition: transform 0.15s var(--ios-spring), opacity 0.15s, background-color 0.15s;
+    }
+    .m-pill-btn:active { transform: scale(0.94); }
+    .m-card-tool-btn {
+      border-radius: 11px;
+      transition: transform 0.15s var(--ios-spring), opacity 0.15s;
+    }
+    .m-card-tool-btn:active { transform: scale(0.94); }
+    .m-order {
+      border-top: 0.5px solid var(--ios-sep);
+      padding-top: 10px;
+    }
+    .m-item {
+      border-top: 0.5px solid var(--ios-sep-soft);
+      padding: 8px 0;
+    }
+    .m-item:first-child { border-top: none; }
+    .m-item-no { font-variant-numeric: tabular-nums; }
+    .order-svc-card {
+      border-radius: 8px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    /* Native iOS Sheet Modals (UISheetPresentationController) */
+    .modal-overlay {
+      background: rgba(0, 0, 0, 0.44);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+    }
+    .modal-sheet {
+      background: var(--ios-bg);
+      border-radius: 24px 24px 0 0;
+    }
+    @media (min-width: 720px) {
+      .modal-sheet { border-radius: 22px; }
+    }
+    .modal-head {
+      background: rgba(255, 255, 255, 0.84);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 0.5px solid var(--ios-sep);
+    }
+    .modal-foot {
+      background: rgba(255, 255, 255, 0.88);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
+      border-top: 0.5px solid var(--ios-sep);
+    }
+    html[data-theme="dark"] .modal-sheet { background: #000000; }
+    html[data-theme="dark"] .modal-head,
+    html[data-theme="dark"] .modal-foot {
+      background: rgba(28, 28, 30, 0.86);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+    .modal-head-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ios-label);
+    }
+    .focus-card-info, .focus-order-box, .stock-group, .h-truck-card, .h-cal-box, .holiday-import-bar {
+      border-radius: 18px;
+      border-width: 0.5px;
+      box-shadow: var(--ios-shadow-card);
+    }
+    .focus-prog-card, .h-cd-card {
+      border-radius: 16px;
+      border-width: 0.5px;
+    }
+    .holiday-live-clock-bar {
+      border-radius: 14px;
+      border-width: 0.5px;
+    }
+
+    /* Dynamic Island Style Frosted Toast */
+    .toast {
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      background: rgba(28, 28, 30, 0.9);
+      -webkit-backdrop-filter: saturate(180%) blur(18px);
+      backdrop-filter: saturate(180%) blur(18px);
+      border: 0.5px solid rgba(255, 255, 255, 0.16);
+      box-shadow: var(--ios-shadow-float);
+    }
+    .app-update-banner {
+      border-radius: 18px;
+      background: rgba(28, 28, 30, 0.9);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      backdrop-filter: saturate(180%) blur(20px);
+      border: 0.5px solid rgba(255, 255, 255, 0.18);
+      box-shadow: var(--ios-shadow-float);
+    }
   </style>
 </head>
 <body>
@@ -5992,7 +6595,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v13.09，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v13.09 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v13.10，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v13.10 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -18830,14 +19433,22 @@
     }
 
     // Quick-jump buttons (⬆️ Back to #1 & ⬇️ Jump to Completed Section)
+    function getStickyTopOffsetPx() {
+      const tb = document.querySelector(".topbar");
+      if (tb) {
+        const st = window.getComputedStyle(tb);
+        if (st && (st.position === "sticky" || st.position === "fixed")) {
+          const h = Math.round(tb.getBoundingClientRect().height || 0);
+          if (h > 0) return h + 10;
+        }
+      }
+      return getSafeAreaTopPx() + 18;
+    }
+
     function scrollTargetWithFlash(targetEl, { alignExact = false } = {}) {
       if (!targetEl) return;
-      const safeTop = getSafeAreaTopPx();
-      const isFirstStop = !alignExact && targetEl.matches('[data-stop-card="1"]') && !targetEl.previousElementSibling?.matches('[data-stop-card="1"]');
-      const hintEl = isFirstStop ? document.getElementById("doneProgressText") : null;
-      const anchorEl = hintEl || targetEl;
-      const topOffset = safeTop + (alignExact ? 18 : (isFirstStop ? 16 : 18));
-      const top = Math.max(0, Math.round(anchorEl.getBoundingClientRect().top + window.scrollY - topOffset));
+      const topOffset = getStickyTopOffsetPx();
+      const top = Math.max(0, Math.round(targetEl.getBoundingClientRect().top + window.scrollY - topOffset));
       window.scrollTo({ top, behavior: "smooth" });
       targetEl.classList.remove("jump-flash");
       void targetEl.offsetWidth;
@@ -18897,7 +19508,7 @@
         showToast("目前清單無可跳轉單據");
         return;
       }
-      const anchorY = getSafeAreaTopPx() + 26;
+      const anchorY = getStickyTopOffsetPx() + 8;
       // Find the card currently closest to / at the top anchor
       let curIdx = -1;
       for (let i = 0; i < cards.length; i++) {
@@ -20018,7 +20629,7 @@
       const target = mode === "dark" ? "dark" : "light";
       document.documentElement.setAttribute("data-theme", target);
       const tc = document.querySelector('meta[name="theme-color"]');
-      if (tc) tc.setAttribute("content", target === "dark" ? "#000000" : "#0f2c4c");
+      if (tc) tc.setAttribute("content", target === "dark" ? "#000000" : "#f2f2f7");
       const btn = document.getElementById("themeToggleBtn");
       if (btn) {
         btn.setAttribute("aria-pressed", target === "dark" ? "true" : "false");
@@ -20066,8 +20677,8 @@
       }, { passive: false });
     })();
 
-    // ===================== v13.09 Automatic Background Update & One-Tap Refresh =====================
-    const APP_VERSION = "v13.09";
+    // ===================== v13.10 Automatic Background Update & One-Tap Refresh =====================
+    const APP_VERSION = "v13.10";
     (() => {
       try {
         const u = new URL(location.href);
