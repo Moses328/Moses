@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v13.02)</title>
+  <title>領航者 (v13.03)</title>
   <script>
     (function () {
       try {
@@ -5985,7 +5985,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v13.02，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v13.02 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v13.03，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v13.03 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -6039,11 +6039,11 @@
         </div>
       </div>
       <div id="wbDbRow" class="wb-db-row">
-        <span id="wbDbBadge" class="wb-db-badge">💾 上傳後自動提取訂單頁保存 30 天</span>
+        <span id="wbDbBadge" class="wb-db-badge hidden" aria-hidden="true"></span>
         <div style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <button id="driveSyncBtn" type="button" class="wb-db-toggle-btn" title="同步 Google 雲端硬碟新檔案">☁️ 雲端同步</button>
           <button id="driveSyncCfgBtn" type="button" class="wb-db-toggle-btn" title="設定 Google 雲端硬碟自動同步" aria-label="設定雲端同步">⚙️</button>
-          <button id="wbDbToggleBtn" type="button" class="wb-db-toggle-btn">📚 30天資料庫 (0)</button>
+          <button id="wbDbToggleBtn" type="button" class="wb-db-toggle-btn">📚 3天資料庫 (0)</button>
         </div>
       </div>
       <div id="driveSyncPanel" class="wb-db-drawer hidden">
@@ -15190,7 +15190,7 @@
     // ===================== v13.00 30-Day Local Workbook Archive Database =====================
     const IDB_ARCHIVE_INDEX_KEY = "wb_archive_index";
     const IDB_ARCHIVE_ITEM_PFX  = "wb_archive_";
-    const WB_ARCHIVE_TTL_MS     = 30 * 24 * 60 * 60 * 1000;
+    const WB_ARCHIVE_TTL_MS     = 3 * 24 * 60 * 60 * 1000;
 
     async function idbGetVal(key) {
       try {
@@ -15252,7 +15252,9 @@
       let changed = false;
       for (const item of list) {
         if (!item || !item.id || !item.name) { changed = true; continue; }
-        const exp = Number(item.expiresAt) || ((Number(item.savedAt) || now) + WB_ARCHIVE_TTL_MS);
+        const maxExp = (Number(item.savedAt) || now) + WB_ARCHIVE_TTL_MS;
+        const exp = Math.min(Number(item.expiresAt) || maxExp, maxExp);
+        if (item.expiresAt !== exp) { item.expiresAt = exp; changed = true; }
         if (exp <= now) {
           changed = true;
           await idbDeleteVal(IDB_ARCHIVE_ITEM_PFX + item.id);
@@ -15372,7 +15374,6 @@
       el.dropzone.classList.add("compact");
       el.dropEmpty.classList.add("hidden");
       el.dropLoaded.classList.remove("hidden");
-      setStatus(`正在從 30 天資料庫載入：${rec.name}…`, "info");
       try {
         if (rec.mode === "sheet_rows" && Array.isArray(rec.rows)) {
           await idbPutVal(IDB_KEY, {
@@ -15411,7 +15412,6 @@
           await loadSelectedSheet(bestIdx);
         }
         renderWbArchiveBar();
-        showToast(`📚 已從資料庫秒載「${rec.name}」`);
       } catch (err) {
         console.error(err);
         setStatus("載入存檔失敗：" + (err.message || err), "error");
@@ -15425,25 +15425,18 @@
       state.wbArchiveList = next;
       if (state.activeArchiveId === id) state.activeArchiveId = "";
       renderWbArchiveBar();
-      showToast("已從 30 天資料庫移除該表格");
+      showToast("已從 3 天資料庫移除該表格");
     }
 
     function renderWbArchiveBar() {
       if (!el.wbDbRow || !el.wbDbDrawer || !el.wbDbToggleBtn) return;
       const list = state.wbArchiveList || [];
-      const hasDriveUrl = Boolean(getDriveSyncUrl());
       el.wbDbRow.classList.remove("hidden");
-      if (list.length) {
-        const activeItem = list.find((x) => x.name === state.fileName) || list[0];
-        const daysLeft = Math.max(1, Math.ceil(((Number(activeItem.expiresAt) || (Date.now() + WB_ARCHIVE_TTL_MS)) - Date.now()) / 86400000));
-        const sheetNote = activeItem.sheetName ? `已提取「${activeItem.sheetName}」・` : "";
-        if (el.wbDbBadge) {
-          el.wbDbBadge.textContent = `💾 ${sheetNote}保存 30 天（剩 ${daysLeft} 天・可刪原檔）`;
-        }
-      } else if (el.wbDbBadge) {
-        el.wbDbBadge.textContent = hasDriveUrl ? "☁️ 雲端硬碟自動同步已啟用" : "💾 上傳後自動提取訂單頁保存 30 天";
+      if (el.wbDbBadge) {
+        el.wbDbBadge.textContent = "";
+        el.wbDbBadge.classList.add("hidden");
       }
-      el.wbDbToggleBtn.textContent = `${state.wbArchiveOpen ? "▲" : "📚"} 30天資料庫 (${list.length})`;
+      el.wbDbToggleBtn.textContent = `${state.wbArchiveOpen ? "▲" : "📚"} 3天資料庫 (${list.length})`;
       el.wbDbDrawer.classList.toggle("hidden", !state.wbArchiveOpen);
       if (!state.wbArchiveOpen) return;
 
@@ -15573,6 +15566,7 @@
           const isHol = f.type === "holiday" || isHolidayFileName(f.name);
           const isDisp = f.type === "dispatch" || isDispatchFileName(f.name);
           if (!isHol && !isDisp) continue;
+          if (!isHol && f.modifiedMs && (Date.now() - Number(f.modifiedMs)) > WB_ARCHIVE_TTL_MS) continue;
 
           // Skip if already synced with same modifiedMs
           const alreadyInWb = state.wbArchiveList.some((x) => x.driveKey === driveKey);
@@ -17868,7 +17862,6 @@
       saveHolidayDataToStorage(rec.data);
       updateTopbarHolidayPill();
       renderHolidayModal();
-      showToast(`📅 已載入假表「${rec.name}」`);
     }
 
     async function deleteArchivedHolidayById(id) {
@@ -17884,8 +17877,6 @@
     function renderHolidayArchiveBarHtml() {
       const list = state.holidayArchiveList || [];
       if (!list.length) return "";
-      const activeItem = list.find((x) => state.holidayData && x.name === state.holidayData.fileName) || list[0];
-      const daysLeft = Math.max(1, Math.ceil(((Number(activeItem.expiresAt) || (Date.now() + HOLIDAY_ARCHIVE_TTL_MS)) - Date.now()) / 86400000));
       const drawerHtml = state.holidayArchiveOpen
         ? `<div class="wb-db-drawer">` + list.map((item) => {
             const rem = Math.max(1, Math.ceil(((Number(item.expiresAt) || (Date.now() + HOLIDAY_ARCHIVE_TTL_MS)) - Date.now()) / 86400000));
@@ -17908,7 +17899,6 @@
         : "";
       return (
         `<div class="wb-db-row" style="margin-top:0;">` +
-          `<span class="wb-db-badge">💾 假表資料庫保存 1 個月（剩 ${daysLeft} 天）</span>` +
           `<button type="button" class="wb-db-toggle-btn" id="holDbToggleBtn">${state.holidayArchiveOpen ? "▲" : "📚"} 假表資料庫 (${list.length})</button>` +
         `</div>` +
         drawerHtml
@@ -18419,7 +18409,6 @@
     async function loadSelectedSheet(sheetIdx, { restoreSession = false, persistExtracted = false, driveKey = "" } = {}) {
       if (!state.wb) return null;
       const sheetObj = state.wb.sheets[sheetIdx]; if (!sheetObj) return null;
-      setStatus(`正在讀取「${sheetObj.name}」…`, "info");
       try {
         const rows = await state.wb.loadSheetRows(sheetObj);
         const ds = buildParsedDataset(rows, sheetObj.name);
@@ -18556,7 +18545,7 @@
         setStatus(`正在分析並提取訂單資料頁：${file.name}…`, "info");
         const { archived, best } = await importDispatchArrayBuffer(file.name, ab, { activate: true });
         if (archived) {
-          showToast(`💾 已提取訂單頁「${best.sheetName}」保存 30 天（可安心刪除原檔）`);
+          showToast(`💾 已提取訂單頁「${best.sheetName}」保存 3 天（可安心刪除原檔）`);
         }
       } catch (err) {
         console.error(err);
@@ -19843,7 +19832,6 @@
           el.dropzone.classList.add("compact");
           el.dropEmpty.classList.add("hidden");
           el.dropLoaded.classList.remove("hidden");
-          setStatus(`正在還原上次存檔：${saved.name}…`, "info");
 
           if (saved.mode === "sheet_rows" && Array.isArray(saved.rows)) {
             state.wb = createExtractedRowsWorkbook(saved.sheetName, saved.rows);
@@ -19954,8 +19942,8 @@
       }, { passive: false });
     })();
 
-    // ===================== v13.02 Automatic Background Update & One-Tap Refresh =====================
-    const APP_VERSION = "v13.02";
+    // ===================== v13.03 Automatic Background Update & One-Tap Refresh =====================
+    const APP_VERSION = "v13.03";
     (() => {
       try {
         const u = new URL(location.href);
