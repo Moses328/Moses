@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v13.04)</title>
+  <title>領航者 (v13.05)</title>
   <script>
     (function () {
       try {
@@ -5991,7 +5991,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v13.04，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v13.04 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v13.05，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v13.05 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -15538,12 +15538,15 @@
       try { safeStorageSet(STORAGE_DRIVE_SEEN_KEYS, JSON.stringify(Array.from(set).slice(-200))); } catch (_e) {}
     }
 
-    async function syncFromGoogleDrive({ silent = false } = {}) {
+    async function syncFromGoogleDrive({ silent = false, focusHoliday = false } = {}) {
       const url = getDriveSyncUrl();
       if (!url) {
-        if (!silent && el.driveSyncPanel) {
-          el.driveSyncPanel.classList.remove("hidden");
-          if (el.driveSyncUrlInput) el.driveSyncUrlInput.focus();
+        if (!silent) {
+          if (focusHoliday && state.holidayModalOpen) closeHolidayModal();
+          if (el.driveSyncPanel) {
+            el.driveSyncPanel.classList.remove("hidden");
+            if (el.driveSyncUrlInput) el.driveSyncUrlInput.focus();
+          }
           showToast("請先設定 Google 雲端硬碟同步連結");
         }
         return;
@@ -15552,7 +15555,12 @@
       if (silent && Date.now() - lastDriveSyncTs < 60000) return;
       driveSyncRunning = true;
       lastDriveSyncTs = Date.now();
-      if (el.driveSyncBtn) el.driveSyncBtn.textContent = "☁️ 同步中…";
+      const setSyncBtns = (busy) => {
+        if (el.driveSyncBtn) el.driveSyncBtn.textContent = busy ? "☁️ 同步中…" : "☁️ 雲端同步";
+        const holBtn = document.getElementById("holDriveSyncBtn");
+        if (holBtn) holBtn.textContent = busy ? "☁️ 同步中…" : "☁️ 雲端同步假表";
+      };
+      setSyncBtns(true);
       if (el.driveSyncStatusTxt) el.driveSyncStatusTxt.textContent = "正在檢查雲端硬碟…";
       try {
         const sep = url.includes("?") ? "&" : "?";
@@ -15607,6 +15615,9 @@
         }
         saveDriveSeenKeys(seen);
         const total = addedDispatch + addedHoliday;
+        if (addedHoliday > 0 && state.holidayModalOpen) {
+          renderHolidayModal();
+        }
         if (total > 0) {
           const parts = [];
           if (addedDispatch) parts.push(`${addedDispatch} 份工作表`);
@@ -15616,7 +15627,7 @@
           if (el.driveSyncStatusTxt) el.driveSyncStatusTxt.textContent = msg;
         } else {
           if (el.driveSyncStatusTxt) el.driveSyncStatusTxt.textContent = "✅ 已連線（暫無新檔案）";
-          if (!silent) showToast("☁️ 雲端硬碟已連線，暫無新檔案");
+          if (!silent) showToast(focusHoliday ? "☁️ 雲端假表已是最新" : "☁️ 雲端硬碟已連線，暫無新檔案");
         }
       } catch (err) {
         console.error("Drive sync failed:", err);
@@ -15628,7 +15639,7 @@
         if (!silent) showToast(msg);
       } finally {
         driveSyncRunning = false;
-        if (el.driveSyncBtn) el.driveSyncBtn.textContent = "☁️ 雲端同步";
+        setSyncBtns(false);
       }
     }
 
@@ -17884,8 +17895,7 @@
 
     function renderHolidayArchiveBarHtml() {
       const list = state.holidayArchiveList || [];
-      if (!list.length) return "";
-      const drawerHtml = state.holidayArchiveOpen
+      const drawerHtml = (state.holidayArchiveOpen && list.length)
         ? `<div class="wb-db-drawer">` + list.map((item) => {
             const rem = Math.max(1, Math.ceil(((Number(item.expiresAt) || (Date.now() + HOLIDAY_ARCHIVE_TTL_MS)) - Date.now()) / 86400000));
             const isCur = Boolean(state.holidayData && state.holidayData.fileName === item.name && (!state.activeHolidayArchiveId || state.activeHolidayArchiveId === item.id));
@@ -17907,7 +17917,10 @@
         : "";
       return (
         `<div class="wb-db-row" style="margin-top:0;">` +
-          `<button type="button" class="wb-db-toggle-btn" id="holDbToggleBtn">${state.holidayArchiveOpen ? "▲" : "📚"} 假表資料庫 (${list.length})</button>` +
+          `<div style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">` +
+            `<button type="button" class="wb-db-toggle-btn" id="holDriveSyncBtn" title="從已連接的 Google 雲端硬碟同步假表">☁️ 雲端同步假表</button>` +
+            `<button type="button" class="wb-db-toggle-btn" id="holDbToggleBtn">${state.holidayArchiveOpen ? "▲" : "📚"} 假表資料庫 (${list.length})</button>` +
+          `</div>` +
         `</div>` +
         drawerHtml
       );
@@ -17915,6 +17928,12 @@
 
     function bindHolidayArchiveControls(root) {
       if (!root) return;
+      const syncBtn = root.querySelector("#holDriveSyncBtn");
+      if (syncBtn) {
+        syncBtn.addEventListener("click", () => {
+          syncFromGoogleDrive({ silent: false, focusHoliday: true });
+        });
+      }
       const tog = root.querySelector("#holDbToggleBtn");
       if (tog) {
         tog.addEventListener("click", () => {
@@ -18072,6 +18091,9 @@
       lastHolidayRealtimeIso = getLocalTodayIso();
       renderHolidayModal();
       startHolidayLiveTicker();
+      if (typeof syncFromGoogleDrive === "function" && getDriveSyncUrl()) {
+        syncFromGoogleDrive({ silent: true, focusHoliday: true });
+      }
     }
 
     function closeHolidayModal() {
@@ -19950,8 +19972,8 @@
       }, { passive: false });
     })();
 
-    // ===================== v13.04 Automatic Background Update & One-Tap Refresh =====================
-    const APP_VERSION = "v13.04";
+    // ===================== v13.05 Automatic Background Update & One-Tap Refresh =====================
+    const APP_VERSION = "v13.05";
     (() => {
       try {
         const u = new URL(location.href);
