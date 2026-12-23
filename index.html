@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v13.08)</title>
+  <title>領航者 (v13.09)</title>
   <script>
     (function () {
       try {
@@ -5992,7 +5992,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v13.08，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v13.08 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v13.09，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v13.09 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -12524,8 +12524,8 @@
       copy:        { id: "copy",        kind: "button", name: "複製本單",       desc: "一鍵複製本單地址與貨品明細", defaultEmoji: "📋", zones: ["card", "focus"] },
       focus:       { id: "focus",       kind: "button", name: "單張專注頁",     desc: "進入該單落貨專注檢視", defaultEmoji: "🔍", zones: ["card"] },
       stock:       { id: "stock",       kind: "button", name: "出車點貨",       desc: "開啟出車點貨清單及件數進度", defaultEmoji: "📦", zones: ["card", "focus", "route"] },
-      autoSort:    { id: "autoSort",    kind: "button", name: "@排單 按時段",   desc: "按送貨時段及香港路網排最順路線", defaultEmoji: "🗺️", zones: ["route"] },
-      fastestSort: { id: "fastestSort", kind: "button", name: "最快捷(不限時段)", desc: "忽略時段排最快總路線", defaultEmoji: "⚡", zones: ["route"] },
+      autoSort:    { id: "autoSort",    kind: "button", name: "自動排單",   desc: "按送貨時段及香港路網排最順路線", defaultEmoji: "🗺️", zones: ["route"] },
+      fastestSort: { id: "fastestSort", kind: "button", name: "最快路線", desc: "忽略時段排最快總路線", defaultEmoji: "⚡", zones: ["route"] },
       origSort:    { id: "origSort",    kind: "button", name: "原表順序",       desc: "還原 Excel 派車表原本排序", defaultEmoji: "📋", zones: ["route"] },
       reorder:     { id: "reorder",     kind: "button", name: "一鍵調單",       desc: "開啟純拖動排列清單自訂順序", defaultEmoji: "↕️", zones: ["card", "focus", "route"] },
       orderMemory: { id: "orderMemory", kind: "button", name: "記憶",           desc: "勾選記憶目前排序（存完自動取消勾選）；點記憶卡回復排序", defaultEmoji: "⌛️", zones: ["route"] },
@@ -12931,11 +12931,11 @@
       }
       if (toolId === "autoSort") {
         const cls = state.orderMode === "auto" ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
-        return `<button type="button" class="${cls}" data-rtool="autoSort">${ico} @排單 按時段</button>`;
+        return `<button type="button" class="${cls}" data-rtool="autoSort">${ico} 自動排單</button>`;
       }
       if (toolId === "fastestSort") {
         const cls = state.orderMode === "fastest" ? "btn btn-orange-soft btn-sm active" : "btn btn-orange-soft btn-sm";
-        return `<button type="button" class="${cls}" data-rtool="fastestSort">${ico} 最快捷(不限時段)</button>`;
+        return `<button type="button" class="${cls}" data-rtool="fastestSort">${ico} 最快路線</button>`;
       }
       if (toolId === "origSort") {
         const cls = state.orderMode === "orig" ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
@@ -13624,8 +13624,8 @@
       const spec = getToolIconSpec(toolId, draft);
       if (zone === "route") {
         if (toolId === "stock") return `<button type="button" class="btn btn-red-outline btn-sm">${ico} 點貨 <span>3/8</span></button>`;
-        if (toolId === "autoSort") return `<button type="button" class="btn btn-primary btn-sm">${ico} @排單 按時段</button>`;
-        if (toolId === "fastestSort") return `<button type="button" class="btn btn-orange-soft btn-sm">${ico} 最快捷(不限時段)</button>`;
+        if (toolId === "autoSort") return `<button type="button" class="btn btn-primary btn-sm">${ico} 自動排單</button>`;
+        if (toolId === "fastestSort") return `<button type="button" class="btn btn-orange-soft btn-sm">${ico} 最快路線</button>`;
         if (toolId === "origSort") return `<button type="button" class="btn btn-outline btn-sm">${ico} 原表順序</button>`;
         if (toolId === "reorder") return `<button type="button" class="route-reorder-btn">${ico} <span>一鍵調單</span></button>`;
         if (toolId === "orderMemory") return `<span class="mem-order-chk-btn">${ico} <span>記憶</span></span>`;
@@ -16387,8 +16387,8 @@
       }
 
       // @排單 Route Overview Box
-      const modeLblMap = { auto: "按時段排單", fastest: "⚡ 最快捷(不限時段)", orig: "原表順序", custom: "手動拖動順序", memory: "⌛️ 已回復記憶排序" };
-      el.routeModeBadge.textContent = modeLblMap[state.orderMode] || "自動 @排單";
+      const modeLblMap = { auto: "自動排單", fastest: "⚡ 最快路線", orig: "原表順序", custom: "手動拖動順序", memory: "⌛️ 已回復記憶排序" };
+      el.routeModeBadge.textContent = modeLblMap[state.orderMode] || "自動排單";
       el.routeModeBadge.className = "route-badge" + ((state.orderMode === "custom" || state.orderMode === "memory") ? " manual" : (state.orderMode === "fastest" ? " fastest" : ""));
       if (el.autoSortBtn) el.autoSortBtn.className = state.orderMode === "auto" ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
       if (el.fastestSortBtn) el.fastestSortBtn.className = state.orderMode === "fastest" ? "btn btn-orange-soft btn-sm active" : "btn btn-orange-soft btn-sm";
@@ -20066,8 +20066,8 @@
       }, { passive: false });
     })();
 
-    // ===================== v13.08 Automatic Background Update & One-Tap Refresh =====================
-    const APP_VERSION = "v13.08";
+    // ===================== v13.09 Automatic Background Update & One-Tap Refresh =====================
+    const APP_VERSION = "v13.09";
     (() => {
       try {
         const u = new URL(location.href);
