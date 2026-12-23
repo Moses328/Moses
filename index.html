@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v13.06)</title>
+  <title>領航者 (v13.07)</title>
   <script>
     (function () {
       try {
@@ -5992,7 +5992,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v13.06，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v13.06 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v13.07，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v13.07 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -10062,11 +10062,24 @@
     let pendingScrollRestoreY = null;
     function saveSessionUiState() {
       try {
+        let activeModal = "";
+        if (state.holidayModalOpen) activeModal = "holiday";
+        else if (state.stockModalOpen) activeModal = "stock";
+        else if (state.focusStopKey) activeModal = "focus";
         const payload = {
           truck: state.selectedTruck || "",
           slotFilter: state.slotFilter || "ALL",
           svcFilter: state.svcFilter || "ALL",
           scrollY: Math.max(0, Math.round(window.scrollY || window.pageYOffset || 0)),
+          activeArchiveId: state.activeArchiveId || "",
+          fileName: state.fileName || "",
+          activeModal,
+          focusStopKey: state.focusStopKey || "",
+          focusUnloadFilter: state.focusUnloadFilter || "ALL",
+          stockFilter: state.stockFilter || "ALL",
+          holidaySelectedTruck: state.holidaySelectedTruck || "",
+          holidayCalMonth: state.holidayCalMonth || "",
+          holidayCalSelectedDate: state.holidayCalSelectedDate || "",
           ts: Date.now(),
         };
         safeStorageSet(STORAGE_SESSION_UI, JSON.stringify(payload));
@@ -15135,13 +15148,46 @@
         try { localStorage.removeItem(LS_WB_B64); localStorage.removeItem(LS_WB_META); } catch (_e2) {}
       }
     }
+    const LS_WB_ROWS = "dispatch_v13_last_wb_rows";
+    function saveLastExtractedRowsToLs(name, sheetName, rows, serviceDate, savedAt) {
+      try {
+        if (!name || !Array.isArray(rows) || !rows.length) return;
+        const jsonStr = JSON.stringify(rows);
+        if (jsonStr.length <= LS_WB_MAX_BYTES) {
+          localStorage.setItem(LS_WB_ROWS, jsonStr);
+          localStorage.setItem(LS_WB_META, JSON.stringify({
+            name,
+            mode: "sheet_rows",
+            sheetName: sheetName || "訂單資料",
+            serviceDate: serviceDate || "",
+            savedAt: savedAt || Date.now(),
+          }));
+          localStorage.removeItem(LS_WB_B64);
+        }
+      } catch (_e) {}
+    }
     function loadLastWorkbookFromLs() {
       try {
         const metaRaw = localStorage.getItem(LS_WB_META);
-        const b64 = localStorage.getItem(LS_WB_B64);
-        if (!metaRaw || !b64) return null;
+        if (!metaRaw) return null;
         const meta = JSON.parse(metaRaw);
         if (!meta || !meta.name) return null;
+        if (meta.mode === "sheet_rows") {
+          const rowsRaw = localStorage.getItem(LS_WB_ROWS);
+          if (!rowsRaw) return null;
+          const rows = JSON.parse(rowsRaw);
+          if (!Array.isArray(rows) || !rows.length) return null;
+          return {
+            name: meta.name,
+            mode: "sheet_rows",
+            sheetName: meta.sheetName || "訂單資料",
+            serviceDate: meta.serviceDate || "",
+            rows,
+            savedAt: meta.savedAt || 0,
+          };
+        }
+        const b64 = localStorage.getItem(LS_WB_B64);
+        if (!b64) return null;
         const u8 = base64ToUint8(b64);
         if (!u8 || u8.byteLength < 32) return null;
         return { name: meta.name, data: u8, sheetName: meta.sheetName || "", savedAt: meta.savedAt || 0 };
@@ -15304,7 +15350,8 @@
       };
       const ok = await idbPutVal(IDB_ARCHIVE_ITEM_PFX + id, { ...entry, rows });
       if (!ok) return null;
-      // Also update last_workbook in IDB with the lightweight extracted sheet rows
+      // Also update last_workbook in IDB + synchronous localStorage backup
+      saveLastExtractedRowsToLs(fileName, entry.sheetName, rows, entry.serviceDate, now);
       await idbPutVal(IDB_KEY, {
         name: fileName,
         mode: "sheet_rows",
@@ -15385,13 +15432,15 @@
       el.dropLoaded.classList.remove("hidden");
       try {
         if (rec.mode === "sheet_rows" && Array.isArray(rec.rows)) {
+          const nowTs = Date.now();
+          saveLastExtractedRowsToLs(rec.name, rec.sheetName || "訂單資料", rec.rows, rec.serviceDate || "", nowTs);
           await idbPutVal(IDB_KEY, {
             name: rec.name,
             mode: "sheet_rows",
             sheetName: rec.sheetName || "訂單資料",
             rows: rec.rows,
             serviceDate: rec.serviceDate || "",
-            savedAt: Date.now(),
+            savedAt: nowTs,
           });
           state.wb = createExtractedRowsWorkbook(rec.sheetName, rec.rows);
           el.sheetSelect.innerHTML = state.wb.sheets.map((s, i) => `<option value="${i}">${htmlEsc(s.name)}</option>`).join("");
@@ -19863,10 +19912,23 @@
 
     // Auto-restore last uploaded workbook on startup (stays until a new Excel file is uploaded)
     async function restoreLastWorkbookOnStartup() {
+      const savedUi = loadSavedSessionUiState();
       try {
         const archiveList = await pruneAndLoadWbArchiveIndex();
         await pruneAndLoadHolidayArchiveIndex();
-        const saved = await loadLastWorkbookFromDb();
+        let saved = await loadLastWorkbookFromDb();
+        // Fallback to 3-day archive DB so auto-update/reload NEVER loses the workbook
+        if (!saved && archiveList && archiveList.length) {
+          const prefId = (savedUi && savedUi.activeArchiveId) || "";
+          const pick = (prefId && archiveList.find((x) => x.id === prefId)) || archiveList[0];
+          if (pick && pick.id) {
+            const rec = await idbGetVal(IDB_ARCHIVE_ITEM_PFX + pick.id);
+            if (rec && (rec.rows || rec.data)) {
+              saved = rec;
+              state.activeArchiveId = pick.id;
+            }
+          }
+        }
         if (saved && saved.name && !state.dataset) {
           state.fileName = saved.name;
           el.fileNameLabel.textContent = saved.name;
@@ -19875,6 +19937,7 @@
           el.dropLoaded.classList.remove("hidden");
 
           if (saved.mode === "sheet_rows" && Array.isArray(saved.rows)) {
+            saveLastExtractedRowsToLs(saved.name, saved.sheetName || "訂單資料", saved.rows, saved.serviceDate || "", saved.savedAt || Date.now());
             state.wb = createExtractedRowsWorkbook(saved.sheetName, saved.rows);
             el.sheetSelect.innerHTML = state.wb.sheets.map((s, i) => `<option value="${i}">${htmlEsc(s.name)}</option>`).join("");
             el.sheetSelect.value = "0";
@@ -19904,6 +19967,27 @@
               el.sheetSelect.value = String(bestIdx);
               const needMigrate = !archiveList.some((x) => x.name === saved.name && x.mode === "sheet_rows");
               await loadSelectedSheet(bestIdx, { restoreSession: true, persistExtracted: needMigrate });
+            }
+          }
+        }
+        // Restore exact active page/modal (Holiday, Stock-Check, or Focus Stop) after auto-update / reload
+        if (savedUi && savedUi.activeModal && (!savedUi.ts || (Date.now() - savedUi.ts) < 6 * 3600 * 1000)) {
+          if (savedUi.activeModal === "holiday") {
+            state.holidaySelectedTruck = savedUi.holidaySelectedTruck || "";
+            state.holidayCalMonth = savedUi.holidayCalMonth || "";
+            state.holidayCalSelectedDate = savedUi.holidayCalSelectedDate || "";
+            openHolidayModal();
+          } else if (savedUi.activeModal === "stock" && state.baseModel) {
+            state.stockFilter = savedUi.stockFilter || "ALL";
+            state.stockModalOpen = true;
+            syncModalBodyLock();
+            renderStockModal();
+          } else if (savedUi.activeModal === "focus" && state.baseModel && savedUi.focusStopKey) {
+            const remap = buildStopOrderRemapper(state.baseModel);
+            const fk = remap(savedUi.focusStopKey);
+            if (fk && state.baseModel.stopMap.has(fk)) {
+              state.focusUnloadFilter = savedUi.focusUnloadFilter || "ALL";
+              openFocusModal(fk);
             }
           }
         }
@@ -19983,8 +20067,8 @@
       }, { passive: false });
     })();
 
-    // ===================== v13.06 Automatic Background Update & One-Tap Refresh =====================
-    const APP_VERSION = "v13.06";
+    // ===================== v13.07 Automatic Background Update & One-Tap Refresh =====================
+    const APP_VERSION = "v13.07";
     (() => {
       try {
         const u = new URL(location.href);
