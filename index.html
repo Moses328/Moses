@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v13.05)</title>
+  <title>領航者 (v13.06)</title>
   <script>
     (function () {
       try {
@@ -5695,8 +5695,9 @@
       background: #1e3a8a;
       color: #93c5fd;
     }
-    html[data-theme="dark"] .h-cd-live { color: #7dd3fc; }
-    html[data-theme="dark"] .h-cd-card.is-today .h-cd-live { color: #86efac; }
+    html[data-theme="dark"] .holiday-import-meta { color: #f8fafc !important; }
+    html[data-theme="dark"] .h-cd-live { color: #0369a1 !important; }
+    html[data-theme="dark"] .h-cd-card.is-today .h-cd-live { color: #15803d !important; }
     html[data-theme="dark"] .focus-item,
     html[data-theme="dark"] .stock-item,
     html[data-theme="dark"] .report-pick-item {
@@ -5991,7 +5992,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v13.05，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v13.05 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v13.06，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v13.06 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -6055,7 +6056,7 @@
       <div id="driveSyncPanel" class="wb-db-drawer hidden">
         <div style="font-size:12.5px;font-weight:800;line-height:1.5;margin-bottom:6px;">
           ☁️ <strong>Google 雲端硬碟自動同步設定</strong><br/>
-          <span style="font-weight:600;opacity:0.85;">自動偵測雲端硬碟內嘅 <code>xxxxxxxx.xlsx</code> → 存入工作表資料庫；<code>YYYY-MM假期表.xlsx</code> → 存入假表資料庫。</span>
+          <span style="font-weight:600;opacity:0.85;">自動偵測雲端硬碟內嘅 <code>xxxxxxxx.xlsx</code> → 存入工作表資料庫；含「假期／假表」嘅 <code>.xlsx</code> → 存入假表資料庫。</span>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
           <input id="driveSyncUrlInput" type="url" class="extra-phone-input" placeholder="貼上 Google Apps Script Web App 網址 (https://script.google.com/...)" autocomplete="off" />
@@ -15516,7 +15517,7 @@
     var name = file.getName();
     var type = "";
     if (/^\\d{8}\\.xlsx?$/i.test(name)) type = "dispatch";
-    else if (/(?:假期表|假表|放假表)/i.test(name) || /^\\d{4}[-_年]\\d{1,2}.*假/i.test(name)) type = "holiday";
+    else if (/(?:假期|假表|放假)/i.test(name)) type = "holiday";
     if (!type) continue;
     out.push({ id: file.getId(), name: name, type: type, modifiedMs: mod });
   }
@@ -15584,10 +15585,11 @@
           if (!isHol && !isDisp) continue;
           if (!isHol && f.modifiedMs && (Date.now() - Number(f.modifiedMs)) > WB_ARCHIVE_TTL_MS) continue;
 
-          // Skip if already synced with same modifiedMs
+          // Skip if already present in archive (or already seen during silent background sync)
           const alreadyInWb = state.wbArchiveList.some((x) => x.driveKey === driveKey);
           const alreadyInHol = state.holidayArchiveList.some((x) => x.driveKey === driveKey);
-          if (seen.has(driveKey) || alreadyInWb || alreadyInHol) continue;
+          if (alreadyInWb || alreadyInHol) continue;
+          if (silent && seen.has(driveKey)) continue;
 
           const fRes = await fetch(`${url}${sep}action=get&id=${encodeURIComponent(f.id)}&_t=${Date.now()}`, { redirect: "follow", credentials: "omit" });
           if (!fRes.ok) continue;
@@ -15599,18 +15601,24 @@
           if (!u8 || u8.byteLength < 32) continue;
 
           if (isHol) {
-            const ok = await importHolidayArrayBuffer(f.name, u8.buffer, { activate: addedHoliday === 0, driveKey });
-            if (ok) { addedHoliday++; seen.add(driveKey); }
+            try {
+              const ok = await importHolidayArrayBuffer(f.name, u8.slice().buffer, { activate: addedHoliday === 0, driveKey });
+              if (ok) { addedHoliday++; seen.add(driveKey); }
+            } catch (hErr) {
+              console.error("Holiday Drive import error:", f.name, hErr);
+            }
           } else {
             const shouldActivate = !newestDispatchDone && (!state.dataset || !silent);
             try {
-              const { archived } = await importDispatchArrayBuffer(f.name, u8.buffer, { activate: shouldActivate, driveKey });
+              const { archived } = await importDispatchArrayBuffer(f.name, u8.slice().buffer, { activate: shouldActivate, driveKey });
               if (archived) {
                 addedDispatch++;
                 newestDispatchDone = true;
                 seen.add(driveKey);
               }
-            } catch (_e) {}
+            } catch (dErr) {
+              console.error("Dispatch Drive import error:", f.name, dErr);
+            }
           }
         }
         saveDriveSeenKeys(seen);
@@ -15632,9 +15640,10 @@
       } catch (err) {
         console.error("Drive sync failed:", err);
         const isPerm = err && err.message === "AUTH_NOT_ANYONE";
+        const errDetail = (err && err.message && !isPerm) ? `（${err.message}）` : "";
         const msg = isPerm
           ? "⚠️ 權限未設為「任何人」，請喺 Apps Script 重新部署"
-          : "⚠️ 同步失敗，請確認 Apps Script「誰可以存取」已選「任何人」";
+          : `⚠️ 雲端同步失敗${errDetail}`;
         if (el.driveSyncStatusTxt) el.driveSyncStatusTxt.textContent = msg;
         if (!silent) showToast(msg);
       } finally {
@@ -17960,10 +17969,9 @@
       let wb;
       if (isLegacyXls) wb = await readWithSheetJsFallback(ab);
       else {
-        try { wb = await readXlsxWorkbook(ab); }
-        catch (err) {
-          if (err && err.message === "NO_DECOMPRESSION_STREAM") wb = await readWithSheetJsFallback(ab);
-          else throw err;
+        try { wb = await readXlsxWorkbook(ab.slice(0)); }
+        catch (_err) {
+          wb = await readWithSheetJsFallback(ab.slice(0));
         }
       }
       // Pick the sheet with the most parsed holiday entries
@@ -18091,6 +18099,9 @@
       lastHolidayRealtimeIso = getLocalTodayIso();
       renderHolidayModal();
       startHolidayLiveTicker();
+      pruneAndLoadHolidayArchiveIndex().then(() => {
+        if (state.holidayModalOpen) renderHolidayModal({ preserveInput: true });
+      });
       if (typeof syncFromGoogleDrive === "function" && getDriveSyncUrl()) {
         syncFromGoogleDrive({ silent: true, focusHoliday: true });
       }
@@ -18429,7 +18440,7 @@
 
     function isHolidayFileName(name) {
       const s = String(name || "").trim();
-      return /(?:假期表|假表|放假表)/i.test(s) || /^\d{4}[-_年]\d{1,2}.*假/i.test(s);
+      return /(?:假期|假表|放假)/i.test(s) || /^\d{4}[-_年]\d{1,2}.*假/i.test(s);
     }
     function isDispatchFileName(name) {
       const s = String(name || "").trim();
@@ -19972,8 +19983,8 @@
       }, { passive: false });
     })();
 
-    // ===================== v13.05 Automatic Background Update & One-Tap Refresh =====================
-    const APP_VERSION = "v13.05";
+    // ===================== v13.06 Automatic Background Update & One-Tap Refresh =====================
+    const APP_VERSION = "v13.06";
     (() => {
       try {
         const u = new URL(location.href);
