@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v13.03)</title>
+  <title>領航者 (v13.04)</title>
   <script>
     (function () {
       try {
@@ -2239,15 +2239,19 @@
     .quick-jump-btn.jump-page-top {
       border-radius: 14px;
       background: #ffffff;
+      color: #0082ca;
       border: 1px solid rgba(15, 44, 76, 0.12);
       box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
     }
     .quick-jump-btn.jump-step-nav {
-      background: #0084d4;
-      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      background: #0082ca;
+      color: #ffffff;
+      border: none;
+      padding: 0;
+      overflow: hidden;
     }
     .quick-jump-btn.jump-step-nav:active {
-      background: #006bb3;
+      background: #006aa8;
     }
     @keyframes jumpFlashPulse {
       0%   { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.55); }
@@ -5889,12 +5893,14 @@
     }
     html[data-theme="dark"] .quick-jump-btn.jump-page-top {
       background: #ffffff;
+      color: #0082ca;
       border-color: rgba(255, 255, 255, 0.35);
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
     }
     html[data-theme="dark"] .quick-jump-btn.jump-step-nav {
-      background: #0084d4;
-      border-color: rgba(255, 255, 255, 0.25);
+      background: #0082ca;
+      color: #ffffff;
+      border: none;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
     }
     html[data-theme="dark"] .toast {
@@ -5985,7 +5991,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v13.03，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v13.03 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v13.04，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v13.04 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -6177,15 +6183,17 @@
       </svg>
     </button>
     <button id="jumpPrevStopBtn" type="button" class="quick-jump-btn jump-step-nav" title="上一單" aria-label="上一單">
-      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <polyline points="6.5 12.5 12 7 17.5 12.5"></polyline>
-        <line x1="12" y1="7.5" x2="12" y2="18.5"></line>
+      <svg viewBox="0 0 48 48" width="100%" height="100%" fill="none" aria-hidden="true">
+        <circle cx="24" cy="24" r="24" fill="#0082ca"></circle>
+        <line x1="24" y1="36.5" x2="24" y2="12" stroke="#f8fafc" stroke-width="5.6" stroke-linecap="round"></line>
+        <polyline points="11.5 20.5 24 11.5 36.5 20.5" stroke="#f8fafc" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"></polyline>
       </svg>
     </button>
     <button id="jumpNextStopBtn" type="button" class="quick-jump-btn jump-step-nav" title="下一單" aria-label="下一單">
-      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <line x1="12" y1="5.5" x2="12" y2="16.5"></line>
-        <polyline points="6.5 11.5 12 17 17.5 11.5"></polyline>
+      <svg viewBox="0 0 48 48" width="100%" height="100%" fill="none" aria-hidden="true">
+        <circle cx="24" cy="24" r="24" fill="#0082ca"></circle>
+        <line x1="24" y1="11.5" x2="24" y2="36" stroke="#f8fafc" stroke-width="5.6" stroke-linecap="round"></line>
+        <polyline points="11.5 27.5 24 36.5 36.5 27.5" stroke="#f8fafc" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"></polyline>
       </svg>
     </button>
   </div>
@@ -19942,8 +19950,8 @@
       }, { passive: false });
     })();
 
-    // ===================== v13.03 Automatic Background Update & One-Tap Refresh =====================
-    const APP_VERSION = "v13.03";
+    // ===================== v13.04 Automatic Background Update & One-Tap Refresh =====================
+    const APP_VERSION = "v13.04";
     (() => {
       try {
         const u = new URL(location.href);
