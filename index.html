@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v13.13)</title>
+  <title>領航者 (v13.14)</title>
   <script>
     (function () {
       try {
@@ -6888,7 +6888,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v13.13，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v13.13 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v13.14，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v13.14 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -9039,25 +9039,19 @@
         .trim();
     }
 
-    function buildAmapDirUrl(origin, dest, waypoints) {
+    function isIOSNavEnv() {
+      return /iP(hone|od|ad)/i.test(navigator.userAgent || "") ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    }
+
+    function isAndroidNavEnv() {
+      return /Android/i.test(navigator.userAgent || "");
+    }
+
+    function buildAmapWebDirUrl(origin, dest, waypoints) {
       const fmtName = (pt, fb) => cleanPlaceQueryForDir(pt) || fb;
       const hasCoords = (pt) => pt && Number.isFinite(pt.lat) && Number.isFinite(pt.lng);
       const wps = (waypoints || []).filter((w) => hasCoords(w));
-      if (wps.length <= 1) {
-        const p = [];
-        if (hasCoords(origin)) {
-          p.push(`from=${Number(origin.lng).toFixed(6)},${Number(origin.lat).toFixed(6)},${encodeURIComponent(fmtName(origin, "起點"))}`);
-        }
-        if (hasCoords(dest)) {
-          p.push(`to=${Number(dest.lng).toFixed(6)},${Number(dest.lat).toFixed(6)},${encodeURIComponent(fmtName(dest, "終點"))}`);
-        }
-        if (wps.length === 1) {
-          p.push(`via=${Number(wps[0].lng).toFixed(6)},${Number(wps[0].lat).toFixed(6)},${encodeURIComponent(fmtName(wps[0], "中途點"))}`);
-        }
-        p.push("mode=car", "coordinate=wgs84", "callnative=1", "src=navigator_moses");
-        return "https://uri.amap.com/navigation?" + p.join("&");
-      }
-      // 2+ waypoints: use ditu.amap.com/dir with indexed via[i] so all stops are preserved
       const p = ["type=car", "policy=1"];
       if (hasCoords(origin)) {
         p.push(`from[lnglat]=${Number(origin.lng).toFixed(6)},${Number(origin.lat).toFixed(6)}`);
@@ -9072,6 +9066,41 @@
         p.push(`via[${i}][name]=${encodeURIComponent(fmtName(w, `中途點${i + 1}`))}`);
       });
       return "https://ditu.amap.com/dir?" + p.join("&");
+    }
+
+    function buildAmapDirUrl(origin, dest, waypoints) {
+      const fmtName = (pt, fb) => (cleanPlaceQueryForDir(pt) || fb).replace(/\|/g, " ");
+      const hasCoords = (pt) => pt && Number.isFinite(pt.lat) && Number.isFinite(pt.lng);
+      const wps = (waypoints || []).filter((w) => hasCoords(w));
+
+      // Official iOS / Android Amap native App multi-waypoint route planning scheme
+      if (isIOSNavEnv() || isAndroidNavEnv()) {
+        const scheme = isIOSNavEnv() ? "iosamap://path?" : "amapuri://route/plan/?";
+        const p = ["sourceApplication=navigator_moses"];
+        if (hasCoords(origin)) {
+          p.push("sid=");
+          p.push(`slat=${Number(origin.lat).toFixed(6)}`);
+          p.push(`slon=${Number(origin.lng).toFixed(6)}`);
+          p.push(`sname=${encodeURIComponent(fmtName(origin, "起點"))}`);
+        }
+        if (hasCoords(dest)) {
+          p.push("did=");
+          p.push(`dlat=${Number(dest.lat).toFixed(6)}`);
+          p.push(`dlon=${Number(dest.lng).toFixed(6)}`);
+          p.push(`dname=${encodeURIComponent(fmtName(dest, "終點"))}`);
+        }
+        // dev=1: WGS-84 -> GCJ-02 auto-encryption by Amap; t=0: driving
+        p.push("dev=1", "t=0");
+        if (wps.length > 0) {
+          p.push(`vian=${wps.length}`);
+          p.push(`vialons=${wps.map((w) => Number(w.lng).toFixed(6)).join("%7C")}`);
+          p.push(`vialats=${wps.map((w) => Number(w.lat).toFixed(6)).join("%7C")}`);
+          p.push(`vianames=${wps.map((w, i) => encodeURIComponent(fmtName(w, `中途點${i + 1}`))).join("%7C")}`);
+        }
+        return scheme + p.join("&");
+      }
+
+      return buildAmapWebDirUrl(origin, dest, waypoints);
     }
 
     function buildDirUrl(origin, dest, waypoints, providerOverride) {
@@ -9186,6 +9215,44 @@
       }));
       const n = pts.length;
       if (n === 0) return { legs: [], omitNote: "" };
+
+      // Amap native App supports up to 16 waypoints (18 total points) in a single route!
+      if (provider === "amap") {
+        if (n <= 16) {
+          return {
+            legs: [{
+              label: `${mapTag}完整路線（ATL → #1–#${n} → 清河邨）`,
+              url: buildDirUrl(ROUTE_ORIGIN, ROUTE_DEST, pts),
+              coordUrl: "",
+            }],
+            omitNote: "",
+          };
+        }
+        const m = Math.ceil(n / 16);
+        const legs = [];
+        let idx = 0;
+        const base = Math.floor(n / m), rem = n % m;
+        for (let i = 0; i < m; i++) {
+          const cnt = base + (i < rem ? 1 : 0);
+          const seg = pts.slice(idx, idx + cnt);
+          const sNum = idx + 1, eNum = idx + cnt;
+          const isFirst = i === 0, isLast = i === m - 1;
+          const pfx = m === 2 ? (isFirst ? "前半程" : "後半程") : `第 ${i + 1} 段`;
+          if (isFirst) {
+            legs.push({ label: `${mapTag}${pfx}（ATL → #${sNum}–#${eNum}）`, url: buildDirUrl(ROUTE_ORIGIN, seg[seg.length - 1], seg.slice(0, -1)), coordUrl: "" });
+          } else if (isLast) {
+            legs.push({ label: `${mapTag}${pfx}（#${sNum}–#${eNum} → 清河邨）`, url: buildDirUrl(seg[0], ROUTE_DEST, seg.slice(1)), coordUrl: "" });
+          } else {
+            legs.push({ label: `${mapTag}${pfx}（#${sNum}–#${eNum}）`, url: buildDirUrl(seg[0], seg[seg.length - 1], seg.slice(1, -1)), coordUrl: "" });
+          }
+          idx += cnt;
+        }
+        return {
+          legs,
+          omitNote: `共 ${n} 個送貨點（超過高德單條路線 16 個中途點上限），已自動平衡拆分為 ${m} 段。`,
+        };
+      }
+
       if (n <= 8) {
         return {
           legs: [{ label: `${mapTag}完整路線（ATL → #1–#${n} → 清河邨）`, url: buildDirUrl(ROUTE_ORIGIN, ROUTE_DEST, pts), coordUrl: buildCoordDirUrl(ROUTE_ORIGIN, ROUTE_DEST, pts) }],
@@ -17731,10 +17798,12 @@
           `<button type="button" class="nav-provider-btn${curNavProvider === "amap" ? " active" : ""}" data-nav-provider="amap">🧭 高德</button>` +
         `</div>`;
       el.routeLinks.innerHTML = (activeStops.length
-        ? legs.map((lg, li) =>
-            `<a class="route-link-btn" href="${htmlEsc(lg.url)}" target="_blank" rel="noopener noreferrer">🧭 ${htmlEsc(lg.label)}${li === 0 ? " " + etaBadgeHtml : ""}</a>` +
-            (lg.coordUrl ? `<a class="btn btn-outline btn-sm" href="${htmlEsc(lg.coordUrl)}" target="_blank" rel="noopener noreferrer" title="若個別偏僻村屋令地圖卡住，可改用純座標備用連結">📍 圖釘備用</a>` : "")
-          ).join("")
+        ? legs.map((lg, li) => {
+            const isAppScheme = /^(iosamap|amapuri):\/\//i.test(lg.url || "");
+            const tgtAttr = isAppScheme ? "" : ` target="_blank" rel="noopener noreferrer"`;
+            return `<a class="route-link-btn" href="${htmlEsc(lg.url)}"${tgtAttr}>🧭 ${htmlEsc(lg.label)}${li === 0 ? " " + etaBadgeHtml : ""}</a>` +
+              (lg.coordUrl ? `<a class="btn btn-outline btn-sm" href="${htmlEsc(lg.coordUrl)}" target="_blank" rel="noopener noreferrer" title="若個別偏僻村屋令地圖卡住，可改用純座標備用連結">📍 圖釘備用</a>` : "");
+          }).join("")
         : `<span class="mini-prog unload full" style="font-size:13px;padding:6px 12px;">✅ 全部 ${base.totalStops} 站已完成，可以返清河邨收工！</span>`) + navSwitchHtml;
       el.routeLinks.querySelectorAll("[data-nav-provider]").forEach((btn) => {
         btn.addEventListener("click", () => setNavProvider(btn.getAttribute("data-nav-provider")));
@@ -21416,8 +21485,8 @@
       }, { passive: false });
     })();
 
-    // ===================== v13.13 Automatic Background Update & One-Tap Refresh =====================
-    const APP_VERSION = "v13.13";
+    // ===================== v13.14 Automatic Background Update & One-Tap Refresh =====================
+    const APP_VERSION = "v13.14";
     (() => {
       try {
         const u = new URL(location.href);
