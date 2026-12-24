@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v13.14)</title>
+  <title>領航者 (v13.15)</title>
   <script>
     (function () {
       try {
@@ -6888,7 +6888,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v13.14，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v13.14 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v13.15，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v13.15 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -8856,7 +8856,14 @@
       const q = String(geo.query).trim();
       const provider = providerOverride || getNavProvider();
       if (provider === "amap") {
-        const label = String(geo.label || q).trim();
+        const label = String(geo.label || q).replace(/\|/g, " ").trim();
+        if (isIOSNavEnv() || isAndroidNavEnv()) {
+          const scheme = isIOSNavEnv() ? "iosamap://path?" : "amapuri://route/plan/?";
+          if (Number.isFinite(geo.lat) && Number.isFinite(geo.lng)) {
+            return `${scheme}sourceApplication=navigator_moses&did=&dlat=${Number(geo.lat).toFixed(6)}&dlon=${Number(geo.lng).toFixed(6)}&dname=${encodeURIComponent(label)}&dev=1&t=0`;
+          }
+          return `${scheme}sourceApplication=navigator_moses&dname=${encodeURIComponent(label)}&dev=1&t=0`;
+        }
         if (Number.isFinite(geo.lat) && Number.isFinite(geo.lng)) {
           return `https://uri.amap.com/navigation?to=${Number(geo.lng).toFixed(6)},${Number(geo.lat).toFixed(6)},${encodeURIComponent(label)}&mode=car&coordinate=wgs84&callnative=1&src=navigator_moses`;
         }
@@ -9172,11 +9179,25 @@
     }
     function buildGpsToTargetDirUrl(gpsCoords, targetPt, providerOverride) {
       if ((providerOverride || getNavProvider()) === "amap") {
+        const destName = String(targetPt.short || targetPt.name || "目的地").replace(/\|/g, " ").trim();
+        if (isIOSNavEnv() || isAndroidNavEnv()) {
+          const scheme = isIOSNavEnv() ? "iosamap://path?" : "amapuri://route/plan/?";
+          const p = ["sourceApplication=navigator_moses"];
+          if (gpsCoords && Number.isFinite(gpsCoords.lat) && Number.isFinite(gpsCoords.lng)) {
+            p.push("sid=", `slat=${Number(gpsCoords.lat).toFixed(6)}`, `slon=${Number(gpsCoords.lng).toFixed(6)}`, `sname=${encodeURIComponent("我的位置")}`);
+          }
+          if (Number.isFinite(targetPt.lat) && Number.isFinite(targetPt.lng)) {
+            p.push("did=", `dlat=${Number(targetPt.lat).toFixed(6)}`, `dlon=${Number(targetPt.lng).toFixed(6)}`, `dname=${encodeURIComponent(destName)}`);
+          } else {
+            p.push(`dname=${encodeURIComponent(destName)}`);
+          }
+          p.push("dev=1", "t=0");
+          return scheme + p.join("&");
+        }
         const p = [];
         if (gpsCoords && Number.isFinite(gpsCoords.lat) && Number.isFinite(gpsCoords.lng)) {
           p.push(`from=${Number(gpsCoords.lng).toFixed(6)},${Number(gpsCoords.lat).toFixed(6)},${encodeURIComponent("我的位置")}`);
         }
-        const destName = String(targetPt.short || targetPt.name || "目的地").trim();
         if (Number.isFinite(targetPt.lat) && Number.isFinite(targetPt.lng)) {
           p.push(`to=${Number(targetPt.lng).toFixed(6)},${Number(targetPt.lat).toFixed(6)},${encodeURIComponent(destName)}`);
         } else {
@@ -21485,8 +21506,8 @@
       }, { passive: false });
     })();
 
-    // ===================== v13.14 Automatic Background Update & One-Tap Refresh =====================
-    const APP_VERSION = "v13.14";
+    // ===================== v13.15 Automatic Background Update & One-Tap Refresh =====================
+    const APP_VERSION = "v13.15";
     (() => {
       try {
         const u = new URL(location.href);
