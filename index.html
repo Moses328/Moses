@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v13.12)</title>
+  <title>領航者 (v13.13)</title>
   <script>
     (function () {
       try {
@@ -6795,6 +6795,86 @@
       border: 0.5px solid rgba(255, 255, 255, 0.18);
       box-shadow: var(--ios-shadow-float);
     }
+
+    /* ========= v13.13 Navigation Map Provider Switcher (Google Maps / 高德地圖) ========= */
+    .nav-provider-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+      border-radius: 14px;
+      background: rgba(118, 118, 128, 0.08);
+      border: 0.5px solid rgba(60, 60, 67, 0.12);
+    }
+    .nav-provider-lbl {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ios-label, #0f172a);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-provider-seg {
+      display: inline-flex;
+      align-items: center;
+      padding: 2.5px;
+      border-radius: 10px;
+      background: rgba(118, 118, 128, 0.16);
+      gap: 2px;
+    }
+    .nav-provider-btn {
+      font-family: inherit;
+      border: none;
+      background: transparent;
+      color: var(--ios-secondary, #475569);
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      touch-action: manipulation;
+      white-space: nowrap;
+      transition: background 0.16s, color 0.16s, box-shadow 0.16s;
+    }
+    .nav-provider-btn.active {
+      background: #ffffff;
+      color: #007aff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+    }
+    .nav-provider-btn.active[data-nav-provider="amap"] {
+      color: #0284c7;
+    }
+    .route-nav-switch {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: 10px;
+      background: rgba(118, 118, 128, 0.14);
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .route-nav-switch .nav-provider-btn {
+      padding: 5px 9px;
+      font-size: 12px;
+    }
+    html[data-theme="dark"] .nav-provider-bar {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+    html[data-theme="dark"] .nav-provider-lbl { color: #f2f2f7; }
+    html[data-theme="dark"] .nav-provider-seg,
+    html[data-theme="dark"] .route-nav-switch {
+      background: rgba(255, 255, 255, 0.12);
+    }
+    html[data-theme="dark"] .nav-provider-btn { color: #aeaeb2; }
+    html[data-theme="dark"] .nav-provider-btn.active {
+      background: #3a3a3c;
+      color: #38bdf8;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
+    }
   </style>
 </head>
 <body>
@@ -6808,7 +6888,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v13.12，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v13.12 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v13.13，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v13.13 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -6929,7 +7009,7 @@
             <span>🗺 路線總覽</span>
             <span id="routeModeBadge" class="route-badge">自動排單</span>
           </div>
-          <button id="routeLayoutShortcutBtn" type="button" class="btn btn-outline btn-sm" title="自由調整排版" aria-label="自由調整排版">⚙️ 調整排版</button>
+          <button id="routeLayoutShortcutBtn" type="button" class="btn btn-outline btn-sm" title="設定與自由調整排版" aria-label="設定與自由調整排版">⚙️ 設定／排版</button>
         </div>
         <div id="routeDynamicRows" class="layout-rows-wrap"></div>
         <div id="routeParkingBin" class="hidden">
@@ -7146,10 +7226,17 @@
     <div class="modal-sheet layout-sheet">
       <div class="modal-head">
         <button id="layoutCloseBtn" type="button" class="btn btn-outline btn-sm">取消</button>
-        <div class="modal-head-title">⚙️ 自由調整排版</div>
+        <div class="modal-head-title">⚙️ 設定與排版</div>
         <button id="layoutResetBtn" type="button" class="btn btn-outline btn-sm">↺ 還原</button>
       </div>
       <div class="sim-guide-bar">
+        <div class="nav-provider-bar" id="layoutNavProviderBar">
+          <span class="nav-provider-lbl">🧭 默認導航地圖</span>
+          <div class="nav-provider-seg" role="radiogroup" aria-label="選擇默認導航地圖">
+            <button type="button" class="nav-provider-btn active" data-nav-provider="google">🗺 Google Maps</button>
+            <button type="button" class="nav-provider-btn" data-nav-provider="amap">🧭 高德地圖</button>
+          </div>
+        </div>
         <div class="sim-mode-tabs" role="tablist" aria-label="模擬檢視頁面">
           <button type="button" class="sim-mode-tab active" data-sim-tab="main">📱 主頁面排版</button>
           <button type="button" class="sim-mode-tab" data-sim-tab="focus">🔍 單張專注頁排版</button>
@@ -8758,9 +8845,23 @@
       return { query: finalFb, label: finalFb, place_id: "", lat, lng };
     }
 
-    function buildPinUrl(geo) {
+    const STORAGE_NAV_PROVIDER = "dispatch_v13_nav_provider";
+    function getNavProvider() {
+      const saved = safeStorageGet(STORAGE_NAV_PROVIDER);
+      return saved === "amap" ? "amap" : "google";
+    }
+
+    function buildPinUrl(geo, providerOverride) {
       if (!geo || !geo.query) return "";
       const q = String(geo.query).trim();
+      const provider = providerOverride || getNavProvider();
+      if (provider === "amap") {
+        const label = String(geo.label || q).trim();
+        if (Number.isFinite(geo.lat) && Number.isFinite(geo.lng)) {
+          return `https://uri.amap.com/navigation?to=${Number(geo.lng).toFixed(6)},${Number(geo.lat).toFixed(6)},${encodeURIComponent(label)}&mode=car&coordinate=wgs84&callnative=1&src=navigator_moses`;
+        }
+        return `https://uri.amap.com/search?keyword=${encodeURIComponent(q)}&city=${encodeURIComponent("香港")}&callnative=1&src=navigator_moses`;
+      }
       let url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
       if (geo.place_id) url += `&query_place_id=${encodeURIComponent(geo.place_id)}`;
       return url;
@@ -8938,7 +9039,45 @@
         .trim();
     }
 
-    function buildDirUrl(origin, dest, waypoints) {
+    function buildAmapDirUrl(origin, dest, waypoints) {
+      const fmtName = (pt, fb) => cleanPlaceQueryForDir(pt) || fb;
+      const hasCoords = (pt) => pt && Number.isFinite(pt.lat) && Number.isFinite(pt.lng);
+      const wps = (waypoints || []).filter((w) => hasCoords(w));
+      if (wps.length <= 1) {
+        const p = [];
+        if (hasCoords(origin)) {
+          p.push(`from=${Number(origin.lng).toFixed(6)},${Number(origin.lat).toFixed(6)},${encodeURIComponent(fmtName(origin, "起點"))}`);
+        }
+        if (hasCoords(dest)) {
+          p.push(`to=${Number(dest.lng).toFixed(6)},${Number(dest.lat).toFixed(6)},${encodeURIComponent(fmtName(dest, "終點"))}`);
+        }
+        if (wps.length === 1) {
+          p.push(`via=${Number(wps[0].lng).toFixed(6)},${Number(wps[0].lat).toFixed(6)},${encodeURIComponent(fmtName(wps[0], "中途點"))}`);
+        }
+        p.push("mode=car", "coordinate=wgs84", "callnative=1", "src=navigator_moses");
+        return "https://uri.amap.com/navigation?" + p.join("&");
+      }
+      // 2+ waypoints: use ditu.amap.com/dir with indexed via[i] so all stops are preserved
+      const p = ["type=car", "policy=1"];
+      if (hasCoords(origin)) {
+        p.push(`from[lnglat]=${Number(origin.lng).toFixed(6)},${Number(origin.lat).toFixed(6)}`);
+        p.push(`from[name]=${encodeURIComponent(fmtName(origin, "起點"))}`);
+      }
+      if (hasCoords(dest)) {
+        p.push(`to[lnglat]=${Number(dest.lng).toFixed(6)},${Number(dest.lat).toFixed(6)}`);
+        p.push(`to[name]=${encodeURIComponent(fmtName(dest, "終點"))}`);
+      }
+      wps.forEach((w, i) => {
+        p.push(`via[${i}][lnglat]=${Number(w.lng).toFixed(6)},${Number(w.lat).toFixed(6)}`);
+        p.push(`via[${i}][name]=${encodeURIComponent(fmtName(w, `中途點${i + 1}`))}`);
+      });
+      return "https://ditu.amap.com/dir?" + p.join("&");
+    }
+
+    function buildDirUrl(origin, dest, waypoints, providerOverride) {
+      if ((providerOverride || getNavProvider()) === "amap") {
+        return buildAmapDirUrl(origin, dest, waypoints);
+      }
       const origQ = cleanPlaceQueryForDir(origin);
       const destQ = cleanPlaceQueryForDir(dest);
       if (!origQ || !destQ) return "";
@@ -8990,7 +9129,8 @@
       return q ? fmtPlus(q) : "";
     }
 
-    function buildCoordDirUrl(origin, dest, waypoints) {
+    function buildCoordDirUrl(origin, dest, waypoints, providerOverride) {
+      if ((providerOverride || getNavProvider()) === "amap") return "";
       const usedCoords = new Set();
       const origVal = formatUniqueCoordParam(origin, usedCoords);
       const destVal = formatUniqueCoordParam(dest, usedCoords);
@@ -9001,7 +9141,21 @@
       p.push("travelmode=driving");
       return "https://www.google.com/maps/dir/?" + p.join("&");
     }
-    function buildGpsToTargetDirUrl(gpsCoords, targetPt) {
+    function buildGpsToTargetDirUrl(gpsCoords, targetPt, providerOverride) {
+      if ((providerOverride || getNavProvider()) === "amap") {
+        const p = [];
+        if (gpsCoords && Number.isFinite(gpsCoords.lat) && Number.isFinite(gpsCoords.lng)) {
+          p.push(`from=${Number(gpsCoords.lng).toFixed(6)},${Number(gpsCoords.lat).toFixed(6)},${encodeURIComponent("我的位置")}`);
+        }
+        const destName = String(targetPt.short || targetPt.name || "目的地").trim();
+        if (Number.isFinite(targetPt.lat) && Number.isFinite(targetPt.lng)) {
+          p.push(`to=${Number(targetPt.lng).toFixed(6)},${Number(targetPt.lat).toFixed(6)},${encodeURIComponent(destName)}`);
+        } else {
+          return `https://uri.amap.com/search?keyword=${encodeURIComponent(destName)}&city=${encodeURIComponent("香港")}&callnative=1&src=navigator_moses`;
+        }
+        p.push("mode=car", "coordinate=wgs84", "callnative=1", "src=navigator_moses");
+        return "https://uri.amap.com/navigation?" + p.join("&");
+      }
       const p = ["api=1"];
       if (gpsCoords && Number.isFinite(gpsCoords.lat) && Number.isFinite(gpsCoords.lng)) {
         p.push(`origin=${encodeURIComponent(`${gpsCoords.lat.toFixed(6)},${gpsCoords.lng.toFixed(6)}`)}`);
@@ -9019,6 +9173,9 @@
     }
 
     function buildRouteLegs(orderedStops) {
+      const provider = getNavProvider();
+      const mapTag = provider === "amap" ? "[高德] " : "";
+      const mapName = provider === "amap" ? "高德地圖" : "Google Maps";
       const pts = orderedStops.map((s) => ({
         name: s.geo.query || s.geo.label || "",
         place_id: s.geo.place_id || "",
@@ -9031,20 +9188,20 @@
       if (n === 0) return { legs: [], omitNote: "" };
       if (n <= 8) {
         return {
-          legs: [{ label: `完整路線（ATL → #1–#${n} → 清河邨）`, url: buildDirUrl(ROUTE_ORIGIN, ROUTE_DEST, pts), coordUrl: buildCoordDirUrl(ROUTE_ORIGIN, ROUTE_DEST, pts) }],
+          legs: [{ label: `${mapTag}完整路線（ATL → #1–#${n} → 清河邨）`, url: buildDirUrl(ROUTE_ORIGIN, ROUTE_DEST, pts), coordUrl: buildCoordDirUrl(ROUTE_ORIGIN, ROUTE_DEST, pts) }],
           omitNote: "",
         };
       }
       if (n === 9) {
         return {
-          legs: [{ label: "完整路線（ATL → #1–#9）", url: buildDirUrl(ROUTE_ORIGIN, pts[n - 1], pts.slice(0, -1)), coordUrl: buildCoordDirUrl(ROUTE_ORIGIN, pts[n - 1], pts.slice(0, -1)) }],
-          omitNote: "因 Google Maps 單條路線上限 10 點，連結內省略終點「清河邨」（實際行程終點仍為清河邨收工）。",
+          legs: [{ label: `${mapTag}完整路線（ATL → #1–#9）`, url: buildDirUrl(ROUTE_ORIGIN, pts[n - 1], pts.slice(0, -1)), coordUrl: buildCoordDirUrl(ROUTE_ORIGIN, pts[n - 1], pts.slice(0, -1)) }],
+          omitNote: `因 ${mapName} 單條路線上限 10 點，連結內省略終點「清河邨」（實際行程終點仍為清河邨收工）。`,
         };
       }
       if (n === 10) {
         return {
-          legs: [{ label: "完整路線（#1–#10）", url: buildDirUrl(pts[0], pts[n - 1], pts.slice(1, -1)), coordUrl: buildCoordDirUrl(pts[0], pts[n - 1], pts.slice(1, -1)) }],
-          omitNote: "因 Google Maps 單條路線上限 10 點，連結內省略起點「ATL Block A」及終點「清河邨」（實際起終點邏輯不變）。",
+          legs: [{ label: `${mapTag}完整路線（#1–#10）`, url: buildDirUrl(pts[0], pts[n - 1], pts.slice(1, -1)), coordUrl: buildCoordDirUrl(pts[0], pts[n - 1], pts.slice(1, -1)) }],
+          omitNote: `因 ${mapName} 單條路線上限 10 點，連結內省略起點「ATL Block A」及終點「清河邨」（實際起終點邏輯不變）。`,
         };
       }
       // n >= 11: minimal balanced legs, each <= 10 points total
@@ -9064,11 +9221,11 @@
         const isFirst = i === 0, isLast = i === m - 1;
         const pfx = m === 2 ? (isFirst ? "前半程" : "後半程") : `第 ${i + 1} 段`;
         if (isFirst) {
-          legs.push({ label: `${pfx}（ATL → #${sNum}–#${eNum}）`, url: buildDirUrl(ROUTE_ORIGIN, seg[seg.length - 1], seg.slice(0, -1)), coordUrl: buildCoordDirUrl(ROUTE_ORIGIN, seg[seg.length - 1], seg.slice(0, -1)) });
+          legs.push({ label: `${mapTag}${pfx}（ATL → #${sNum}–#${eNum}）`, url: buildDirUrl(ROUTE_ORIGIN, seg[seg.length - 1], seg.slice(0, -1)), coordUrl: buildCoordDirUrl(ROUTE_ORIGIN, seg[seg.length - 1], seg.slice(0, -1)) });
         } else if (isLast) {
-          legs.push({ label: `${pfx}（#${sNum}–#${eNum} → 清河邨）`, url: buildDirUrl(seg[0], ROUTE_DEST, seg.slice(1)), coordUrl: buildCoordDirUrl(seg[0], ROUTE_DEST, seg.slice(1)) });
+          legs.push({ label: `${mapTag}${pfx}（#${sNum}–#${eNum} → 清河邨）`, url: buildDirUrl(seg[0], ROUTE_DEST, seg.slice(1)), coordUrl: buildCoordDirUrl(seg[0], ROUTE_DEST, seg.slice(1)) });
         } else {
-          legs.push({ label: `${pfx}（#${sNum}–#${eNum}）`, url: buildDirUrl(seg[0], seg[seg.length - 1], seg.slice(1, -1)), coordUrl: buildCoordDirUrl(seg[0], seg[seg.length - 1], seg.slice(1, -1)) });
+          legs.push({ label: `${mapTag}${pfx}（#${sNum}–#${eNum}）`, url: buildDirUrl(seg[0], seg[seg.length - 1], seg.slice(1, -1)), coordUrl: buildCoordDirUrl(seg[0], seg[seg.length - 1], seg.slice(1, -1)) });
         }
         idx += cnt;
       }
@@ -13384,7 +13541,7 @@
       gpsFirstBox:  { id: "gpsFirstBox",  kind: "block", fullWidth: true, name: "定位去 #1 需時",    desc: "綠色框：獲取 GPS、計算需時及導航去 #1", defaultEmoji: "📍", zones: ["route"] },
       customLegBox: { id: "customLegBox", kind: "block", fullWidth: true, name: "自選單至單需時",    desc: "藍色框：任選兩張單／起終點計路程需時", defaultEmoji: "🔀", zones: ["route"] },
       routeChain:   { id: "routeChain",   kind: "block", fullWidth: true, name: "路線順序串",        desc: "ATL → #1 → #2 → 清河邨 視覺鏈", defaultEmoji: "🧭", zones: ["route"] },
-      routeLinks:   { id: "routeLinks",   kind: "block", fullWidth: true, name: "Google Maps 導航",  desc: "完整路線導航按鈕與圖釘備用連結", defaultEmoji: "🗺️", zones: ["route"] },
+      routeLinks:   { id: "routeLinks",   kind: "block", fullWidth: true, name: "路線導航（Google／高德）", desc: "完整路線導航按鈕及 Google／高德快速切換", defaultEmoji: "🗺️", zones: ["route"] },
 
       // ===== Card & Focus Data Blocks (zones: card / focus) =====
       addrBlock:        { id: "addrBlock",        kind: "block", fullWidth: true, name: "地址與中譯",       desc: "原地址、中文翻譯括號及樓梯提示", defaultEmoji: "🏠", zones: ["card", "focus"] },
@@ -15440,6 +15597,40 @@
         });
       });
     }
+
+    function syncNavProviderUi() {
+      const cur = getNavProvider();
+      document.querySelectorAll("[data-nav-provider]").forEach((btn) => {
+        const isAct = btn.getAttribute("data-nav-provider") === cur;
+        btn.classList.toggle("active", isAct);
+        btn.setAttribute("aria-checked", isAct ? "true" : "false");
+      });
+    }
+
+    function setNavProvider(provider, opts) {
+      const next = provider === "amap" ? "amap" : "google";
+      const prev = getNavProvider();
+      safeStorageSet(STORAGE_NAV_PROVIDER, next);
+      if (state.baseModel && Array.isArray(state.baseModel.stops)) {
+        state.baseModel.stops.forEach((s) => { s.mapUrl = buildPinUrl(s.geo, next); });
+      }
+      syncNavProviderUi();
+      if (state.baseModel) {
+        renderResultPanel();
+        if (state.focusStopKey) renderFocusModal();
+      }
+      if (!(opts && opts.silent) && next !== prev) {
+        showToast(next === "amap" ? "✅ 默認導航已設為：高德地圖" : "✅ 默認導航已設為：Google Maps");
+      }
+    }
+
+    const layoutNavBar = document.getElementById("layoutNavProviderBar");
+    if (layoutNavBar) {
+      layoutNavBar.querySelectorAll("[data-nav-provider]").forEach((btn) => {
+        btn.addEventListener("click", () => setNavProvider(btn.getAttribute("data-nav-provider")));
+      });
+    }
+    syncNavProviderUi();
     if (el.layoutAddOpenBtn) el.layoutAddOpenBtn.addEventListener("click", () => openLayoutAddDrawer());
     if (el.layoutAddCloseBtn) el.layoutAddCloseBtn.addEventListener("click", closeLayoutAddDrawer);
     if (el.layoutAddDrawer) el.layoutAddDrawer.addEventListener("click", (e) => { if (e.target === el.layoutAddDrawer) closeLayoutAddDrawer(); });
@@ -17467,8 +17658,11 @@
         ? "定位中…"
         : (state.gpsCoords ? "🔄 更新定位" : "📍 獲取定位");
 
+      const curNavProvider = getNavProvider();
       el.gpsNavFirstBtn.href = buildGpsToTargetDirUrl(state.gpsCoords, gpsTarget);
-      el.gpsNavFirstBtn.textContent = gpsTarget.isDest ? "🧭 導航返清河邨" : "🧭 導航去 #1";
+      el.gpsNavFirstBtn.textContent = curNavProvider === "amap"
+        ? (gpsTarget.isDest ? "🧭 高德導航返清河邨" : "🧭 高德導航去 #1")
+        : (gpsTarget.isDest ? "🧭 導航返清河邨" : "🧭 導航去 #1");
       el.gpsNavFirstBtn.classList.remove("hidden");
 
       if (state.gpsCoords) {
@@ -17529,13 +17723,22 @@
       el.routeChain.innerHTML = chainHtml;
 
       const routeTargets = activeStops.length ? activeStops : orderedStops;
-      const { legs, omitNote } = buildRouteLegs(routeTargets);      const etaBadgeHtml = `<span class="route-link-eta">⏱ ${htmlEsc(formatDurationZh(curEta.totalMins))}</span>`;
-      el.routeLinks.innerHTML = activeStops.length
+      const { legs, omitNote } = buildRouteLegs(routeTargets);
+      const etaBadgeHtml = `<span class="route-link-eta">⏱ ${htmlEsc(formatDurationZh(curEta.totalMins))}</span>`;
+      const navSwitchHtml =
+        `<div class="route-nav-switch" role="radiogroup" aria-label="切換默認導航地圖">` +
+          `<button type="button" class="nav-provider-btn${curNavProvider === "google" ? " active" : ""}" data-nav-provider="google">🗺 Google</button>` +
+          `<button type="button" class="nav-provider-btn${curNavProvider === "amap" ? " active" : ""}" data-nav-provider="amap">🧭 高德</button>` +
+        `</div>`;
+      el.routeLinks.innerHTML = (activeStops.length
         ? legs.map((lg, li) =>
             `<a class="route-link-btn" href="${htmlEsc(lg.url)}" target="_blank" rel="noopener noreferrer">🧭 ${htmlEsc(lg.label)}${li === 0 ? " " + etaBadgeHtml : ""}</a>` +
             (lg.coordUrl ? `<a class="btn btn-outline btn-sm" href="${htmlEsc(lg.coordUrl)}" target="_blank" rel="noopener noreferrer" title="若個別偏僻村屋令地圖卡住，可改用純座標備用連結">📍 圖釘備用</a>` : "")
           ).join("")
-        : `<span class="mini-prog unload full" style="font-size:13px;padding:6px 12px;">✅ 全部 ${base.totalStops} 站已完成，可以返清河邨收工！</span>`;
+        : `<span class="mini-prog unload full" style="font-size:13px;padding:6px 12px;">✅ 全部 ${base.totalStops} 站已完成，可以返清河邨收工！</span>`) + navSwitchHtml;
+      el.routeLinks.querySelectorAll("[data-nav-provider]").forEach((btn) => {
+        btn.addEventListener("click", () => setNavProvider(btn.getAttribute("data-nav-provider")));
+      });
       const extraNote = (doneStops.length && activeStops.length) ? `（路線導航已自動略過底部 ${doneStops.length} 個已完成站點）` : "";
       const fullOmitNote = [omitNote, extraNote].filter(Boolean).join(" ");
       el.routeOmitNote.textContent = fullOmitNote;
@@ -21213,8 +21416,8 @@
       }, { passive: false });
     })();
 
-    // ===================== v13.12 Automatic Background Update & One-Tap Refresh =====================
-    const APP_VERSION = "v13.12";
+    // ===================== v13.13 Automatic Background Update & One-Tap Refresh =====================
+    const APP_VERSION = "v13.13";
     (() => {
       try {
         const u = new URL(location.href);
