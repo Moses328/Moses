@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v13.11)</title>
+  <title>領航者 (v13.12)</title>
   <script>
     (function () {
       try {
@@ -833,6 +833,7 @@
       padding: 0 0 calc(16px + var(--safe-bottom));
     }
     .reorder-list {
+      position: relative;
       display: flex;
       flex-direction: column;
       background: #22c7dc;
@@ -847,6 +848,8 @@
       overscroll-behavior: contain;
     }
     .reorder-item {
+      position: relative;
+      z-index: 2;
       background: #22c7dc;
       border-bottom: 1px solid #0e9eb2;
       padding: 13px 10px 13px 14px;
@@ -857,14 +860,101 @@
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
-      transition: opacity 0.12s, background 0.12s, box-shadow 0.12s;
+      transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.14s ease, background 0.18s ease, box-shadow 0.18s ease;
       will-change: transform;
     }
     .reorder-item.is-rdrag-src {
-      opacity: 0.26;
-      background: #e0f2fe;
-      outline: 2px dashed #0369a1;
-      outline-offset: -3px;
+      visibility: hidden !important;
+      pointer-events: none !important;
+      transition: none !important;
+    }
+    .reorder-item.is-just-moved {
+      animation: reorderLandPulse 1.15s cubic-bezier(0.2, 0.9, 0.25, 1);
+    }
+    @keyframes reorderLandPulse {
+      0%   { background: #fef08a; box-shadow: inset 5px 0 0 #007aff; }
+      35%  { background: #bae6fd; box-shadow: inset 5px 0 0 #007aff; }
+      100% { background: #22c7dc; box-shadow: inset 0 0 0 transparent; }
+    }
+    .reorder-drop-slot {
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      top: 0;
+      z-index: 1;
+      pointer-events: none;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 2.5px dashed #007aff;
+      box-shadow: inset 0 0 0 1px rgba(0, 122, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      will-change: transform;
+      transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.25, 1), border-color 0.15s ease, background 0.15s ease;
+    }
+    .reorder-drop-slot.is-moved {
+      background: rgba(219, 234, 254, 0.95);
+      border-color: #007aff;
+    }
+    .reorder-drop-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #007aff;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      box-shadow: 0 3px 10px rgba(0, 122, 255, 0.32);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .reorder-drop-slot:not(.is-moved) .reorder-drop-pill {
+      background: #475569;
+      box-shadow: none;
+    }
+    .reorder-head-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      max-width: 100%;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+    .reorder-head-pill.is-moved {
+      background: #34c759;
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(52, 199, 89, 0.38);
+    }
+    .reorder-move-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.2px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .reorder-move-badge.is-moved {
+      background: #007aff;
+      box-shadow: 0 2px 8px rgba(0, 122, 255, 0.35);
     }
     .reorder-left {
       flex: 1;
@@ -955,24 +1045,24 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 50px;
-      min-height: 58px;
-      color: #dc2626;
-      background: transparent;
+      width: 52px;
+      min-height: 60px;
+      color: #0f172a;
+      background: rgba(255, 255, 255, 0.22);
       border: none;
       cursor: grab;
       touch-action: none;
       -webkit-user-select: none;
       user-select: none;
       flex-shrink: 0;
-      border-radius: 11px;
-      transition: background 0.12s, color 0.12s, transform 0.1s;
+      border-radius: 12px;
+      transition: background 0.12s, color 0.12s, transform 0.12s;
     }
     .reorder-handle:active,
     .reorder-handle.is-active-rhandle {
       cursor: grabbing;
-      background: rgba(255, 255, 255, 0.38);
-      color: #b91c1c;
+      background: rgba(0, 122, 255, 0.18);
+      color: #007aff;
       transform: scale(1.06);
     }
     .reorder-ghost {
@@ -981,17 +1071,23 @@
       top: 0;
       z-index: 9999;
       pointer-events: none;
-      background: #19b8cc;
-      border: 2px solid #ffffff;
-      border-radius: 10px;
-      box-shadow: 0 18px 38px rgba(15, 23, 42, 0.38), 0 0 0 1px rgba(14, 158, 178, 0.35);
-      opacity: 0.97;
+      background: #1cc3d9;
+      border: 2px solid #007aff;
+      border-radius: 14px;
+      box-shadow: 0 22px 46px rgba(15, 23, 42, 0.36), 0 4px 14px rgba(0, 122, 255, 0.24);
+      opacity: 0.98;
       will-change: transform;
       transform-origin: center center;
+      transition: box-shadow 0.18s ease, border-radius 0.18s ease;
+    }
+    .reorder-ghost.is-dropping {
+      transition: transform 0.19s cubic-bezier(0.2, 0.9, 0.25, 1), box-shadow 0.19s ease, border-radius 0.19s ease;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+      border-radius: 0px;
     }
     .reorder-ghost .reorder-handle {
-      background: rgba(255, 255, 255, 0.32);
-      color: #b91c1c;
+      background: rgba(0, 122, 255, 0.2);
+      color: #007aff;
     }
     .reorder-done-note {
       margin: 12px 14px 0;
@@ -1157,65 +1253,143 @@
       border-bottom-color: #9ca3af !important;
     }
 
-    /* ========= High-Visibility Drag & Drop Indicators ========= */
+    /* ========= High-Visibility Drag & Drop Indicators (YouTube Music GPU Drag + Collapse Items) ========= */
     .drag-handle.is-active-handle {
-      background: #2563eb !important;
-      border-color: #1d4ed8 !important;
+      background: #007aff !important;
+      border-color: #007aff !important;
       color: #fff !important;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.28);
+      box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.28);
     }
-    .is-drag-source {
-      opacity: 0.32 !important;
-      border: 2.5px dashed #2563eb !important;
-      background: #eff6ff !important;
-      filter: saturate(0.5);
-      transform: scale(0.985);
-      transition: opacity 0.12s, transform 0.12s;
-    }
-    .drop-indicator {
+    body.dragging-active .mobile-cards,
+    body.dragging-active .excel-board {
       position: relative;
-      height: 6px;
-      margin: 4px 2px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #1d4ed8 0%, #3b82f6 50%, #1d4ed8 100%);
-      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.92), 0 0 14px rgba(37, 99, 235, 0.65);
+    }
+    body.dragging-active [data-stop-card="1"] {
+      position: relative;
+      z-index: 2;
+      transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.14s ease !important;
+      will-change: transform;
+    }
+    body.dragging-active .m-card-body .layout-row:not(.is-addr-row) {
+      display: none !important;
+    }
+    body.dragging-active .m-card-body {
+      padding: 6px 12px 9px !important;
+    }
+    body.dragging-active .m-card-body .m-addr {
+      margin-bottom: 0 !important;
+      font-size: 13.5px !important;
+      line-height: 1.35 !important;
+    }
+    body.dragging-active .m-card .m-card-head {
+      padding: 8px 10px !important;
+    }
+    body.dragging-active .m-card .stop-prog-row,
+    body.dragging-active .m-card .open-focus-hint,
+    body.dragging-active .m-card .report-tool-btn,
+    body.dragging-active .m-card .done-check {
+      display: none !important;
+    }
+    body.dragging-active .stop-card .orders-col {
+      display: none !important;
+    }
+    body.dragging-active .is-drag-source {
+      visibility: hidden !important;
+      pointer-events: none !important;
+      transition: none !important;
+    }
+    .is-just-moved-card {
+      animation: mainCardLandPulse 1.25s cubic-bezier(0.2, 0.9, 0.25, 1);
+    }
+    @keyframes mainCardLandPulse {
+      0%   { box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.55), 0 10px 28px rgba(0, 122, 255, 0.24); }
+      45%  { box-shadow: 0 0 0 3px rgba(52, 199, 89, 0.45), 0 8px 22px rgba(52, 199, 89, 0.18); }
+      100% { box-shadow: none; }
+    }
+    .main-drop-slot {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      z-index: 1;
+      pointer-events: none;
+      border-radius: 18px;
+      background: rgba(219, 234, 254, 0.55);
+      border: 2.5px dashed #007aff;
+      box-shadow: inset 0 0 0 1px rgba(0, 122, 255, 0.18);
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 60;
-      pointer-events: none;
+      padding: 8px 14px;
+      will-change: transform;
+      transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.25, 1), background 0.15s ease, border-color 0.15s ease;
     }
-    .drop-indicator::before {
-      content: "";
-      position: absolute;
-      left: -3px;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #2563eb;
-      border: 2.5px solid #fff;
-      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.45);
+    .main-drop-slot:not(.is-moved) {
+      background: rgba(226, 232, 240, 0.55);
+      border-color: #94a3b8;
     }
-    .drop-indicator::after {
-      content: attr(data-drop-label);
-      position: relative;
-      background: #1d4ed8;
-      color: #fff;
-      font-size: 12px;
-      font-weight: 800;
-      padding: 3px 12px;
+    .main-drop-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 13px;
       border-radius: 999px;
-      border: 2px solid #fff;
-      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.42);
+      background: #007aff;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 3px 10px rgba(0, 122, 255, 0.34);
       white-space: nowrap;
-      letter-spacing: 0.2px;
+      font-variant-numeric: tabular-nums;
     }
-    .drop-indicator.same-slot {
-      background: #94a3b8;
-      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9);
+    .main-drop-slot:not(.is-moved) .main-drop-pill {
+      background: #475569;
+      box-shadow: none;
     }
-    .drop-indicator.same-slot::before { background: #64748b; }
-    .drop-indicator.same-slot::after { background: #475569; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25); }
+    .main-drag-banner {
+      position: fixed;
+      top: calc(10px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10001;
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      max-width: calc(100vw - 28px);
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 800;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+    .main-drag-banner.is-moved {
+      background: rgba(0, 122, 255, 0.94);
+    }
+    html[data-theme="dark"] .main-drop-slot {
+      background: rgba(10, 132, 255, 0.16);
+      border-color: #38bdf8;
+    }
+    html[data-theme="dark"] .main-drop-slot:not(.is-moved) {
+      background: rgba(58, 58, 60, 0.45);
+      border-color: #636366;
+    }
+    html[data-theme="dark"] .drag-ghost {
+      background: #1c1c1e;
+      border-color: #38bdf8;
+      box-shadow: 0 22px 46px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+    html[data-theme="dark"] .dg-title { color: #ffffff; }
+    html[data-theme="dark"] .dg-sub { color: #cbd5e1; }
+    html[data-theme="dark"] .dg-addr { color: #e2e8f0; }
 
     /* Floating compact ghost card following finger/mouse */
     .drag-ghost {
@@ -1225,36 +1399,48 @@
       z-index: 9999;
       pointer-events: none;
       background: #ffffff;
-      border: 2.5px solid #2563eb;
-      border-radius: 13px;
+      border: 2.5px solid #007aff;
+      border-radius: 18px;
       padding: 10px 12px;
-      box-shadow: 0 18px 42px rgba(15, 44, 76, 0.34), 0 0 0 3px rgba(37, 99, 235, 0.16);
+      box-shadow: 0 22px 46px rgba(15, 23, 42, 0.34), 0 4px 14px rgba(0, 122, 255, 0.22);
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      opacity: 0.97;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      opacity: 0.98;
       will-change: transform;
+      transform-origin: center center;
+      transition: box-shadow 0.18s ease;
     }
+    .drag-ghost.is-dropping {
+      transition: transform 0.19s cubic-bezier(0.2, 0.9, 0.25, 1), box-shadow 0.19s ease;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+    }
+    .dg-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .dg-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
     .dg-grip {
       width: 30px; height: 30px; border-radius: 8px;
-      background: #2563eb; color: #fff;
+      background: #007aff; color: #fff;
       display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .dg-text { min-width: 0; flex: 1; }
     .dg-title { font-size: 14.5px; font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .dg-sub { font-size: 11.5px; color: #475569; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dg-addr { font-size: 12.5px; font-weight: 700; color: #1e293b; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .dg-target-badge {
-      background: #eff6ff;
-      color: #1d4ed8;
-      border: 1.5px solid #93c5fd;
+      background: #0f172a;
+      color: #ffffff;
       border-radius: 999px;
       padding: 4px 10px;
       font-size: 12.5px;
       font-weight: 800;
       white-space: nowrap;
       flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .dg-target-badge.is-moved {
+      background: #007aff;
+      box-shadow: 0 2px 8px rgba(0, 122, 255, 0.35);
     }
 
     /* Auto-scroll edge glow while dragging near screen top/bottom */
@@ -5875,13 +6061,40 @@
     html[data-theme="dark"] .reorder-slot,
     html[data-theme="dark"] .reorder-ordno,
     html[data-theme="dark"] .reorder-addr { color: #ccecf2; }
-    html[data-theme="dark"] .reorder-item.is-rdrag-src {
-      background: #0b2e3a;
-      outline-color: #38bdf8;
+    html[data-theme="dark"] .reorder-item.is-just-moved {
+      animation: reorderLandPulseDark 1.15s cubic-bezier(0.2, 0.9, 0.25, 1);
+    }
+    @keyframes reorderLandPulseDark {
+      0%   { background: #1e40af; box-shadow: inset 5px 0 0 #38bdf8; }
+      35%  { background: #0e7490; box-shadow: inset 5px 0 0 #38bdf8; }
+      100% { background: #125866; box-shadow: inset 0 0 0 transparent; }
+    }
+    html[data-theme="dark"] .reorder-handle {
+      color: #e0f2fe;
+      background: rgba(255, 255, 255, 0.12);
+    }
+    html[data-theme="dark"] .reorder-handle:active,
+    html[data-theme="dark"] .reorder-handle.is-active-rhandle,
+    html[data-theme="dark"] .reorder-ghost .reorder-handle {
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.22);
+    }
+    html[data-theme="dark"] .reorder-drop-slot {
+      background: rgba(15, 23, 42, 0.72);
+      border-color: #38bdf8;
+    }
+    html[data-theme="dark"] .reorder-drop-slot.is-moved {
+      background: rgba(14, 116, 144, 0.42);
+      border-color: #38bdf8;
+    }
+    html[data-theme="dark"] .reorder-drop-pill {
+      background: #0a84ff;
+      color: #ffffff;
     }
     html[data-theme="dark"] .reorder-ghost {
       background: #187082;
-      border-color: #e0f2fe;
+      border-color: #38bdf8;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(56, 189, 248, 0.4);
     }
     html[data-theme="dark"] .reorder-done-note {
       background: #2c2c2e;
@@ -6595,7 +6808,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v13.11，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v13.11 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v13.12，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v13.12 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -13866,7 +14079,8 @@
           return renderSingleCardBtnHtml(stop, id, { isDone, inFocus: false });
         }).filter(Boolean).join("");
         const isSoloBlk = row.length === 1 && LAYOUT_TOOLS[row[0]] && LAYOUT_TOOLS[row[0]].kind === "block";
-        return inner ? `<div class="layout-row${isSoloBlk ? " is-solo-block" : ""}">${inner}</div>` : "";
+        const isAddrRow = row.includes("addrBlock");
+        return inner ? `<div class="layout-row${isSoloBlk ? " is-solo-block" : ""}${isAddrRow ? " is-addr-row" : ""}">${inner}</div>` : "";
       }).filter(Boolean).join("") + `</div>`;
     }
 
@@ -16664,108 +16878,155 @@
       el.scrollGlowBottom.classList.remove("show");
     }
 
-    function cleanupDragUi() {
+    function cleanupDragUi(ds) {
       if (dropIndicatorEl && dropIndicatorEl.parentNode) dropIndicatorEl.parentNode.removeChild(dropIndicatorEl);
-      if (dragState && dragState.ghost && dragState.ghost.parentNode) dragState.ghost.parentNode.removeChild(dragState.ghost);
+      const cur = ds || dragState;
+      if (cur) {
+        if (cur.dropTimer) { clearTimeout(cur.dropTimer); cur.dropTimer = null; }
+        if (cur.ghost && cur.ghost.parentNode) cur.ghost.parentNode.removeChild(cur.ghost);
+        if (cur.dropSlot && cur.dropSlot.parentNode) cur.dropSlot.parentNode.removeChild(cur.dropSlot);
+        if (cur.banner && cur.banner.parentNode) cur.banner.parentNode.removeChild(cur.banner);
+        if (Array.isArray(cur.metrics)) {
+          cur.metrics.forEach((m) => {
+            m.el.style.transition = "";
+            m.el.style.transform = "";
+          });
+        }
+        try {
+          if (cur.handle && cur.handle.hasPointerCapture && cur.handle.hasPointerCapture(cur.pointerId)) {
+            cur.handle.releasePointerCapture(cur.pointerId);
+          }
+        } catch (_e) {}
+      }
       document.querySelectorAll(".is-drag-source").forEach((n) => n.classList.remove("is-drag-source"));
       document.querySelectorAll(".is-active-handle").forEach((n) => n.classList.remove("is-active-handle"));
       document.body.classList.remove("dragging-active");
     }
 
     function positionGhost(clientX, clientY) {
-      if (!dragState || !dragState.ghost) return;
-      const dx = Math.max(-14, Math.min(14, clientX - dragState.startX));
+      if (!dragState || !dragState.ghost || dragState.dropping) return;
+      const dx = Math.max(-10, Math.min(10, clientX - dragState.startX));
       const tx = Math.round(dragState.ghostLeft + dx);
       const ty = Math.round(clientY - dragState.ghostOffsetY);
       dragState.ghost.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(1.02)`;
     }
 
+    function computeMainSlotTop(ds, toIdx) {
+      if (toIdx === ds.fromIdx) return ds.metrics[ds.fromIdx].top;
+      if (toIdx < ds.fromIdx) return ds.metrics[toIdx].top;
+      return ds.metrics[toIdx].top + ds.metrics[toIdx].height - ds.dragH;
+    }
+
+    function getMainVisualShift(ds, i, toIdx) {
+      if (i === ds.fromIdx) return 0;
+      if (toIdx > ds.fromIdx && i > ds.fromIdx && i <= toIdx) return -ds.dragStep;
+      if (toIdx < ds.fromIdx && i >= toIdx && i < ds.fromIdx) return ds.dragStep;
+      return 0;
+    }
+
+    function applyMainVisualOrder(ds, toIdx) {
+      ds.toIdx = toIdx;
+      ds.isSameSlot = toIdx === ds.fromIdx;
+      ds.slotTop = computeMainSlotTop(ds, toIdx);
+      const moved = !ds.isSameSlot;
+      const destSeq = ds.activeSeqNums[toIdx] !== undefined ? ds.activeSeqNums[toIdx] : (toIdx + 1);
+
+      for (let i = 0; i < ds.metrics.length; i++) {
+        if (i === ds.fromIdx) continue;
+        const shift = getMainVisualShift(ds, i, toIdx);
+        ds.metrics[i].el.style.transform = shift ? `translate3d(0, ${shift}px, 0)` : "translate3d(0, 0, 0)";
+        let liveRank = i + 1;
+        if (toIdx > ds.fromIdx && i > ds.fromIdx && i <= toIdx) liveRank = i;
+        else if (toIdx < ds.fromIdx && i >= toIdx && i < ds.fromIdx) liveRank = i + 2;
+        const seqSpan = ds.metrics[i].el.querySelector(".m-stop-title > span:first-child");
+        if (seqSpan) seqSpan.textContent = `#${liveRank}`;
+      }
+
+      if (ds.dropSlot) {
+        ds.dropSlot.style.transform = `translate3d(0, ${ds.slotTop}px, 0)`;
+        ds.dropSlot.classList.toggle("is-moved", moved);
+        const pill = ds.dropSlot.querySelector(".main-drop-pill");
+        if (pill) {
+          pill.textContent = moved
+            ? `📍 放手移至第 ${destSeq} 單（原 #${ds.fromSeqNo}）`
+            : `原位 · 第 ${ds.fromSeqNo} 單`;
+        }
+      }
+
+      if (ds.ghostBadge) {
+        ds.ghostBadge.classList.toggle("is-moved", moved);
+        ds.ghostBadge.textContent = moved ? `#${ds.fromSeqNo} → #${destSeq}` : `原位 #${ds.fromSeqNo}`;
+      }
+
+      if (ds.banner) {
+        ds.banner.classList.toggle("is-moved", moved);
+        ds.banner.textContent = moved
+          ? `調動中：#${ds.fromSeqNo} → 第 ${destSeq} 單 · ${ds.locLabel}`
+          : `拖動中：#${ds.fromSeqNo} · ${ds.locLabel}（已收起貨品）`;
+      }
+    }
+
     function updateDropTarget(clientY) {
-      if (!dragState) return;
-      // Only allow dropping among ACTIVE (non-completed) cards inside this container!
-      const activeCards = Array.from(dragState.container.querySelectorAll('[data-stop-card="1"]:not(.is-done-card)'));
-      if (!activeCards.length) return;
+      const ds = dragState;
+      if (!ds || ds.dropping || !ds.metrics || ds.metrics.length <= 1) return;
+      const containerTopNow = ds.container.getBoundingClientRect().top;
+      const ghostCenterListY = (clientY - ds.ghostOffsetY + ds.dragH * 0.5) - containerTopNow;
+      let cur = ds.toIdx;
+      let changed = false;
 
-      // Determine insertion slot among activeCards (excluding dragged card)
-      const others = activeCards.filter((c) => c.getAttribute("data-stop-key") !== dragState.fromKey);
-      let insertBeforeCard = null;
-      let targetKey = null;
-      let placeBefore = true;
-      let targetSlotIdx = others.length; // index in `others` where dragged card will sit
-
-      for (let i = 0; i < others.length; i++) {
-        const c = others[i];
-        const rect = c.getBoundingClientRect();
-        const mid = rect.top + rect.height / 2;
-        if (clientY < mid) {
-          insertBeforeCard = c;
-          targetKey = c.getAttribute("data-stop-key");
-          placeBefore = true;
-          targetSlotIdx = i;
+      while (cur > 0) {
+        const prevIdx = cur <= ds.fromIdx ? cur - 1 : cur;
+        const pm = ds.metrics[prevIdx];
+        const prevVisualTop = pm.top + getMainVisualShift(ds, prevIdx, cur);
+        if (ghostCenterListY < prevVisualTop + pm.height * 0.52) {
+          cur--;
+          changed = true;
+        } else {
           break;
         }
       }
-
-      if (!targetKey && others.length) {
-        const last = others[others.length - 1];
-        targetKey = last.getAttribute("data-stop-key");
-        placeBefore = false;
-        targetSlotIdx = others.length;
-      }
-
-      // Compute the exact resulting #seqNo preview for this drop slot!
-      const visibleKeys = activeCards.map((c) => c.getAttribute("data-stop-key"));
-      const origVisIdx = visibleKeys.indexOf(dragState.fromKey);
-      const isSameSlot = targetSlotIdx === origVisIdx;
-      const destCanonicalNum = dragState.activeSeqNums[targetSlotIdx] !== undefined
-        ? dragState.activeSeqNums[targetSlotIdx]
-        : (dragState.activeSeqNums[dragState.activeSeqNums.length - 1] || (targetSlotIdx + 1));
-
-      const indicator = ensureDropIndicator();
-      const labelTxt = isSameSlot ? `原位 #${dragState.fromSeqNo}` : `⬇ 放呢度 → #${destCanonicalNum}`;
-      indicator.setAttribute("data-drop-label", labelTxt);
-      indicator.classList.toggle("same-slot", isSameSlot);
-
-      // Move physical blue insertion bar directly between cards
-      if (insertBeforeCard) {
-        insertBeforeCard.parentNode.insertBefore(indicator, insertBeforeCard);
-      } else if (others.length) {
-        const last = others[others.length - 1];
-        if (last.nextSibling) last.parentNode.insertBefore(indicator, last.nextSibling);
-        else last.parentNode.appendChild(indicator);
-      }
-
-      // Subtle haptic tick when slot changes (supported on Android; safely ignored on iOS)
-      if (dragState.lastSlotIdx !== targetSlotIdx) {
-        dragState.lastSlotIdx = targetSlotIdx;
-        if (!isSameSlot) {
-          try { if (navigator.vibrate) navigator.vibrate(8); } catch (_e) {}
+      if (!changed) {
+        while (cur < ds.metrics.length - 1) {
+          const nextIdx = cur >= ds.fromIdx ? cur + 1 : cur;
+          const nm = ds.metrics[nextIdx];
+          const nextVisualTop = nm.top + getMainVisualShift(ds, nextIdx, cur);
+          if (ghostCenterListY > nextVisualTop + nm.height * 0.48) {
+            cur++;
+            changed = true;
+          } else {
+            break;
+          }
         }
       }
 
-      // Update live destination pill inside floating ghost card
-      if (dragState.ghostBadge) {
-        dragState.ghostBadge.textContent = isSameSlot ? `原位 #${dragState.fromSeqNo}` : `→ #${destCanonicalNum}`;
+      if (changed) {
+        applyMainVisualOrder(ds, cur);
+        try { if (navigator.vibrate) navigator.vibrate(6); } catch (_e) {}
       }
-
-      dragState.targetKey = targetKey;
-      dragState.placeBefore = placeBefore;
-      dragState.isSameSlot = isSameSlot;
-      dragState.targetSlotIdx = targetSlotIdx;
     }
 
     function startAutoScrollLoop() {
-      const step = () => {
-        if (!dragState) return;
+      let lastTs = performance.now();
+      const step = (now) => {
+        if (!dragState || dragState.dropping) return;
+        const dt = Math.min(32, Math.max(4, now - lastTs)) / 16.67;
+        lastTs = now;
         const y = dragState.lastY;
         const vh = window.innerHeight;
+        const edgeTop = 104;
+        const edgeBot = 112;
         let dy = 0;
-        if (y < 92) dy = -Math.max(5, Math.round((92 - y) / 3.5));
-        else if (y > vh - 102) dy = Math.max(5, Math.round((y - (vh - 102)) / 3.5));
+        if (y < edgeTop) {
+          const t = Math.min(1, (edgeTop - y) / edgeTop);
+          dy = -(t * t * 18 + 2.5) * dt;
+        } else if (y > vh - edgeBot) {
+          const t = Math.min(1, (y - (vh - edgeBot)) / edgeBot);
+          dy = (t * t * 18 + 2.5) * dt;
+        }
 
         el.scrollGlowTop.classList.toggle("show", dy < 0);
         el.scrollGlowBottom.classList.toggle("show", dy > 0);
-        if (dy !== 0) {
+        if (Math.abs(dy) >= 0.5) {
           window.scrollBy(0, dy);
           updateDropTarget(y);
         }
@@ -16775,54 +17036,96 @@
     }
 
     function onDragMove(e) {
-      if (!dragState || e.pointerId !== dragState.pointerId) return;
+      if (!dragState || e.pointerId !== dragState.pointerId || dragState.dropping) return;
       e.preventDefault();
       dragState.lastY = e.clientY;
       positionGhost(e.clientX, e.clientY);
       updateDropTarget(e.clientY);
     }
 
-    function finishDrag(commit) {
+    function onMainDragTouchBlock(e) {
+      if (dragState) e.preventDefault();
+    }
+
+    function finishDrag(commit, immediate) {
       stopAutoScroll();
       window.removeEventListener("pointermove", onDragMove);
       window.removeEventListener("pointerup", onDragUp);
       window.removeEventListener("pointercancel", onDragCancel);
       window.removeEventListener("blur", onDragBlur);
+      window.removeEventListener("touchmove", onMainDragTouchBlock);
 
       const ds = dragState;
-      cleanupDragUi();
-      dragState = null;
+      if (!ds) return;
 
-      if (!commit || !ds || ds.isSameSlot || !ds.targetKey || ds.targetKey === ds.fromKey || !state.baseModel) return;
+      const finalize = (doCommit) => {
+        if (dragState === ds) dragState = null;
+        cleanupDragUi(ds);
 
-      // Reorder ONLY the participating active visible keys inside canonical state.orderedKeys,
-      // leaving all completed (done) stops in their EXACT canonical slots so unchecking restores them!
-      const visKeys = ds.visibleActiveKeys;
-      const reorderedVis = visKeys.filter((k) => k !== ds.fromKey);
-      let insIdx = reorderedVis.indexOf(ds.targetKey);
-      if (insIdx < 0) return;
-      if (!ds.placeBefore) insIdx += 1;
-      reorderedVis.splice(insIdx, 0, ds.fromKey);
+        if (!state.baseModel) return;
+        const moved = doCommit && !ds.isSameSlot && ds.toIdx !== ds.fromIdx;
+        if (moved) {
+          const visKeys = ds.visibleActiveKeys;
+          const reorderedVis = visKeys.filter((k) => k !== ds.fromKey);
+          reorderedVis.splice(ds.toIdx, 0, ds.fromKey);
 
-      const toastMsg = `已更新順序（重編 #1–#${state.baseModel.totalStops}）`;
+          const visSet = new Set(visKeys);
+          let vi = 0;
+          const nextOrdered = state.orderedKeys.map((k) => visSet.has(k) ? reorderedVis[vi++] : k);
 
-      const visSet = new Set(visKeys);
-      let vi = 0;
-      const nextOrdered = state.orderedKeys.map((k) => visSet.has(k) ? reorderedVis[vi++] : k);
+          state.orderedKeys = nextOrdered;
+          state.orderMode = "custom";
+          saveOrder();
+          renderResultPanel();
+          showToast(`✅ 已移至第 ${ds.toIdx + 1} 單（原 #${ds.fromSeqNo}）`);
+        } else {
+          // Restore original #N labels if reverted
+          ds.metrics.forEach((m, idx) => {
+            const seqSpan = m.el.querySelector(".m-stop-title > span:first-child");
+            if (seqSpan) seqSpan.textContent = `#${idx + 1}`;
+          });
+        }
 
-      state.orderedKeys = nextOrdered;
-      state.orderMode = "custom";
-      saveOrder();
-      renderResultPanel();
+        // Scroll cleanly to the restored card below the sticky header & highlight if moved
+        requestAnimationFrame(() => {
+          const landedCard = document.querySelector(`.mobile-cards [data-stop-card="1"][data-stop-key="${CSS.escape(ds.fromKey)}"]`) ||
+            document.querySelector(`[data-stop-card="1"][data-stop-key="${CSS.escape(ds.fromKey)}"]`);
+          if (landedCard) {
+            const topOff = typeof getStickyTopOffsetPx === "function" ? getStickyTopOffsetPx() : 72;
+            const rect = landedCard.getBoundingClientRect();
+            const targetScroll = Math.max(0, window.scrollY + rect.top - topOff - 10);
+            window.scrollTo({ top: targetScroll, behavior: "auto" });
+            if (moved) {
+              landedCard.classList.remove("is-just-moved-card");
+              void landedCard.offsetWidth;
+              landedCard.classList.add("is-just-moved-card");
+              setTimeout(() => landedCard.classList.remove("is-just-moved-card"), 1300);
+            }
+          }
+        });
+      };
+
+      if (!commit || immediate || ds.dropping) {
+        finalize(commit);
+        return;
+      }
+
+      // YouTube Music smooth drop landing glide into exact destination slot
+      ds.dropping = true;
+      const destClientY = ds.container.getBoundingClientRect().top + ds.slotTop;
+      ds.ghost.classList.add("is-dropping");
+      ds.ghost.style.transform = `translate3d(${ds.ghostLeft}px, ${destClientY}px, 0) scale(1)`;
+      ds.dropTimer = setTimeout(() => finalize(true), 195);
     }
 
-    function onDragUp(e) { if (dragState && e.pointerId === dragState.pointerId) finishDrag(true); }
-    function onDragCancel(e) { if (dragState && e.pointerId === dragState.pointerId) finishDrag(false); }
-    function onDragBlur() { if (dragState) finishDrag(false); }
+    function onDragUp(e) { if (dragState && e.pointerId === dragState.pointerId) finishDrag(true, false); }
+    function onDragCancel(e) { if (dragState && e.pointerId === dragState.pointerId) finishDrag(false, true); }
+    function onDragBlur() { if (dragState) finishDrag(false, true); }
 
     function bindDragHandles(container) {
       container.querySelectorAll(".drag-handle").forEach((handle) => {
         handle.addEventListener("pointerdown", (e) => {
+          if (dragState) return;
           if (handle.getAttribute("data-locked") === "1") return;
           if (e.pointerType === "mouse" && e.button !== 0) return;
           const card = handle.closest("[data-stop-card]");
@@ -16831,63 +17134,115 @@
           if (!fromKey || state.doneSet.has(fromKey)) return;
 
           e.preventDefault();
+          e.stopPropagation();
           getDisplayStops(state.baseModel, state.orderedKeys, state.doneSet);
           const stopObj = state.baseModel.stopMap.get(fromKey);
           if (!stopObj) return;
 
-          // Capture active visible cards & strictly number top-to-bottom #1, #2, #3...
           const activeCards = Array.from(container.querySelectorAll('[data-stop-card="1"]:not(.is-done-card)'));
           const visibleActiveKeys = activeCards.map((c) => c.getAttribute("data-stop-key"));
-          if (visibleActiveKeys.length <= 1) return; // Nothing to swap
+          if (visibleActiveKeys.length <= 1) return;
           const activeSeqNums = visibleActiveKeys.map((_, idx) => idx + 1);
-          const fromDisplaySeq = visibleActiveKeys.indexOf(fromKey) + 1;
+          const fromIdx = visibleActiveKeys.indexOf(fromKey);
+          if (fromIdx < 0) return;
+          const fromDisplaySeq = fromIdx + 1;
           stopObj.seqNo = fromDisplaySeq;
 
-          // Create compact floating ghost card anchored comfortably to pointer
+          // 1) Collapse all stop cards' item lists immediately (keeping address visible)
+          document.body.classList.add("dragging-active");
+
+          // 2) Anchor scroll so the collapsed dragged card stays right under the user's finger!
+          const rectAfterCollapse = card.getBoundingClientRect();
+          const desiredTop = e.clientY - rectAfterCollapse.height * 0.5;
+          const scrollDelta = rectAfterCollapse.top - desiredTop;
+          if (Math.abs(scrollDelta) > 1) {
+            window.scrollBy(0, scrollDelta);
+          }
+
+          // 3) Single-pass metric snapshot (zero DOM mutations & zero reflows during drag!)
+          const containerTop0 = container.getBoundingClientRect().top;
+          const metrics = activeCards.map((c) => {
+            const r = c.getBoundingClientRect();
+            return { el: c, key: c.getAttribute("data-stop-key"), top: r.top - containerTop0, height: r.height };
+          });
+          const gapPx = metrics.length > 1
+            ? Math.max(0, metrics[1].top - (metrics[0].top + metrics[0].height))
+            : (parseFloat(getComputedStyle(container).rowGap) || 0);
+          const srcMetric = metrics[fromIdx];
+          const dragH = srcMetric.height;
+          const dragStep = dragH + gapPx;
           const cRect = card.getBoundingClientRect();
-          const ghostW = Math.min(window.innerWidth - 20, Math.max(260, Math.min(cRect.width, 460)));
-          const ghostLeft = Math.max(10, Math.min(window.innerWidth - ghostW - 10, cRect.left));
+
+          // 4) Build elevated YouTube Music floating compact card (with address + live #from->#to badge)
+          const ghostW = Math.min(window.innerWidth - 16, Math.max(260, cRect.width));
+          const ghostLeft = Math.max(8, Math.min(window.innerWidth - ghostW - 8, cRect.left));
+          const addrDisp = stopObj.addrZh ? `${stopObj.addr}（${stopObj.addrZh}）` : stopObj.addr;
           const ghost = document.createElement("div");
           ghost.className = "drag-ghost";
           ghost.style.width = `${ghostW}px`;
-          ghost.style.borderColor = `#${stopObj.palette.border}`;
+          ghost.style.minHeight = `${Math.round(dragH)}px`;
           ghost.innerHTML =
-            `<div class="dg-left">` +
-              `<div class="dg-grip">${SVG_DRAG}</div>` +
-              `<div class="dg-text">` +
-                `<div class="dg-title">#${stopObj.seqNo}｜${htmlEsc(stopObj.geo.label)}</div>` +
-                `<div class="dg-sub">${htmlEsc(stopObj.slotZh)} ${htmlEsc(stopObj.slot)} · ${stopObj.items.length}行貨品</div>` +
+            `<div class="dg-top-row">` +
+              `<div class="dg-left">` +
+                `<div class="dg-grip">${SVG_DRAG}</div>` +
+                `<div class="dg-text">` +
+                  `<div class="dg-title">#${fromDisplaySeq}｜${htmlEsc(stopObj.geo.label)}</div>` +
+                  `<div class="dg-sub">${htmlEsc(stopObj.slotZh)} ${htmlEsc(stopObj.slot)} · ${stopObj.items.length}行貨品</div>` +
+                `</div>` +
               `</div>` +
+              `<div class="dg-target-badge">原位 #${fromDisplaySeq}</div>` +
             `</div>` +
-            `<div class="dg-target-badge">原位 #${stopObj.seqNo}</div>`;
+            `<div class="dg-addr">${htmlEsc(addrDisp)}</div>`;
           document.body.appendChild(ghost);
           const gRect = ghost.getBoundingClientRect();
 
+          // 5) Build glowing destination drop-slot well inside container
+          const dropSlot = document.createElement("div");
+          dropSlot.className = "main-drop-slot";
+          dropSlot.style.height = `${dragH}px`;
+          dropSlot.style.transform = `translate3d(0, ${srcMetric.top}px, 0)`;
+          dropSlot.innerHTML = `<span class="main-drop-pill">原位 · 第 ${fromDisplaySeq} 單</span>`;
+          container.appendChild(dropSlot);
+
+          // 6) Floating top status banner pill
+          const banner = document.createElement("div");
+          banner.className = "main-drag-banner";
+          banner.textContent = `拖動中：#${fromDisplaySeq} · ${stopObj.geo.label}（已收起貨品）`;
+          document.body.appendChild(banner);
+
           dragState = {
             pointerId: e.pointerId,
+            handle,
             fromKey,
-            fromSeqNo: stopObj.seqNo,
+            fromIdx,
+            toIdx: fromIdx,
+            fromSeqNo: fromDisplaySeq,
+            locLabel: stopObj.geo.label,
             container,
             card,
             ghost,
+            dropSlot,
+            banner,
             ghostBadge: ghost.querySelector(".dg-target-badge"),
             ghostLeft,
             ghostOffsetY: Math.round(gRect.height / 2),
             startX: e.clientX,
+            metrics,
+            dragH,
+            dragStep,
+            slotTop: srcMetric.top,
             visibleActiveKeys,
             activeSeqNums,
-            targetKey: fromKey,
-            placeBefore: true,
             isSameSlot: true,
-            lastSlotIdx: visibleActiveKeys.indexOf(fromKey),
+            dropping: false,
+            dropTimer: null,
             lastY: e.clientY,
           };
 
           card.classList.add("is-drag-source");
           handle.classList.add("is-active-handle");
-          document.body.classList.add("dragging-active");
+          try { if (handle.setPointerCapture) handle.setPointerCapture(e.pointerId); } catch (_e) {}
           positionGhost(e.clientX, e.clientY);
-          updateDropTarget(e.clientY);
 
           try { if (navigator.vibrate) navigator.vibrate(10); } catch (_e) {}
 
@@ -16895,6 +17250,7 @@
           window.addEventListener("pointerup", onDragUp);
           window.addEventListener("pointercancel", onDragCancel);
           window.addEventListener("blur", onDragBlur);
+          window.addEventListener("touchmove", onMainDragTouchBlock, { passive: false });
           startAutoScrollLoop();
         });
       });
@@ -19783,8 +20139,8 @@
     });
 
 
-    // ===================== Quick Reorder Modal (≡ 一鍵調單 / 排列) =====================
-    const SVG_REORDER_GRIP = `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 6.5h18M3 12h18M3 17.5h18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+    // ===================== Quick Reorder Modal (≡ 一鍵調單 / 排列 · YouTube Music GPU Drag) =====================
+    const SVG_REORDER_GRIP = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h16M4 15h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;
     const SVG_PKG_BOX = `<svg class="reorder-box-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5L3.5 7v10L12 21.5 20.5 17V7L12 2.5z" fill="#64748b" stroke="#475569" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 2.5L20.5 7 12 11.5 3.5 7 12 2.5z" fill="#94a3b8"/><path d="M12 11.5v10" stroke="#cbd5e1" stroke-width="1.4"/><path d="M8.5 5.2l7.2 3.8" stroke="#e2e8f0" stroke-width="1.4" stroke-linecap="round"/></svg>`;
     let reorderSwipeCloseTimer = null;
     let rDrag = null;
@@ -19799,41 +20155,95 @@
       if (el.reorderOverlay) el.reorderOverlay.style.background = "";
     }
 
-    function stopReorderDrag(commit) {
+    function setReorderHeadStatus(text, isMoved) {
+      const titleEl = el.reorderOverlay ? el.reorderOverlay.querySelector(".reorder-head-title") : null;
+      if (!titleEl) return;
+      if (!text) {
+        titleEl.textContent = "排列";
+      } else {
+        titleEl.innerHTML = `<span class="reorder-head-pill${isMoved ? " is-moved" : ""}">${htmlEsc(text)}</span>`;
+      }
+    }
+
+    function stopReorderDrag(commit, immediate) {
       if (!rDrag) return;
       const ds = rDrag;
-      rDrag = null;
-      if (ds.rafId) cancelAnimationFrame(ds.rafId);
+      if (ds.rafId) { cancelAnimationFrame(ds.rafId); ds.rafId = 0; }
       window.removeEventListener("pointermove", ds.onMove);
       window.removeEventListener("pointerup", ds.onUp);
       window.removeEventListener("pointercancel", ds.onCancel);
       window.removeEventListener("touchmove", ds.onTouchBlock);
-      document.body.classList.remove("reorder-dragging");
       try {
         if (ds.handle && ds.handle.hasPointerCapture && ds.handle.hasPointerCapture(ds.pointerId)) {
           ds.handle.releasePointerCapture(ds.pointerId);
         }
       } catch (_e) {}
-      if (ds.handle) ds.handle.classList.remove("is-active-rhandle");
-      ds.ghost.remove();
-      ds.srcRow.classList.remove("is-rdrag-src");
-      if (ds.listEl) {
-        ds.listEl.querySelectorAll(".reorder-item").forEach((r) => {
-          r.style.transition = "";
-          r.style.transform = "";
-        });
-        if (commit) {
-          const domKeys = Array.from(ds.listEl.querySelectorAll(".reorder-item"))
-            .map((r) => r.getAttribute("data-rkey"))
-            .filter(Boolean);
-          if (domKeys.length === state.reorderDraftKeys.length) {
-            state.reorderDraftKeys = domKeys;
+
+      const finalize = (doCommit) => {
+        if (ds.dropTimer) { clearTimeout(ds.dropTimer); ds.dropTimer = null; }
+        if (rDrag === ds) rDrag = null;
+        document.body.classList.remove("reorder-dragging");
+        if (ds.handle) ds.handle.classList.remove("is-active-rhandle");
+        if (ds.ghost && ds.ghost.parentNode) ds.ghost.remove();
+        if (ds.dropSlot && ds.dropSlot.parentNode) ds.dropSlot.remove();
+        setReorderHeadStatus("", false);
+
+        if (ds.listEl) {
+          const allRows = ds.metrics.map((m) => m.el);
+          allRows.forEach((r) => {
+            r.style.transition = "none";
+            r.style.transform = "";
+          });
+          ds.srcRow.classList.remove("is-rdrag-src");
+
+          if (doCommit && ds.toIdx !== ds.fromIdx) {
+            const orderedEls = allRows.filter((r) => r !== ds.srcRow);
+            orderedEls.splice(ds.toIdx, 0, ds.srcRow);
+            const frag = document.createDocumentFragment();
+            orderedEls.forEach((r) => frag.appendChild(r));
+            ds.listEl.appendChild(frag);
           }
-        } else if (Array.isArray(ds.origKeys)) {
-          state.reorderDraftKeys = ds.origKeys.slice();
-          renderReorderModal();
+
+          // Re-enable transitions on next frame after DOM commit
+          requestAnimationFrame(() => {
+            allRows.forEach((r) => { r.style.transition = ""; });
+          });
+
+          const domRows = Array.from(ds.listEl.querySelectorAll(".reorder-item"));
+          domRows.forEach((r, idx) => {
+            const lbl = r.querySelector(".reorder-wp-lbl");
+            if (lbl) lbl.textContent = `中途點 ${idx + 1}`;
+          });
+
+          if (doCommit) {
+            const domKeys = domRows.map((r) => r.getAttribute("data-rkey")).filter(Boolean);
+            if (domKeys.length === state.reorderDraftKeys.length) {
+              state.reorderDraftKeys = domKeys;
+            }
+            if (ds.toIdx !== ds.fromIdx) {
+              ds.srcRow.classList.remove("is-just-moved");
+              void ds.srcRow.offsetWidth;
+              ds.srcRow.classList.add("is-just-moved");
+              setTimeout(() => { ds.srcRow.classList.remove("is-just-moved"); }, 1200);
+            }
+          } else if (Array.isArray(ds.origKeys)) {
+            state.reorderDraftKeys = ds.origKeys.slice();
+            renderReorderModal();
+          }
         }
+      };
+
+      if (!commit || immediate || ds.dropping) {
+        finalize(commit);
+        return;
       }
+
+      // YouTube Music smooth drop landing glide into exact destination slot
+      ds.dropping = true;
+      const destClientY = ds.listEl.getBoundingClientRect().top + ds.slotTop;
+      ds.ghost.classList.add("is-dropping");
+      ds.ghost.style.transform = `translate3d(${ds.left}px, ${destClientY}px, 0) scale(1)`;
+      ds.dropTimer = setTimeout(() => finalize(true), 195);
     }
 
     function openReorderModal() {
@@ -19847,7 +20257,7 @@
     }
 
     function closeReorderModal() {
-      stopReorderDrag(false);
+      stopReorderDrag(false, true);
       resetReorderSheetMotion();
       state.reorderModalOpen = false;
       state.reorderDraftKeys = [];
@@ -19856,7 +20266,7 @@
     }
 
     function saveReorderModal() {
-      stopReorderDrag(true);
+      stopReorderDrag(true, true);
       if (!state.baseModel) { closeReorderModal(); return; }
       const doneKeys = state.orderedKeys.filter((k) => state.doneSet.has(k));
       const activeSet = new Set(state.reorderDraftKeys);
@@ -19881,6 +20291,7 @@
         return;
       }
       resetReorderSheetMotion();
+      setReorderHeadStatus("", false);
       el.reorderOverlay.classList.remove("hidden");
 
       const base = state.baseModel;
@@ -19904,7 +20315,7 @@
         const locTitle = stop.geo.label || zoneTxt || `#${seqNum}`;
         const addrDisp = stop.addrZh ? `${stop.addr}（${stop.addrZh}）` : stop.addr;
 
-        return `<div class="reorder-item" data-rkey="${htmlEsc(stop.key)}">` +
+        return `<div class="reorder-item" data-rkey="${htmlEsc(stop.key)}" data-rloc="${htmlEsc(locTitle)}">` +
           `<div class="reorder-left">` +
             `<div class="reorder-loc">${htmlEsc(locTitle)}</div>` +
             `<div class="reorder-slot"><span>${htmlEsc(slotDisp)}</span>${apptVal ? `<span class="reorder-appt-tag">🕒 ${htmlEsc(apptVal)}</span>` : ""}</div>` +
@@ -19928,44 +20339,6 @@
       const listEl = el.reorderBody.querySelector("#reorderList");
       if (!listEl) return;
 
-      const updateReorderSeqLabels = () => {
-        const rows = listEl.querySelectorAll(".reorder-item");
-        rows.forEach((r, idx) => {
-          const lbl = r.querySelector(".reorder-wp-lbl");
-          if (lbl) lbl.textContent = `中途點 ${idx + 1}`;
-        });
-      };
-
-      const flipSwapRow = (srcRow, targetRow, insertBefore) => {
-        const prevRects = new Map();
-        const allRows = Array.from(listEl.querySelectorAll(".reorder-item"));
-        for (const r of allRows) {
-          if (r === srcRow) continue;
-          prevRects.set(r, r.getBoundingClientRect().top);
-        }
-        if (insertBefore) listEl.insertBefore(srcRow, targetRow);
-        else listEl.insertBefore(srcRow, targetRow.nextSibling);
-
-        for (const r of allRows) {
-          if (r === srcRow) continue;
-          const oldTop = prevRects.get(r);
-          const newTop = r.getBoundingClientRect().top;
-          const dy = oldTop - newTop;
-          if (Math.abs(dy) < 0.5) continue;
-          r.style.transition = "none";
-          r.style.transform = `translate3d(0, ${dy}px, 0)`;
-          r.getBoundingClientRect();
-          r.style.transition = "transform 0.17s cubic-bezier(0.22, 1, 0.36, 1)";
-          r.style.transform = "translate3d(0, 0, 0)";
-        }
-        updateReorderSeqLabels();
-        if (rDrag && rDrag.ghost) {
-          const idxNow = Array.from(listEl.querySelectorAll(".reorder-item")).indexOf(srcRow);
-          const gLbl = rDrag.ghost.querySelector(".reorder-wp-lbl");
-          if (gLbl && idxNow >= 0) gLbl.textContent = `中途點 ${idxNow + 1}`;
-        }
-      };
-
       listEl.querySelectorAll("[data-rhandle]").forEach((handle) => {
         handle.addEventListener("pointerdown", (e) => {
           if (rDrag) return;
@@ -19976,77 +20349,170 @@
           const srcRow = handle.closest(".reorder-item");
           if (!fromKey || !srcRow) return;
 
+          // Single read pass: snapshot all row metrics ONCE (zero reflow during drag!)
+          const domRows = Array.from(listEl.querySelectorAll(".reorder-item"));
+          const listTop0 = listEl.getBoundingClientRect().top;
+          const metrics = domRows.map((rowEl) => {
+            const r = rowEl.getBoundingClientRect();
+            return { el: rowEl, key: rowEl.getAttribute("data-rkey"), top: r.top - listTop0, height: r.height };
+          });
+          const fromIdx = metrics.findIndex((m) => m.el === srcRow);
+          if (fromIdx < 0) return;
+
+          const srcMetric = metrics[fromIdx];
           const rect = srcRow.getBoundingClientRect();
+          const dragH = srcMetric.height;
+          const locTitle = srcRow.getAttribute("data-rloc") || `#${fromIdx + 1}`;
+
+          // Build elevated YouTube Music floating card
           const ghost = srcRow.cloneNode(true);
+          ghost.classList.remove("is-just-moved");
           ghost.classList.add("reorder-ghost");
           ghost.style.width = rect.width + "px";
+          ghost.style.height = dragH + "px";
           ghost.style.transform = `translate3d(${rect.left}px, ${rect.top}px, 0) scale(1.025)`;
+          const gMeta = ghost.querySelector(".reorder-meta-col");
+          const moveBadge = document.createElement("div");
+          moveBadge.className = "reorder-move-badge";
+          moveBadge.textContent = `#${fromIdx + 1}`;
+          if (gMeta) gMeta.prepend(moveBadge);
           document.body.appendChild(ghost);
+
+          // Build glowing destination drop-slot well inside listEl
+          const dropSlot = document.createElement("div");
+          dropSlot.className = "reorder-drop-slot";
+          dropSlot.style.height = Math.max(44, dragH - 8) + "px";
+          dropSlot.style.transform = `translate3d(0, ${srcMetric.top + 4}px, 0)`;
+          dropSlot.innerHTML = `<span class="reorder-drop-pill">原位 · 第 ${fromIdx + 1} 單</span>`;
+          listEl.appendChild(dropSlot);
 
           document.body.classList.add("reorder-dragging");
           srcRow.classList.add("is-rdrag-src");
           handle.classList.add("is-active-rhandle");
           try { if (handle.setPointerCapture) handle.setPointerCapture(e.pointerId); } catch (_e) {}
           try { if (navigator.vibrate) navigator.vibrate(10); } catch (_e) {}
+          setReorderHeadStatus(`#${fromIdx + 1} · ${locTitle}`, false);
+
+          const computeSlotTop = (toIdx) => {
+            if (toIdx === fromIdx) return metrics[fromIdx].top;
+            if (toIdx < fromIdx) return metrics[toIdx].top;
+            return metrics[toIdx].top + metrics[toIdx].height - dragH;
+          };
+
+          const getVisualShift = (i, toIdx) => {
+            if (i === fromIdx) return 0;
+            if (toIdx > fromIdx && i > fromIdx && i <= toIdx) return -dragH;
+            if (toIdx < fromIdx && i >= toIdx && i < fromIdx) return dragH;
+            return 0;
+          };
+
+          const applyVisualOrder = (toIdx) => {
+            if (!rDrag) return;
+            rDrag.toIdx = toIdx;
+            const slotTop = computeSlotTop(toIdx);
+            rDrag.slotTop = slotTop;
+            const moved = toIdx !== fromIdx;
+
+            // GPU-only transform on displaced rows + live numbering
+            for (let i = 0; i < metrics.length; i++) {
+              if (i === fromIdx) continue;
+              const shift = getVisualShift(i, toIdx);
+              metrics[i].el.style.transform = shift ? `translate3d(0, ${shift}px, 0)` : "translate3d(0, 0, 0)";
+              let liveRank = i + 1;
+              if (toIdx > fromIdx && i > fromIdx && i <= toIdx) liveRank = i;
+              else if (toIdx < fromIdx && i >= toIdx && i < fromIdx) liveRank = i + 2;
+              const lbl = metrics[i].el.querySelector(".reorder-wp-lbl");
+              if (lbl) lbl.textContent = `中途點 ${liveRank}`;
+            }
+
+            // Update drop-slot well position & clear destination text
+            dropSlot.style.transform = `translate3d(0, ${slotTop + 4}px, 0)`;
+            dropSlot.classList.toggle("is-moved", moved);
+            const pill = dropSlot.querySelector(".reorder-drop-pill");
+            if (pill) {
+              pill.textContent = moved
+                ? `📍 放手移至第 ${toIdx + 1} 單（原 #${fromIdx + 1}）`
+                : `原位 · 第 ${fromIdx + 1} 單`;
+            }
+
+            // Update floating card badge & label
+            moveBadge.classList.toggle("is-moved", moved);
+            moveBadge.textContent = moved ? `#${fromIdx + 1} → #${toIdx + 1}` : `#${fromIdx + 1}`;
+            const gLbl = ghost.querySelector(".reorder-wp-lbl");
+            if (gLbl) gLbl.textContent = `中途點 ${toIdx + 1}`;
+
+            // Update top header pill so destination is visible even under thumb
+            setReorderHeadStatus(
+              moved ? `#${fromIdx + 1} → #${toIdx + 1} · ${locTitle}` : `#${fromIdx + 1} · ${locTitle}`,
+              moved
+            );
+          };
 
           const updateTargetAtY = (clientY) => {
-            if (!rDrag) return;
-            const rows = Array.from(listEl.querySelectorAll(".reorder-item"));
-            if (rows.length <= 1) return;
-            const srcIdx = rows.indexOf(rDrag.srcRow);
-            const ghostCenterY = clientY - rDrag.offsetY + rDrag.height / 2;
+            if (!rDrag || rDrag.dropping) return;
+            const listTopNow = listEl.getBoundingClientRect().top;
+            const ghostCenterListY = (clientY - rDrag.offsetY + dragH * 0.5) - listTopNow;
+            let cur = rDrag.toIdx;
+            let changed = false;
 
-            let moved = false;
-            if (srcIdx > 0) {
-              const prevRow = rows[srcIdx - 1];
-              const pr = prevRow.getBoundingClientRect();
-              if (ghostCenterY < pr.top + pr.height * 0.55) {
-                flipSwapRow(rDrag.srcRow, prevRow, true);
-                moved = true;
+            // Pure arithmetic check against neighbors' current visual midpoints (handles fast flicks!)
+            while (cur > 0) {
+              const prevMetricIdx = cur <= fromIdx ? cur - 1 : cur;
+              const prevM = metrics[prevMetricIdx];
+              const prevVisualTop = prevM.top + getVisualShift(prevMetricIdx, cur);
+              if (ghostCenterListY < prevVisualTop + prevM.height * 0.52) {
+                cur--;
+                changed = true;
+              } else {
+                break;
               }
             }
-            if (!moved && srcIdx < rows.length - 1) {
-              const nextRow = rows[srcIdx + 1];
-              const nr = nextRow.getBoundingClientRect();
-              if (ghostCenterY > nr.top + nr.height * 0.45) {
-                flipSwapRow(rDrag.srcRow, nextRow, false);
-                moved = true;
+            if (!changed) {
+              while (cur < metrics.length - 1) {
+                const nextMetricIdx = cur >= fromIdx ? cur + 1 : cur;
+                const nextM = metrics[nextMetricIdx];
+                const nextVisualTop = nextM.top + getVisualShift(nextMetricIdx, cur);
+                if (ghostCenterListY > nextVisualTop + nextM.height * 0.48) {
+                  cur++;
+                  changed = true;
+                } else {
+                  break;
+                }
               }
             }
-            if (moved) {
+
+            if (changed) {
+              applyVisualOrder(cur);
               try { if (navigator.vibrate) navigator.vibrate(6); } catch (_e) {}
-              // Handle fast flicks across multiple rows in one frame
-              if (!rDrag.recurseGuard) {
-                rDrag.recurseGuard = true;
-                updateTargetAtY(clientY);
-                rDrag.recurseGuard = false;
-              }
             }
           };
 
           const positionGhost = (clientY) => {
-            if (!rDrag) return;
+            if (!rDrag || rDrag.dropping) return;
             const bRect = el.reorderBody.getBoundingClientRect();
-            const minTop = bRect.top - 10;
-            const maxTop = bRect.bottom - rDrag.height + 10;
+            const minTop = bRect.top - 12;
+            const maxTop = bRect.bottom - dragH + 12;
             const rawTop = clientY - rDrag.offsetY;
             const clampedTop = Math.max(minTop, Math.min(maxTop, rawTop));
             rDrag.ghost.style.transform = `translate3d(${rDrag.left}px, ${clampedTop}px, 0) scale(1.025)`;
           };
 
-          const autoScrollStep = () => {
-            if (!rDrag) return;
+          let lastFrameTs = performance.now();
+          const autoScrollStep = (now) => {
+            if (!rDrag || rDrag.dropping) return;
+            const dt = Math.min(32, Math.max(4, now - lastFrameTs)) / 16.67;
+            lastFrameTs = now;
             const bRect = el.reorderBody.getBoundingClientRect();
-            const edge = 84;
+            const edge = 92;
             let delta = 0;
             if (rDrag.lastY < bRect.top + edge) {
               const t = Math.min(1, (bRect.top + edge - rDrag.lastY) / edge);
-              delta = -Math.ceil(t * t * 18 + 2);
+              delta = -(t * t * 16 + 2) * dt;
             } else if (rDrag.lastY > bRect.bottom - edge) {
               const t = Math.min(1, (rDrag.lastY - (bRect.bottom - edge)) / edge);
-              delta = Math.ceil(t * t * 18 + 2);
+              delta = (t * t * 16 + 2) * dt;
             }
-            if (delta !== 0) {
+            if (Math.abs(delta) >= 0.5) {
               const prevScroll = el.reorderBody.scrollTop;
               el.reorderBody.scrollTop += delta;
               if (el.reorderBody.scrollTop !== prevScroll) {
@@ -20057,7 +20523,7 @@
           };
 
           const onMove = (ev) => {
-            if (!rDrag || ev.pointerId !== rDrag.pointerId) return;
+            if (!rDrag || ev.pointerId !== rDrag.pointerId || rDrag.dropping) return;
             ev.preventDefault();
             rDrag.lastY = ev.clientY;
             positionGhost(ev.clientY);
@@ -20065,11 +20531,11 @@
           };
           const onUp = (ev) => {
             if (!rDrag || ev.pointerId !== rDrag.pointerId) return;
-            stopReorderDrag(true);
+            stopReorderDrag(true, false);
           };
           const onCancel = (ev) => {
             if (!rDrag || ev.pointerId !== rDrag.pointerId) return;
-            stopReorderDrag(true);
+            stopReorderDrag(true, true);
           };
           const onTouchBlock = (ev) => {
             if (rDrag) ev.preventDefault();
@@ -20082,12 +20548,18 @@
             fromKey,
             srcRow,
             ghost,
+            dropSlot,
+            metrics,
+            fromIdx,
+            toIdx: fromIdx,
+            slotTop: srcMetric.top,
             left: rect.left,
-            height: rect.height,
+            height: dragH,
             offsetY: e.clientY - rect.top,
             lastY: e.clientY,
             origKeys: state.reorderDraftKeys.slice(),
-            recurseGuard: false,
+            dropping: false,
+            dropTimer: null,
             onMove,
             onUp,
             onCancel,
@@ -20741,8 +21213,8 @@
       }, { passive: false });
     })();
 
-    // ===================== v13.11 Automatic Background Update & One-Tap Refresh =====================
-    const APP_VERSION = "v13.11";
+    // ===================== v13.12 Automatic Background Update & One-Tap Refresh =====================
+    const APP_VERSION = "v13.12";
     (() => {
       try {
         const u = new URL(location.href);
