@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v13.15)</title>
+  <title>領航者 (v13.16)</title>
   <script>
     (function () {
       try {
@@ -6888,7 +6888,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v13.15，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v13.15 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v13.16，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v13.16 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -9224,7 +9224,7 @@
 
     function buildRouteLegs(orderedStops) {
       const provider = getNavProvider();
-      const mapTag = provider === "amap" ? "[高德] " : "";
+      const mapTag = provider === "amap" ? "[高德] " : "[Google] ";
       const mapName = provider === "amap" ? "高德地圖" : "Google Maps";
       const pts = orderedStops.map((s) => ({
         name: s.geo.query || s.geo.label || "",
@@ -10301,7 +10301,8 @@
         sTop.cells.get(1).type = "str"; sTop.cells.get(1).val = slotCellVal;
         sTop.cells.get(2).type = "str"; sTop.cells.get(2).val = stop.phone;
         sTop.cells.get(3).type = "str"; sTop.cells.get(3).val = stop.addrFull;
-        sTop.cells.get(4).type = "str"; sTop.cells.get(4).val = stop.mapUrl ? "地圖" : "—";
+        const exportMapUrl = buildPinUrl(stop.geo) || stop.mapUrl;
+        sTop.cells.get(4).type = "str"; sTop.cells.get(4).val = exportMapUrl ? "地圖" : "—";
         sTop.cells.get(5).type = "str"; sTop.cells.get(5).val = stop.dispText;
         if (stopEndR > stopStartR) {
           for (let c = 0; c <= 5; c++) merges.push(`${colIdxToLetter(c)}${stopStartR}:${colIdxToLetter(c)}${stopEndR}`);
@@ -10310,7 +10311,7 @@
           const phoneRef = stopEndR > stopStartR ? `C${stopStartR}:C${stopEndR}` : `C${stopStartR}`;
           const mapRef = stopEndR > stopStartR ? `E${stopStartR}:E${stopEndR}` : `E${stopStartR}`;
           if (stop.telUrl) addLink(phoneRef, stop.telUrl);
-          if (stop.mapUrl) addLink(mapRef, stop.mapUrl);
+          if (exportMapUrl) addLink(mapRef, exportMapUrl);
         }
 
         let stopH = 0; for (let rr = stopStartR; rr <= stopEndR; rr++) stopH += stopRowObjs.get(rr).ht;
@@ -13642,7 +13643,7 @@
 
       // ===== Action Buttons & Icons (kind: button) =====
       phone:       { id: "phone",       kind: "button", name: "客人電話",       desc: "一鍵致電客人（打完自動變灰）", defaultEmoji: "📞", zones: ["card", "focus"] },
-      map:         { id: "map",         kind: "button", name: "地圖定位",       desc: "開啟 Google Maps 屋苑精準定位", defaultEmoji: "🗺️", isMapImg: true, zones: ["card", "focus"] },
+      map:         { id: "map",         kind: "button", name: "地圖定位",       desc: "按所選導航開啟（Google Maps／高德地圖）", defaultEmoji: "🗺️", isMapImg: true, zones: ["card", "focus"] },
       ikea:        { id: "ikea",        kind: "button", name: "IKEA 速查工具",  desc: "開啟 IKEA 師傅常用資料速查", defaultEmoji: "🧸", zones: ["card", "focus", "route"] },
       call702:     { id: "call702",     kind: "button", name: "聯絡 702",       desc: "一鍵直撥 31250702", defaultEmoji: "📞", zones: ["card", "focus", "route"] },
       report:      { id: "report",      kind: "button", name: "車隊匯報",       desc: "揀選貨品件數進入匯報表單", defaultEmoji: "🚨", zones: ["card", "focus"] },
@@ -14249,10 +14250,11 @@
         return `<button type="button" class="m-pill-btn call-empty" data-edit-phone="${htmlEsc(stop.key)}"${disAttr}>${phIcon} 補填客人電話</button>${altBtns}${extraHtml}`;
       }
       if (toolId === "map") {
-        if (!stop.mapUrl) return "";
+        const pinHref = buildPinUrl(stop.geo) || stop.mapUrl;
+        if (!pinHref) return "";
         const spec = getToolIconSpec("map");
         const isEmo = spec.type === "emoji";
-        return `<a class="pin-btn${isEmo ? " is-custom-emoji" : ""}" href="${htmlEsc(stop.mapUrl)}" aria-label="${htmlEsc(stop.geo.label)}"${disAttr}>${renderToolIconHtml("map", { fullTile: !isEmo })}</a>`;
+        return `<a class="pin-btn${isEmo ? " is-custom-emoji" : ""}" href="${htmlEsc(pinHref)}" aria-label="${htmlEsc(stop.geo.label)}"${disAttr}>${renderToolIconHtml("map", { fullTile: !isEmo })}</a>`;
       }
       if (toolId === "ikea") {
         const spec = getToolIconSpec("ikea");
@@ -17053,7 +17055,7 @@
       const lines = [
         `【#${stop.seqNo}｜${stop.slotZh}】${stop.slot}${apptStr ? `｜約客：${apptStr}` : ""}｜電話：${phoneStr}`,
         `地址：${stop.addr}${stop.addrZh ? `（${stop.addrZh}）` : ""}${stop.stair > 0 ? `（樓梯×${stop.stair}）` : ""}`,
-        `定位：${stop.geo.label} (${stop.mapUrl})`,
+        `定位：${stop.geo.label} (${buildPinUrl(stop.geo) || stop.mapUrl})`,
         `棄置/拆卸：${stop.dispText.replace("\n", " ")}｜吊櫃(WM)：${stop.hasWM ? "是" : "否"}｜裝燈(LA)：${stop.hasLA ? "是" : "否"}｜鑽窿(PHD)：${stop.hasPHD ? "是" : "否"}｜總 FreeCap：${stop.asmTimeSum}`,
       ];
       for (const ord of stop.orders) {
@@ -17750,7 +17752,7 @@
       el.gpsNavFirstBtn.href = buildGpsToTargetDirUrl(state.gpsCoords, gpsTarget);
       el.gpsNavFirstBtn.textContent = curNavProvider === "amap"
         ? (gpsTarget.isDest ? "🧭 高德導航返清河邨" : "🧭 高德導航去 #1")
-        : (gpsTarget.isDest ? "🧭 導航返清河邨" : "🧭 導航去 #1");
+        : (gpsTarget.isDest ? "🧭 Google 導航返清河邨" : "🧭 Google 導航去 #1");
       el.gpsNavFirstBtn.classList.remove("hidden");
 
       if (state.gpsCoords) {
@@ -17923,8 +17925,9 @@
         const phoneHtml = stop.telUrl
           ? `${renderPhoneBtnHtml(stop, { digits: stop.phone, label: stop.phone, variant: "tbl", isDone, isAlt: false })}${altHtml}`
           : `${htmlEsc(stop.phone || "—")}${altHtml}`;
-        const mapHtml = stop.mapUrl
-          ? `<a class="pin-btn pin-btn-tbl" href="${htmlEsc(stop.mapUrl)}" aria-label="${htmlEsc(stop.geo.label)}"${disAttr}>${MAP_ICON_HTML}</a>` +
+        const tblMapUrl = buildPinUrl(stop.geo) || stop.mapUrl;
+        const mapHtml = tblMapUrl
+          ? `<a class="pin-btn pin-btn-tbl" href="${htmlEsc(tblMapUrl)}" aria-label="${htmlEsc(stop.geo.label)}"${disAttr}>${MAP_ICON_HTML}</a>` +
             `<div class="map-query-hint">${htmlEsc(stop.geo.label)}</div>`
           : "—";
 
@@ -21506,8 +21509,8 @@
       }, { passive: false });
     })();
 
-    // ===================== v13.15 Automatic Background Update & One-Tap Refresh =====================
-    const APP_VERSION = "v13.15";
+    // ===================== v13.16 Automatic Background Update & One-Tap Refresh =====================
+    const APP_VERSION = "v13.16";
     (() => {
       try {
         const u = new URL(location.href);
