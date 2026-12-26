@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v13.16)</title>
+  <title>領航者 (v14.00)</title>
   <script>
     (function () {
       try {
@@ -6875,6 +6875,353 @@
       color: #38bdf8;
       box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
     }
+
+    /* =====================================================================
+       v14.00 · 2026 Flagship UI System (Liquid Glass Light × Obsidian Pro Dark)
+       Preserves 100% of existing features, IDs, drag engines & layout editor
+    ===================================================================== */
+    :root {
+      --v26-bg: radial-gradient(circle at 12% 6%, rgba(56, 189, 248, 0.18), transparent 42%),
+                radial-gradient(circle at 88% 14%, rgba(129, 140, 248, 0.16), transparent 44%),
+                radial-gradient(circle at 50% 92%, rgba(16, 185, 129, 0.11), transparent 48%),
+                #eef2f8;
+      --v26-surface: rgba(255, 255, 255, 0.78);
+      --v26-surface-solid: #ffffff;
+      --v26-sub: rgba(15, 23, 42, 0.045);
+      --v26-border: rgba(255, 255, 255, 0.88);
+      --v26-hairline: rgba(15, 23, 42, 0.08);
+      --v26-shadow: 0 10px 30px rgba(15, 23, 42, 0.065), 0 1px 2px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      --v26-accent: #007aff;
+      --v26-accent-grad: linear-gradient(135deg, #007aff 0%, #2563eb 100%);
+    }
+    html[data-theme="dark"] {
+      --v26-bg: radial-gradient(ellipse at 18% 0%, rgba(37, 99, 235, 0.22), transparent 48%),
+                radial-gradient(ellipse at 85% 22%, rgba(16, 185, 129, 0.11), transparent 44%),
+                #070a10;
+      --v26-surface: rgba(17, 22, 34, 0.86);
+      --v26-surface-solid: #111622;
+      --v26-sub: rgba(255, 255, 255, 0.055);
+      --v26-border: rgba(255, 255, 255, 0.095);
+      --v26-hairline: rgba(255, 255, 255, 0.08);
+      --v26-shadow: 0 16px 38px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      --v26-accent: #38bdf8;
+      --v26-accent-grad: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+    }
+
+    body {
+      background: var(--v26-bg) !important;
+      background-attachment: fixed !important;
+    }
+
+    /* 2026 Liquid Glass Topbar */
+    .topbar {
+      background: rgba(244, 247, 252, 0.72) !important;
+      -webkit-backdrop-filter: saturate(190%) blur(26px) !important;
+      backdrop-filter: saturate(190%) blur(26px) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.65) !important;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04) !important;
+    }
+    html[data-theme="dark"] .topbar {
+      background: rgba(7, 10, 16, 0.78) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45) !important;
+    }
+    .brand h1 {
+      font-size: 20px !important;
+      font-weight: 850 !important;
+      letter-spacing: -0.03em !important;
+    }
+    .brand-ver {
+      background: rgba(0, 122, 255, 0.11) !important;
+      color: #007aff !important;
+      border: 0.5px solid rgba(0, 122, 255, 0.22) !important;
+      border-radius: 999px !important;
+      font-weight: 800 !important;
+      padding: 3px 9px !important;
+    }
+    html[data-theme="dark"] .brand-ver {
+      background: rgba(56, 189, 248, 0.15) !important;
+      color: #7dd3fc !important;
+      border-color: rgba(56, 189, 248, 0.28) !important;
+    }
+    .theme-toggle-btn, .holiday-entry-btn {
+      border-radius: 999px !important;
+      background: var(--v26-surface) !important;
+      border: 1px solid var(--v26-border) !important;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.06) !important;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    html[data-theme="dark"] .theme-toggle-btn,
+    html[data-theme="dark"] .holiday-entry-btn {
+      background: rgba(255, 255, 255, 0.07) !important;
+      border-color: rgba(255, 255, 255, 0.12) !important;
+      color: #f8fafc !important;
+    }
+
+    /* Main Panels: Seamless 2026 Glass Architecture */
+    .panel {
+      background: var(--v26-surface) !important;
+      -webkit-backdrop-filter: saturate(170%) blur(22px);
+      backdrop-filter: saturate(170%) blur(22px);
+      border: 1px solid var(--v26-border) !important;
+      border-radius: 26px !important;
+      box-shadow: var(--v26-shadow) !important;
+    }
+    html[data-theme="dark"] .panel {
+      background: var(--v26-surface) !important;
+      border: 1px solid var(--v26-border) !important;
+    }
+    .drop-zone {
+      border-radius: 22px !important;
+      border: 1.5px dashed rgba(0, 122, 255, 0.32) !important;
+      background: rgba(0, 122, 255, 0.035) !important;
+    }
+    html[data-theme="dark"] .drop-zone {
+      border-color: rgba(56, 189, 248, 0.32) !important;
+      background: rgba(56, 189, 248, 0.05) !important;
+    }
+
+    /* 2026 Bento KPI Tiles */
+    .summary-bar {
+      border-bottom: 1px solid var(--v26-hairline) !important;
+      padding-bottom: 14px !important;
+      margin-bottom: 14px !important;
+    }
+    .kpi {
+      border-radius: 18px !important;
+      padding: 11px 13px !important;
+      background: var(--v26-surface-solid) !important;
+      border: 1px solid var(--v26-hairline) !important;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04) !important;
+    }
+    .kpi-label {
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.02em !important;
+      opacity: 0.72;
+    }
+    .kpi-val {
+      font-size: 19px !important;
+      font-weight: 850 !important;
+      letter-spacing: -0.03em !important;
+      margin-top: 3px !important;
+    }
+    html[data-theme="dark"] .kpi {
+      background: rgba(255, 255, 255, 0.045) !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+      box-shadow: none !important;
+    }
+
+    /* 2026 Flighty-Style Route Mission Hero */
+    .route-box {
+      border-radius: 24px !important;
+      padding: 15px !important;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.92) 0%, rgba(239, 246, 255, 0.85) 100%) !important;
+      border: 1px solid rgba(0, 122, 255, 0.18) !important;
+      box-shadow: 0 10px 28px rgba(0, 122, 255, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+    }
+    html[data-theme="dark"] .route-box {
+      background: linear-gradient(155deg, #131c2e 0%, #0d1424 100%) !important;
+      border: 1px solid rgba(56, 189, 248, 0.22) !important;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+    }
+    .route-title {
+      font-size: 16px !important;
+      font-weight: 850 !important;
+      letter-spacing: -0.02em !important;
+    }
+    .route-badge {
+      background: var(--v26-accent-grad) !important;
+      color: #ffffff !important;
+      border: none !important;
+      box-shadow: 0 3px 10px rgba(0, 122, 255, 0.28) !important;
+    }
+    .gps-first-box, .custom-leg-box {
+      border-radius: 16px !important;
+      border: 1px solid var(--v26-hairline) !important;
+      background: rgba(255, 255, 255, 0.72) !important;
+    }
+    html[data-theme="dark"] .gps-first-box,
+    html[data-theme="dark"] .custom-leg-box {
+      background: rgba(255, 255, 255, 0.045) !important;
+      border-color: rgba(255, 255, 255, 0.09) !important;
+    }
+    .route-chain {
+      gap: 6px !important;
+      padding: 8px 10px !important;
+      border-radius: 16px !important;
+      background: var(--v26-sub) !important;
+      border: 1px solid var(--v26-hairline) !important;
+    }
+    .rc-node {
+      border-radius: 10px !important;
+      padding: 5px 10px !important;
+      font-weight: 800 !important;
+      font-size: 12px !important;
+    }
+    .rc-node.anchor {
+      background: var(--v26-accent-grad) !important;
+      color: #ffffff !important;
+      border: none !important;
+    }
+    .rc-node.rc-jump-btn {
+      background: var(--v26-surface-solid) !important;
+      border: 1px solid var(--v26-hairline) !important;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05) !important;
+    }
+    html[data-theme="dark"] .rc-node.rc-jump-btn {
+      background: rgba(255, 255, 255, 0.08) !important;
+      border-color: rgba(255, 255, 255, 0.12) !important;
+      color: #f1f5f9 !important;
+    }
+    .route-link-btn {
+      border-radius: 15px !important;
+      background: var(--v26-accent-grad) !important;
+      border: none !important;
+      box-shadow: 0 8px 20px rgba(0, 122, 255, 0.28) !important;
+      padding: 10px 15px !important;
+      font-weight: 800 !important;
+      letter-spacing: -0.01em !important;
+    }
+    .route-link-btn:active { transform: scale(0.97); }
+    .btn-nav-first {
+      border-radius: 12px !important;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+      border: none !important;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28) !important;
+    }
+
+    /* 2026 Editorial Stop Cards — Clean Surface + Crisp Time-Slot Accent Bar */
+    .mobile-cards { gap: 15px !important; }
+    .m-card {
+      position: relative;
+      border-radius: 24px !important;
+      border: 1px solid var(--v26-border) !important;
+      border-left: 5px solid var(--card-accent, var(--v26-accent)) !important;
+      background: var(--v26-surface-solid) !important;
+      box-shadow: var(--v26-shadow) !important;
+      overflow: hidden;
+    }
+    html[data-theme="dark"] .m-card {
+      background: #111622 !important;
+      border: 1px solid rgba(255, 255, 255, 0.09) !important;
+      border-left: 5px solid var(--card-accent, #38bdf8) !important;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+    }
+    /* Replace loud old-school full-bleed pastel header with refined 2026 frosted tint */
+    .m-card:not(.is-done-card) .m-card-head {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.025) 0%, rgba(15, 23, 42, 0.005) 100%) !important;
+      border-bottom: 1px solid var(--v26-hairline) !important;
+      padding: 13px 14px !important;
+    }
+    html[data-theme="dark"] .m-card:not(.is-done-card) .m-card-head {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0.01) 100%) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.075) !important;
+    }
+    .m-stop-title {
+      font-size: 18px !important;
+      font-weight: 850 !important;
+      letter-spacing: -0.025em !important;
+      gap: 7px !important;
+      color: #0f172a !important;
+    }
+    html[data-theme="dark"] .m-stop-title { color: #f8fafc !important; }
+    .m-stop-title > span:first-child {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 8px;
+      border-radius: 9px;
+      background: rgba(0, 122, 255, 0.11);
+      color: #007aff;
+      font-size: 13.5px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+    html[data-theme="dark"] .m-stop-title > span:first-child {
+      background: rgba(56, 189, 248, 0.16);
+      color: #38bdf8;
+    }
+    .m-sub-line {
+      font-size: 12.5px !important;
+      font-weight: 600 !important;
+      color: #5b667a !important;
+      margin-top: 4px !important;
+    }
+    html[data-theme="dark"] .m-sub-line { color: #94a3b8 !important; }
+    .m-card-body { padding: 13px 14px 15px !important; }
+    .m-addr {
+      font-size: 15px !important;
+      font-weight: 700 !important;
+      line-height: 1.45 !important;
+      letter-spacing: -0.01em !important;
+    }
+    /* Modern Rounded Item Rows */
+    .m-order {
+      border-top: 1px solid var(--v26-hairline) !important;
+      padding-top: 11px !important;
+      margin-top: 10px !important;
+    }
+    .m-item {
+      border-top: none !important;
+      background: var(--v26-sub) !important;
+      border-radius: 13px !important;
+      padding: 9px 11px !important;
+      margin-bottom: 6px !important;
+    }
+    .m-item:last-child { margin-bottom: 0 !important; }
+    .m-item-no {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.02em !important;
+    }
+
+    /* Sleek 2026 Action Pills & Handles */
+    .drag-handle {
+      border-radius: 11px !important;
+      background: var(--v26-sub) !important;
+      border: 1px solid var(--v26-hairline) !important;
+      color: #475569 !important;
+    }
+    html[data-theme="dark"] .drag-handle {
+      background: rgba(255, 255, 255, 0.07) !important;
+      border-color: rgba(255, 255, 255, 0.11) !important;
+      color: #cbd5e1 !important;
+    }
+    .done-check {
+      border-radius: 12px !important;
+      font-weight: 800 !important;
+    }
+    .pin-btn {
+      border-radius: 13px !important;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12) !important;
+    }
+    .m-pill-btn, .m-card-tool-btn, .btn {
+      border-radius: 13px !important;
+      font-weight: 750 !important;
+    }
+
+    /* 2026 Frosted Sheet Modals */
+    .modal-sheet {
+      border-radius: 28px 28px 0 0 !important;
+    }
+    html[data-theme="dark"] .modal-sheet {
+      background: #0a0e17 !important;
+    }
+    html[data-theme="dark"] .modal-head,
+    html[data-theme="dark"] .modal-foot {
+      background: rgba(15, 20, 32, 0.88) !important;
+      border-color: rgba(255, 255, 255, 0.09) !important;
+    }
+    html[data-theme="dark"] .focus-card-info,
+    html[data-theme="dark"] .focus-order-box,
+    html[data-theme="dark"] .stock-group,
+    html[data-theme="dark"] .h-truck-card,
+    html[data-theme="dark"] .h-cal-box {
+      background: #111622 !important;
+      border-color: rgba(255, 255, 255, 0.09) !important;
+    }
   </style>
 </head>
 <body>
@@ -6888,7 +7235,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v13.16，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v13.16 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v14.00，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v14.00 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -21509,8 +21856,8 @@
       }, { passive: false });
     })();
 
-    // ===================== v13.16 Automatic Background Update & One-Tap Refresh =====================
-    const APP_VERSION = "v13.16";
+    // ===================== v14.00 Automatic Background Update & One-Tap Refresh =====================
+    const APP_VERSION = "v14.00";
     (() => {
       try {
         const u = new URL(location.href);
