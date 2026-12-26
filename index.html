@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v14.00)</title>
+  <title>領航者 (v14.01)</title>
   <script>
     (function () {
       try {
@@ -7222,6 +7222,252 @@
       background: #111622 !important;
       border-color: rgba(255, 255, 255, 0.09) !important;
     }
+
+    /* =====================================================================
+       v14.01 · True 2026 First-Screen Architecture
+       1) Single-row topbar  2) Collapsible Setup Pill  3) Compact Bento KPIs
+       4) Live SVG Route Arc  5) iOS 26 Liquid Glass Floating Bottom Dock
+    ===================================================================== */
+    .topbar-inner {
+      flex-wrap: nowrap !important;
+      gap: 8px !important;
+      padding-top: 8px !important;
+      padding-bottom: 8px !important;
+    }
+    .brand { min-width: 0; flex-shrink: 1; }
+    .brand h1 { white-space: nowrap !important; font-size: 18.5px !important; }
+    .badges-row { flex-wrap: nowrap !important; gap: 6px !important; flex-shrink: 0; }
+    .holiday-entry-btn {
+      padding: 6px 10px !important;
+      font-size: 12px !important;
+      white-space: nowrap !important;
+      max-width: 54vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Collapsible Setup Pill (replaces 340px upload+truck admin stack once loaded) */
+    .compact-setup-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px 8px 14px;
+      margin-bottom: 10px;
+      border-radius: 999px;
+      background: var(--v26-surface);
+      -webkit-backdrop-filter: saturate(180%) blur(22px);
+      backdrop-filter: saturate(180%) blur(22px);
+      border: 1px solid var(--v26-border);
+      box-shadow: var(--v26-shadow);
+    }
+    .csb-info {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .csb-truck {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--v26-accent-grad);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+    }
+    .csb-file {
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0.72;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .csb-actions { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .csb-btn {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--v26-hairline);
+      background: var(--v26-sub);
+      color: inherit;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+    .csb-btn:active { transform: scale(0.94); }
+    body.setup-collapsed #uploadPanel,
+    body.setup-collapsed #truckPanel {
+      display: none !important;
+    }
+
+    /* Compact 2026 Bento KPI Strip (reclaims ~220px above the fold) */
+    .summary-bar {
+      padding-bottom: 10px !important;
+      margin-bottom: 10px !important;
+    }
+    #kpiStrip .layout-row { gap: 6px !important; }
+    #kpiStrip .kpi {
+      padding: 7px 9px !important;
+      border-radius: 14px !important;
+      min-height: 0 !important;
+    }
+    #kpiStrip .kpi-label { font-size: 10px !important; line-height: 1.2 !important; }
+    #kpiStrip .kpi-val { font-size: 15.5px !important; margin-top: 2px !important; line-height: 1.15 !important; }
+    #kpiStrip .kpi.is-zero-svc {
+      opacity: 0.48;
+      padding: 5px 8px !important;
+    }
+    #kpiStrip .kpi.is-zero-svc .kpi-val { font-size: 12.5px !important; }
+
+    /* 2026 Flighty Live Route Arc inside #routeBox */
+    .route-live-arc {
+      margin: 10px 0 10px;
+      padding: 12px 13px 10px;
+      border-radius: 18px;
+      background: linear-gradient(150deg, #0f172a 0%, #172554 62%, #0c4a6e 100%);
+      color: #ffffff;
+      border: 1px solid rgba(125, 211, 252, 0.24);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .rla-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+    .rla-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #7dd3fc;
+    }
+    .rla-live i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.25);
+    }
+    .rla-next {
+      color: #e0f2fe;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 58%;
+    }
+    .rla-svg { width: 100%; height: 42px; display: block; overflow: visible; }
+    .rla-ends {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: -6px;
+    }
+    .rla-ep { font-size: 15px; font-weight: 900; letter-spacing: -0.02em; }
+    .rla-eta {
+      font-size: 16.5px;
+      font-weight: 900;
+      color: #38bdf8;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+    .rla-sub { font-size: 10.5px; color: rgba(226, 232, 240, 0.72); font-weight: 700; text-align: center; }
+
+    /* True iOS 26 Liquid Glass Floating Bottom Dock */
+    .floating-glass-dock {
+      position: fixed;
+      left: 50%;
+      bottom: calc(10px + var(--safe-bottom));
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 440px;
+      height: 60px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      -webkit-backdrop-filter: saturate(200%) blur(28px);
+      backdrop-filter: saturate(200%) blur(28px);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 12px 34px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      z-index: 420;
+      transition: transform 0.22s ease, opacity 0.2s ease;
+    }
+    html[data-theme="dark"] .floating-glass-dock {
+      background: rgba(18, 24, 38, 0.80);
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .fgd-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 800;
+      height: 46px;
+      border-radius: 999px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.12s, background 0.16s, color 0.16s;
+    }
+    html[data-theme="dark"] .fgd-btn { color: #94a3b8; }
+    .fgd-btn:active { transform: scale(0.92); }
+    .fgd-btn.active {
+      background: rgba(0, 122, 255, 0.12);
+      color: #007aff;
+    }
+    html[data-theme="dark"] .fgd-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: #38bdf8;
+    }
+    .fgd-btn svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    body.modal-open .floating-glass-dock,
+    body.dragging-active .floating-glass-dock {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 24px);
+    }
+    body.has-glass-dock main.container {
+      padding-bottom: calc(96px + var(--safe-bottom)) !important;
+    }
+    body.has-glass-dock .quick-jump-dock {
+      bottom: calc(82px + var(--safe-bottom)) !important;
+    }
   </style>
 </head>
 <body>
@@ -7235,7 +7481,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v14.00，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v14.00 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v14.01，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v14.01 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -7263,8 +7509,20 @@
   </div>
 
   <main class="container">
+    <!-- v14.01 Compact Setup Pill (auto-shown when workbook & truck loaded; tap to expand full setup) -->
+    <div id="compactSetupBar" class="compact-setup-bar hidden">
+      <div class="csb-info">
+        <span id="csbTruckPill" class="csb-truck">GV-727</span>
+        <span id="csbFileLabel" class="csb-file">派車表</span>
+      </div>
+      <div class="csb-actions">
+        <button id="csbSyncBtn" type="button" class="csb-btn" title="同步 Google 雲端硬碟">☁️</button>
+        <button id="csbToggleBtn" type="button" class="csb-btn">換車／換表 ▾</button>
+      </div>
+    </div>
+
     <!-- Step 1: Upload -->
-    <section class="panel">
+    <section id="uploadPanel" class="panel">
       <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="選擇或拖入派車表 Excel">
         <input id="fileInput" type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" class="hidden" />
         <div id="dropEmpty">
@@ -7358,6 +7616,7 @@
           </div>
           <button id="routeLayoutShortcutBtn" type="button" class="btn btn-outline btn-sm" title="設定與自由調整排版" aria-label="設定與自由調整排版">⚙️ 設定／排版</button>
         </div>
+        <div id="routeLiveArc" class="route-live-arc hidden"></div>
         <div id="routeDynamicRows" class="layout-rows-wrap"></div>
         <div id="routeParkingBin" class="hidden">
           <div id="routeToolsBar" class="route-tools-bar"></div>
@@ -7441,6 +7700,30 @@
       </svg>
     </button>
   </div>
+
+  <!-- v14.01 iOS 26 Liquid Glass Floating Bottom Dock -->
+  <nav id="floatingGlassDock" class="floating-glass-dock hidden" aria-label="快捷功能底欄">
+    <button type="button" class="fgd-btn active" data-dock-act="top">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span>工作單</span>
+    </button>
+    <button type="button" class="fgd-btn" data-dock-act="stock">
+      <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      <span>點貨</span>
+    </button>
+    <button type="button" class="fgd-btn" data-dock-act="reorder">
+      <svg viewBox="0 0 24 24"><path d="M7 15l5 5 5-5M7 9l5-5 5 5"/></svg>
+      <span>調單</span>
+    </button>
+    <button type="button" class="fgd-btn" data-dock-act="ikea">
+      <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+      <span>IKEA</span>
+    </button>
+    <button type="button" class="fgd-btn" data-dock-act="settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>設定</span>
+    </button>
+  </nav>
 
   <!-- Single-Order Streamlined Focus View Modal -->
   <div id="focusOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="單張專注貨品列表">
@@ -18183,6 +18466,69 @@
       el.routeOmitNote.textContent = fullOmitNote;
       el.routeOmitNote.classList.toggle("hidden", !fullOmitNote);
 
+      // v14.01: Sync 2026 First-Screen Architecture (Compact Setup Pill + Live SVG Route Arc + Glass Dock)
+      try {
+        const csb = document.getElementById("compactSetupBar");
+        const csbTruck = document.getElementById("csbTruckPill");
+        const csbFile = document.getElementById("csbFileLabel");
+        const csbToggle = document.getElementById("csbToggleBtn");
+        if (csb) {
+          csb.classList.remove("hidden");
+          if (csbTruck) csbTruck.textContent = base.truck || "車號";
+          const shortFile = String(state.fileName || base.serviceDate || "派車表").replace(/\.xlsx?$/i, "");
+          if (csbFile) csbFile.textContent = `${shortFile} · 餘 ${activeStops.length}/${base.totalStops} 站`;
+          if (!window.__v14SetupExpanded) {
+            document.body.classList.add("setup-collapsed");
+            if (csbToggle) csbToggle.textContent = "換車／換表 ▾";
+          } else {
+            document.body.classList.remove("setup-collapsed");
+            if (csbToggle) csbToggle.textContent = "收起 ▴";
+          }
+        }
+        const dock = document.getElementById("floatingGlassDock");
+        if (dock) {
+          dock.classList.remove("hidden");
+          document.body.classList.add("has-glass-dock");
+        }
+        if (el.kpiStrip) {
+          el.kpiStrip.querySelectorAll(".kpi").forEach((kEl) => {
+            const vEl = kEl.querySelector(".kpi-val");
+            kEl.classList.toggle("is-zero-svc", Boolean(vEl && vEl.textContent.trim() === "無"));
+          });
+        }
+        const arcEl = document.getElementById("routeLiveArc");
+        if (arcEl) {
+          const totalS = Math.max(1, base.totalStops || orderedStops.length || 1);
+          const doneS = doneStops.length;
+          const pct = Math.max(0.06, Math.min(1, doneS / totalS));
+          const dotX = Math.round(14 + pct * 332);
+          const t = pct;
+          const dotY = Math.round((1 - t) * (1 - t) * 34 + 2 * (1 - t) * t * (-2) + t * t * 34);
+          const nextTxt = activeStops.length
+            ? `下一站：#${activeStops[0].seqNo} ${activeStops[0].geo.label}`
+            : "✅ 全部站點已完成";
+          arcEl.classList.remove("hidden");
+          arcEl.innerHTML =
+            `<div class="rla-top">` +
+              `<span class="rla-live"><i></i>進度 ${doneS}/${totalS} 站</span>` +
+              `<span class="rla-next">${htmlEsc(nextTxt)}</span>` +
+            `</div>` +
+            `<svg class="rla-svg" viewBox="0 0 360 42" fill="none">` +
+              `<defs><linearGradient id="rlaGrad" x1="0" y1="0" x2="360" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#38bdf8"/><stop offset="55%" stop-color="#34d399"/><stop offset="100%" stop-color="#818cf8"/></linearGradient></defs>` +
+              `<path d="M 14 34 Q 180 -2 346 34" stroke="rgba(255,255,255,0.18)" stroke-width="3" stroke-dasharray="5 6" stroke-linecap="round"/>` +
+              `<path d="M 14 34 Q ${Math.round(14 + (dotX - 14) * 0.55)} ${Math.max(4, dotY - 8)} ${dotX} ${dotY}" stroke="url(#rlaGrad)" stroke-width="3.6" stroke-linecap="round"/>` +
+              `<circle cx="14" cy="34" r="4.5" fill="#38bdf8"/>` +
+              `<circle cx="${dotX}" cy="${dotY}" r="6" fill="#38bdf8" stroke="#ffffff" stroke-width="2.2"/>` +
+              `<circle cx="346" cy="34" r="4.5" fill="#818cf8"/>` +
+            `</svg>` +
+            `<div class="rla-ends">` +
+              `<span class="rla-ep">ATL</span>` +
+              `<div><div class="rla-eta">${htmlEsc(formatDurationZh(curEta.totalMins))}</div><div class="rla-sub">尚餘 ${activeStops.length} 站 · 約 ${curEta.totalKm} km</div></div>` +
+              `<span class="rla-ep">清河邨</span>` +
+            `</div>`;
+        }
+      } catch (_e) {}
+
       // Slot Filters
       const slotStopCounts = new Map();
       const slotOrderCounts = new Map();
@@ -21856,8 +22202,51 @@
       }, { passive: false });
     })();
 
-    // ===================== v14.00 Automatic Background Update & One-Tap Refresh =====================
-    const APP_VERSION = "v14.00";
+    // ===================== v14.01 Compact Setup Pill & Floating Glass Dock Controls =====================
+    (() => {
+      window.__v14SetupExpanded = false;
+      const csbToggle = document.getElementById("csbToggleBtn");
+      const csbSync = document.getElementById("csbSyncBtn");
+      if (csbToggle) {
+        csbToggle.addEventListener("click", () => {
+          window.__v14SetupExpanded = !window.__v14SetupExpanded;
+          document.body.classList.toggle("setup-collapsed", !window.__v14SetupExpanded);
+          csbToggle.textContent = window.__v14SetupExpanded ? "收起 ▴" : "換車／換表 ▾";
+          if (window.__v14SetupExpanded) window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+      if (csbSync) {
+        csbSync.addEventListener("click", () => {
+          const btn = document.getElementById("driveSyncBtn");
+          if (btn) btn.click();
+        });
+      }
+      if (el.truckChips) {
+        el.truckChips.addEventListener("click", (e) => {
+          if (e.target && e.target.closest(".truck-chip")) {
+            window.__v14SetupExpanded = false;
+            document.body.classList.add("setup-collapsed");
+            if (csbToggle) csbToggle.textContent = "換車／換表 ▾";
+          }
+        });
+      }
+      const dock = document.getElementById("floatingGlassDock");
+      if (dock) {
+        dock.querySelectorAll("[data-dock-act]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const act = btn.getAttribute("data-dock-act");
+            if (act === "top") window.scrollTo({ top: 0, behavior: "smooth" });
+            else if (act === "stock" && typeof openStockModal === "function") openStockModal();
+            else if (act === "reorder" && typeof openReorderModal === "function") openReorderModal();
+            else if (act === "ikea" && typeof openIkeaToolModal === "function") openIkeaToolModal();
+            else if (act === "settings" && typeof openLayoutModal === "function") openLayoutModal("route");
+          });
+        });
+      }
+    })();
+
+    // ===================== v14.01 Automatic Background Update & One-Tap Refresh =====================
+    const APP_VERSION = "v14.01";
     (() => {
       try {
         const u = new URL(location.href);
