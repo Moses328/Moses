@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v14.02)</title>
+  <title>領航者 (v14.03)</title>
   <script>
     (function () {
       try {
@@ -7514,7 +7514,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v14.02，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v14.02 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v14.03，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v14.03 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -15430,7 +15430,6 @@
       if (toolId === "routeLinks") {
         return `<div class="route-links" style="margin:0;">` +
           `<span class="route-link-btn">🧭 完整路線（ATL → #1 → 清河邨）<span class="route-link-eta">⏱ 35 分鐘</span></span>` +
-          `<span class="btn btn-outline btn-sm">📍 圖釘備用</span>` +
         `</div>`;
       }
       // Card & Focus Data Blocks
@@ -18554,8 +18553,7 @@
         ? legs.map((lg, li) => {
             const isAppScheme = /^(iosamap|amapuri):\/\//i.test(lg.url || "");
             const tgtAttr = isAppScheme ? "" : ` target="_blank" rel="noopener noreferrer"`;
-            return `<a class="route-link-btn" href="${htmlEsc(lg.url)}"${tgtAttr}>🧭 ${htmlEsc(lg.label)}${li === 0 ? " " + etaBadgeHtml : ""}</a>` +
-              (lg.coordUrl ? `<a class="btn btn-outline btn-sm" href="${htmlEsc(lg.coordUrl)}" target="_blank" rel="noopener noreferrer" title="若個別偏僻村屋令地圖卡住，可改用純座標備用連結">📍 圖釘備用</a>` : "");
+            return `<a class="route-link-btn" href="${htmlEsc(lg.url)}"${tgtAttr}>🧭 ${htmlEsc(lg.label)}${li === 0 ? " " + etaBadgeHtml : ""}</a>`;
           }).join("")
         : `<span class="mini-prog unload full" style="font-size:13px;padding:6px 12px;">✅ 全部 ${base.totalStops} 站已完成，可以返清河邨收工！</span>`) + navSwitchHtml;
       el.routeLinks.querySelectorAll("[data-nav-provider]").forEach((btn) => {
@@ -22338,7 +22336,7 @@
     })();
 
     // ===================== v14.02 Automatic Background Update & One-Tap Refresh =====================
-    const APP_VERSION = "v14.02";
+    const APP_VERSION = "v14.03";
     (() => {
       try {
         const u = new URL(location.href);
