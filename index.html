@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v14.03)</title>
+  <title>領航者 (v14.04)</title>
   <script>
     (function () {
       try {
@@ -7514,7 +7514,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v14.03，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v14.03 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v14.04，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v14.04 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -13858,6 +13858,26 @@
       });
     }
 
+    function syncFocusUnloadTabsLive() {
+      if (!state.baseModel || !state.focusStopKey) return;
+      const stop = state.baseModel.stopMap && state.baseModel.stopMap.get(state.focusStopKey);
+      if (!stop || !Array.isArray(stop.items)) return;
+      const stTot = stop.items.reduce((acc, x) => acc + getItemTargetQty(x), 0);
+      const stUnloaded = stop.items.reduce((acc, x) => acc + getItemUnloadedQty(x), 0);
+      const stTodo = Math.max(0, stTot - stUnloaded);
+      const tabs = document.getElementById("focusUnloadFilterTabs");
+      if (tabs) {
+        const bAll = tabs.querySelector('[data-ffilter="ALL"]');
+        const bTodo = tabs.querySelector('[data-ffilter="TODO"]');
+        const bDone = tabs.querySelector('[data-ffilter="DONE"]');
+        if (bAll) bAll.textContent = `全部 (${stTot})`;
+        if (bTodo) bTodo.textContent = `未落貨 (${stTodo})`;
+        if (bDone) bDone.textContent = `已落貨 (${stUnloaded})`;
+      }
+      const allBtn = document.getElementById("focusUnloadAllBtn");
+      if (allBtn) allBtn.textContent = stUnloaded === stTot ? "取消全落" : "全部落齊";
+    }
+
     function bindFocusUnloadQtyInputs(container, isLockedFn) {
       container.querySelectorAll("[data-f-unld-qty]").forEach((inp) => {
         const stopProp = (e) => e.stopPropagation();
@@ -13883,6 +13903,7 @@
           if (raw === "") {
             setItemUnloadedQty(it, 0);
             saveUnloadedSet();
+            syncFocusUnloadTabsLive();
             if (wrap) wrap.classList.remove("is-full", "is-partial");
             if (btn) { btn.classList.remove("checked"); btn.innerHTML = "落貨"; }
             return;
@@ -13892,6 +13913,7 @@
           const wasDone = state.unloadedSet.has(ik);
           const isFull = setItemUnloadedQty(it, n);
           saveUnloadedSet();
+          syncFocusUnloadTabsLive();
           if (wrap) {
             wrap.classList.toggle("is-full", isFull);
             wrap.classList.toggle("is-partial", n > 0 && !isFull);
@@ -13946,6 +13968,7 @@
             if (next === cur) return false;
             const isFull = setItemUnloadedQty(it, next);
             saveUnloadedSet();
+            syncFocusUnloadTabsLive();
             if (inp) inp.value = String(next);
             if (wrap) {
               wrap.classList.toggle("is-full", isFull);
@@ -15460,7 +15483,7 @@
         return `<div style="width:100%;">${renderSimOrdersPreviewHtml(sampleStop, false)}</div>`;
       }
       if (toolId === "unloadFilterBar") {
-        const tot = sampleStop.items ? sampleStop.items.length : 2;
+        const tot = sampleStop.items ? sampleStop.items.reduce((acc, x) => acc + getItemTargetQty(x), 0) : 2;
         return `<div class="focus-unload-toolbar" style="margin:0;">` +
           `<div class="seg-group">` +
             `<span class="seg-btn active">全部 (${tot})</span>` +
@@ -20337,8 +20360,8 @@
       const stLoadable = getStopLoadableItems(stop);
       const stLoadTot = stLoadable.length;
       const stLoaded = stLoadable.filter((x) => state.loadedSet.has(x.itemKey)).length;
-      const stUnloaded = stop.items.filter((x) => state.unloadedSet.has(x.itemKey)).length;
-      const stTot = stop.items.length;
+      const stUnloaded = stop.items.reduce((acc, x) => acc + getItemUnloadedQty(x), 0);
+      const stTot = stop.items.reduce((acc, x) => acc + getItemTargetQty(x), 0);
 
       resetFocusSheetMotion();
       el.focusOverlay.classList.remove("hidden");
@@ -22336,7 +22359,7 @@
     })();
 
     // ===================== v14.02 Automatic Background Update & One-Tap Refresh =====================
-    const APP_VERSION = "v14.03";
+    const APP_VERSION = "v14.04";
     (() => {
       try {
         const u = new URL(location.href);
