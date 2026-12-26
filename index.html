@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v14.01)</title>
+  <title>領航者 (v14.02)</title>
   <script>
     (function () {
       try {
@@ -7468,6 +7468,39 @@
     body.has-glass-dock .quick-jump-dock {
       bottom: calc(82px + var(--safe-bottom)) !important;
     }
+
+    /* ========= v14.02: Qty Long-Press Scroll Lock + Sticky Focus Filter Bar ========= */
+    .qty-step-btn {
+      touch-action: none !important;
+    }
+    body.qty-hold-locking,
+    body.qty-hold-locking .modal-body,
+    body.qty-hold-locking #stockBody,
+    body.qty-hold-locking #focusBody {
+      overflow: hidden !important;
+      overscroll-behavior: none !important;
+      touch-action: none !important;
+    }
+    #focusBody .layout-row.is-sticky-filter-row {
+      position: sticky;
+      top: -10px;
+      z-index: 45;
+      padding: 6px 0 4px;
+      margin-left: -2px;
+      margin-right: -2px;
+    }
+    #focusBody .layout-row.is-sticky-filter-row .focus-unload-toolbar {
+      background: rgba(255, 255, 255, 0.88) !important;
+      -webkit-backdrop-filter: saturate(190%) blur(22px);
+      backdrop-filter: saturate(190%) blur(22px);
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
+      margin-bottom: 0 !important;
+    }
+    html[data-theme="dark"] #focusBody .layout-row.is-sticky-filter-row .focus-unload-toolbar {
+      background: rgba(17, 22, 34, 0.90) !important;
+      border-color: rgba(52, 211, 153, 0.36) !important;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.58);
+    }
   </style>
 </head>
 <body>
@@ -7481,7 +7514,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v14.01，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v14.01 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v14.02，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v14.02 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -8023,10 +8056,13 @@
       { keys: ["fanling", "fan ling", "粉嶺"], lat: 22.4926, lng: 114.1388 },
       { keys: ["tai po kau", "大埔滘"], lat: 22.4330, lng: 114.1850 },
       { keys: ["tai po", "taipo", "大埔"], lat: 22.4508, lng: 114.1642 },
+      { keys: ["w luxe", "shek mun", "石門", "on kwan", "安群街", "on ping", "安平街", "on sum", "安心街", "kings wing", "京瑞", "metropol"], lat: 22.3886, lng: 114.2089 },
+      { keys: ["city one", "沙田第一城", "第一城", "siu lek yuen", "小瀝源", "yuen chau kok", "圓洲角"], lat: 22.3865, lng: 114.2038 },
+      { keys: ["science park", "科學園", "hkstp", "ma liu shui", "馬料水"], lat: 22.4265, lng: 114.2108 },
       { keys: ["the arles", "星凱", "星凱·堤岸", "星凱堤岸"], lat: 22.3976, lng: 114.1955 },
       { keys: ["fo tan", "火炭"], lat: 22.3955, lng: 114.1980 },
       { keys: ["tai wai", "大圍"], lat: 22.3728, lng: 114.1782 },
-      { keys: ["sha tin", "shatin", "沙田"], lat: 22.3820, lng: 114.1880 },
+      { keys: ["sha tin", "shatin", "沙田", "new town plaza", "新城市"], lat: 22.3820, lng: 114.1880 },
       { keys: ["altissimo", "泓碧", "yiu sha", "耀沙路"], lat: 22.4335, lng: 114.2435 },
       { keys: ["wu kai sha", "烏溪沙", "lok wo sha", "落禾沙", "double cove", "迎海", "silversands"], lat: 22.4292, lng: 114.2438 },
       { keys: ["ma on shan", "馬鞍山", "whitehead", "白石", "cloudview", "st. barths", "雲海"], lat: 22.4246, lng: 114.2314 },
@@ -9613,22 +9649,75 @@
       return opt.map((s) => s.key);
     }
 
-    // Estimate realistic HK driving minutes & km for one leg between two lat/lng points
+    // Estimate realistic HK driving minutes & km for one leg between two lat/lng points (calibrated to Google Maps HK)
     function estimateLegMetrics(a, b) {
       const straightKm = haversineKm(a, b);
-      // HK road detour factor ~1.35 + base urban overhead
-      const roadKm = straightKm < 0.15 ? 0.2 : (straightKm * 1.35 + 0.35);
-      // Approximate HK speed profile: short intra-district ~24 km/h, medium ~36 km/h, highway ~52 km/h
-      const avgKmh = roadKm < 3 ? 24 : (roadKm < 10 ? 36 : 52);
-      let mins = (roadKm / avgKmh) * 60 + (straightKm < 0.15 ? 1 : 2);
-      // Cross-harbour tunnel / Lantau bridge extra time
-      if ((a.lat < 22.295) !== (b.lat < 22.295)) mins += 12;
-      if ((a.lng < 114.03 && a.lat < 22.32) !== (b.lng < 114.03 && b.lat < 22.32)) mins += 16;
+      if (straightKm < 0.08) return { km: 0.05, mins: 0.3 };
+      // Calibrated HK road detour factor ~1.22 + small turn overhead
+      const roadKm = straightKm < 0.2 ? 0.2 : (straightKm * 1.22 + 0.25);
+      // Realistic HK speed profile: short intra-district ~28 km/h, arterial ~42 km/h, highway (Tolo/Tsing Sha/Fanling) ~62 km/h
+      const avgKmh = roadKm < 2.5 ? 28 : (roadKm < 8 ? 42 : 62);
+      let mins = (roadKm / avgKmh) * 60 + (straightKm < 0.2 ? 0.5 : 1.0);
+      // Cross-harbour tunnel / Lantau link extra time
+      if ((a.lat < 22.295) !== (b.lat < 22.295)) mins += 7;
+      if ((a.lng < 114.03 && a.lat < 22.32) !== (b.lng < 114.03 && b.lat < 22.32)) mins += 8;
       return { km: roadKm, mins };
     }
 
-    // Total full-route driving duration & distance following exact Google Maps order (ATL -> stops -> Ching Ho)
+    // Cached real road-network ETA via OSRM public driving router (upgrades offline estimate automatically when online)
+    const osrmEtaCache = new Map();
+    let osrmEtaReqSeq = 0;
+
+    function buildRouteCoordSignature(stops) {
+      const pts = [ROUTE_ORIGIN].concat((stops || []).map((s) => s.geo), [ROUTE_DEST])
+        .filter((p) => p && Number.isFinite(p.lat) && Number.isFinite(p.lng));
+      return pts.map((p) => `${Number(p.lng).toFixed(4)},${Number(p.lat).toFixed(4)}`).join(";");
+    }
+
+    function applyLiveEtaToDom(totalMins, totalKm, activeCount) {
+      const durTxt = formatDurationZh(totalMins);
+      const kmTxt = (Math.round(totalKm * 10) / 10).toFixed(1);
+      document.querySelectorAll(".route-link-eta").forEach((n) => { n.textContent = `⏱ ${durTxt}`; });
+      const arcEta = document.querySelector("#routeLiveArc .rla-eta");
+      if (arcEta) arcEta.textContent = durTxt;
+      const arcSub = document.querySelector("#routeLiveArc .rla-sub");
+      if (arcSub && typeof activeCount === "number") arcSub.textContent = `尚餘 ${activeCount} 站 · 約 ${kmTxt} km`;
+    }
+
+    function refreshLiveOsrmRouteEta(stops, activeCount) {
+      const sig = buildRouteCoordSignature(stops);
+      if (!sig || sig.indexOf(";") < 0) return;
+      if (osrmEtaCache.has(sig)) {
+        const hit = osrmEtaCache.get(sig);
+        if (hit && hit.totalMins > 0) applyLiveEtaToDom(hit.totalMins, hit.totalKm, activeCount);
+        return;
+      }
+      const seq = ++osrmEtaReqSeq;
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null;
+      fetch(`https://router.project-osrm.org/route/v1/driving/${sig}?overview=false`, {
+        signal: ctrl ? ctrl.signal : undefined,
+        credentials: "omit",
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (timer) clearTimeout(timer);
+          if (seq !== osrmEtaReqSeq) return;
+          const rt = data && Array.isArray(data.routes) && data.routes[0];
+          if (!rt || !Number.isFinite(rt.duration) || !Number.isFinite(rt.distance)) return;
+          // Slight HK urban traffic buffer (~1.08x OSRM free-flow) to align closely with Google Maps
+          const totalMins = Math.max(1, Math.round((rt.duration / 60) * 1.08));
+          const totalKm = Math.round((rt.distance / 1000) * 10) / 10;
+          osrmEtaCache.set(sig, { totalMins, totalKm });
+          applyLiveEtaToDom(totalMins, totalKm, activeCount);
+        })
+        .catch(() => { if (timer) clearTimeout(timer); });
+    }
+
+    // Total full-route driving duration & distance following exact order (ATL -> stops -> Ching Ho)
     function estimateFullRouteMetrics(stops) {
+      const sig = buildRouteCoordSignature(stops);
+      if (sig && osrmEtaCache.has(sig)) return osrmEtaCache.get(sig);
       if (!stops || !stops.length) {
         const direct = estimateLegMetrics(ROUTE_ORIGIN, ROUTE_DEST);
         return { totalMins: Math.round(direct.mins), totalKm: r2(direct.km) };
@@ -13641,6 +13730,14 @@
         window.addEventListener("mouseup", onGlobalEnd, true);
       }
 
+      // v14.02: Lock page scroll completely while holding +/- button until physical release
+      window.addEventListener("touchmove", (e) => {
+        if (qtyHoldGuard.active && e.cancelable) e.preventDefault();
+      }, { capture: true, passive: false });
+      window.addEventListener("pointermove", (e) => {
+        if (qtyHoldGuard.active && e.cancelable) e.preventDefault();
+      }, { capture: true, passive: false });
+
       document.addEventListener("click", (e) => {
         if (qtyHoldGuard.active || Date.now() < qtyHoldGuard.suppressClickUntil) {
           if (e.cancelable) e.preventDefault();
@@ -13678,6 +13775,7 @@
           qtyHoldGuard.pointerId = null;
           qtyHoldGuard.stopFn = null;
         }
+        document.body.classList.remove("qty-hold-locking");
         qtyHoldGuard.suppressClickUntil = Date.now() + 450;
         btn.classList.remove("is-holding");
         if (changed) {
@@ -13716,6 +13814,7 @@
         qtyHoldGuard.pointerId = pointerId !== undefined ? pointerId : null;
         qtyHoldGuard.stopFn = stopHold;
         qtyHoldGuard.suppressClickUntil = Date.now() + 450;
+        document.body.classList.add("qty-hold-locking");
         btn.classList.add("is-holding");
 
         const firstOk = stepFn();
@@ -15000,7 +15099,8 @@
           return renderSingleCardBtnHtml(stop, id, { isDone, inFocus: true });
         }).filter(Boolean).join("");
         const isSoloBlk = row.length === 1 && LAYOUT_TOOLS[row[0]] && LAYOUT_TOOLS[row[0]].kind === "block";
-        return inner ? `<div class="layout-row${isSoloBlk ? " is-solo-block" : ""}">${inner}</div>` : "";
+        const isStickyFilter = row.includes("unloadFilterBar");
+        return inner ? `<div class="layout-row${isSoloBlk ? " is-solo-block" : ""}${isStickyFilter ? " is-sticky-filter-row" : ""}">${inner}</div>` : "";
       }).filter(Boolean).join("") + `</div>`;
     }
 
@@ -18526,6 +18626,7 @@
               `<div><div class="rla-eta">${htmlEsc(formatDurationZh(curEta.totalMins))}</div><div class="rla-sub">尚餘 ${activeStops.length} 站 · 約 ${curEta.totalKm} km</div></div>` +
               `<span class="rla-ep">清河邨</span>` +
             `</div>`;
+          refreshLiveOsrmRouteEta(etaStops, activeStops.length);
         }
       } catch (_e) {}
 
@@ -22221,15 +22322,6 @@
           if (btn) btn.click();
         });
       }
-      if (el.truckChips) {
-        el.truckChips.addEventListener("click", (e) => {
-          if (e.target && e.target.closest(".truck-chip")) {
-            window.__v14SetupExpanded = false;
-            document.body.classList.add("setup-collapsed");
-            if (csbToggle) csbToggle.textContent = "換車／換表 ▾";
-          }
-        });
-      }
       const dock = document.getElementById("floatingGlassDock");
       if (dock) {
         dock.querySelectorAll("[data-dock-act]").forEach((btn) => {
@@ -22245,8 +22337,8 @@
       }
     })();
 
-    // ===================== v14.01 Automatic Background Update & One-Tap Refresh =====================
-    const APP_VERSION = "v14.01";
+    // ===================== v14.02 Automatic Background Update & One-Tap Refresh =====================
+    const APP_VERSION = "v14.02";
     (() => {
       try {
         const u = new URL(location.href);
