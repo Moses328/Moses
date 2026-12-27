@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v14.07)</title>
+  <title>領航者 (v14.08)</title>
   <script>
     (function () {
       try {
@@ -7543,7 +7543,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v14.07，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v14.07 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v14.08，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v14.08 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -10663,9 +10663,16 @@
           for (const x of oItems) {
             const xSvc = `${x.svcInd || ""} ${x.orderType || ""}`.toUpperCase();
             const xHasASA = /\bASA\b/.test(xSvc) || ordHasASA;
-            const xHasDelSvc = /\b(?:ASD|D)\b/.test(xSvc) || (ordHasDelSvc && (Number(x.delQty) || 0) > 0);
+            const xHasDelToken = /\b(?:ASD|D)\b/.test(xSvc);
+            const xHasDelSvc = xHasDelToken || (ordHasDelSvc && (Number(x.delQty) || 0) > 0);
+            const xIsDisp = /\bDISP\b/.test(xSvc) && !xHasDelToken;
+            const xIsReturn = /\bR\b/.test(xSvc) && !xHasDelToken;
             if (isSrOrder) {
               x.noLoadReason = "SR";
+            } else if (xIsDisp) {
+              x.noLoadReason = "DISP";
+            } else if (xIsReturn) {
+              x.noLoadReason = "R";
             } else if (xHasASA && (!xHasDelSvc || (Number(x.delQty) || 0) <= 0)) {
               x.noLoadReason = "ASA";
             } else {
@@ -14028,11 +14035,14 @@
 
     function getStopExemptLabel(stop) {
       if (!stop || !Array.isArray(stop.items) || !stop.items.length) return "免點貨";
-      const hasSR = stop.items.some((x) => x.noLoadReason === "SR");
-      const hasASA = stop.items.some((x) => x.noLoadReason === "ASA");
-      if (hasSR && !hasASA) return "SR收貨免點";
-      if (hasASA && !hasSR) return "ASA客屋免點";
-      if (hasSR && hasASA) return "SR/ASA免點";
+      const reasons = Array.from(new Set(stop.items.map((x) => x.noLoadReason).filter(Boolean)));
+      if (reasons.length === 1) {
+        if (reasons[0] === "SR") return "SR收貨免點";
+        if (reasons[0] === "ASA") return "ASA客屋免點";
+        if (reasons[0] === "DISP") return "DISP棄置免點";
+        if (reasons[0] === "R") return "R收貨免點";
+      }
+      if (reasons.length > 1) return `${reasons.join("/")}免點`;
       return "免點貨";
     }
 
@@ -14171,10 +14181,15 @@
 
     function renderLoadControlHtml(it, { btnAttr, inputAttr, large = false, isDone = false }) {
       if (!itemNeedsLoad(it)) {
-        const isSr = it && it.noLoadReason === "SR";
-        const cls = `no-load-badge ${isSr ? "sr" : "asa"}${large ? " lg" : ""}`;
-        const txt = isSr ? "SR收貨・免點" : "ASA客屋・免點";
-        const tip = isSr ? "SR 開頭為收貨單，無需於倉庫點貨" : "ASA 單貨品已在客人家中，無需點貨";
+        const reason = (it && it.noLoadReason) || "";
+        const isAsa = reason === "ASA";
+        const cls = `no-load-badge ${isAsa ? "asa" : "sr"}${large ? " lg" : ""}`;
+        const txt = reason === "SR" ? "SR收貨・免點"
+          : (reason === "DISP" ? "DISP棄置・免點"
+          : (reason === "R" ? "R收貨・免點" : "ASA客屋・免點"));
+        const tip = reason === "SR" ? "SR 開頭為收貨單，無需於倉庫點貨"
+          : (reason === "DISP" ? "DISP 棄置項目無需於倉庫點貨"
+          : (reason === "R" ? "R 退貨／收貨項目無需於倉庫點貨" : "ASA 單貨品已在客人家中，無需點貨"));
         return `<span class="${cls}" title="${htmlEsc(tip)}">${txt}</span>`;
       }
       const target = getItemTargetQty(it);
@@ -20685,7 +20700,7 @@
       resetStockSheetMotion();
       el.stockOverlay.classList.remove("hidden");
       const { display: stockDisplay } = getDisplayStops(state.baseModel, state.orderedKeys, state.doneSet);
-      let loadedCnt = 0, totalCnt = 0, skippedSrCnt = 0, skippedAsaCnt = 0;
+      let loadedCnt = 0, totalCnt = 0, skippedSrCnt = 0, skippedAsaCnt = 0, skippedDispCnt = 0, skippedRCnt = 0;
       for (const s of stockDisplay) {
         for (const it of s.items) {
           if (itemNeedsLoad(it)) {
@@ -20695,6 +20710,10 @@
             skippedSrCnt++;
           } else if (it.noLoadReason === "ASA") {
             skippedAsaCnt++;
+          } else if (it.noLoadReason === "DISP") {
+            skippedDispCnt++;
+          } else if (it.noLoadReason === "R") {
+            skippedRCnt++;
           }
         }
       }
@@ -20713,6 +20732,8 @@
       const skipNotes = [];
       if (skippedSrCnt > 0) skipNotes.push(`SR 收貨 ${skippedSrCnt} 項`);
       if (skippedAsaCnt > 0) skipNotes.push(`ASA 客屋存貨 ${skippedAsaCnt} 項`);
+      if (skippedDispCnt > 0) skipNotes.push(`DISP 棄置 ${skippedDispCnt} 項`);
+      if (skippedRCnt > 0) skipNotes.push(`R 收貨 ${skippedRCnt} 項`);
       const exemptBannerHtml = skipNotes.length
         ? `<div class="stock-exempt-note">ℹ️ 已自動略過免點項目：${htmlEsc(skipNotes.join("、"))}（無需於倉庫點貨）</div>`
         : "";
@@ -22528,7 +22549,7 @@
     })();
 
     // ===================== v14.02 Automatic Background Update & One-Tap Refresh =====================
-    const APP_VERSION = "v14.07";
+    const APP_VERSION = "v14.08";
     (() => {
       try {
         const u = new URL(location.href);
