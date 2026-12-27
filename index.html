@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v14.11)</title>
+  <title>領航者 (v14.12)</title>
   <script>
     (function () {
       try {
@@ -7591,7 +7591,11 @@
     .sundries-sheet {
       max-width: 720px;
       max-height: 92vh;
+      touch-action: pan-y;
     }
+    .sundries-sheet.is-swiping { will-change: transform; transition: none !important; }
+    .sundries-sheet.is-returning { will-change: transform; transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+    .sundries-sheet.is-closing { will-change: transform; transition: transform 0.18s ease-out; }
     .sundries-summary-bar {
       display: flex;
       flex-wrap: wrap;
@@ -7802,7 +7806,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v14.11，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v14.11 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v14.12，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v14.12 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -23236,15 +23240,30 @@
         updateDockSundriesBadge();
       }
 
+      let sundriesSwipeCloseTimer = null;
+      function resetSundriesSheetMotion() {
+        if (sundriesSwipeCloseTimer) { clearTimeout(sundriesSwipeCloseTimer); sundriesSwipeCloseTimer = null; }
+        const ov = document.getElementById("sundriesOverlay");
+        if (!ov) return;
+        const sheet = ov.querySelector(".sundries-sheet");
+        if (sheet) {
+          sheet.classList.remove("is-swiping", "is-returning", "is-closing");
+          sheet.style.transform = "";
+        }
+        ov.style.background = "";
+      }
+
       function openSundriesModal() {
         const ov = document.getElementById("sundriesOverlay");
         if (!ov) return;
+        resetSundriesSheetMotion();
         state.sundriesModalOpen = true;
         ov.classList.remove("hidden");
         syncModalBodyLock();
         renderSundriesModal();
       }
       function closeSundriesModal() {
+        resetSundriesSheetMotion();
         const ov = document.getElementById("sundriesOverlay");
         state.sundriesModalOpen = false;
         if (ov) ov.classList.add("hidden");
@@ -23257,7 +23276,16 @@
       const sClose = document.getElementById("sundriesCloseBtn");
       const sCopy = document.getElementById("sundriesCopyBtn");
       if (sClose) sClose.addEventListener("click", closeSundriesModal);
-      if (sOv) sOv.addEventListener("click", (e) => { if (e.target === sOv) closeSundriesModal(); });
+      if (sOv) {
+        sOv.addEventListener("click", (e) => { if (e.target === sOv) closeSundriesModal(); });
+        attachLeftToRightSwipe({
+          overlay: sOv,
+          sheet: sOv.querySelector(".sundries-sheet"),
+          isOpenFn: () => Boolean(state.sundriesModalOpen),
+          onClose: closeSundriesModal,
+          setTimer: (t) => { sundriesSwipeCloseTimer = t; },
+        });
+      }
       if (sCopy) {
         sCopy.addEventListener("click", () => {
           const list = getDailySundriesList();
@@ -23292,7 +23320,7 @@
     })();
 
     // ===================== v14.02 Automatic Background Update & One-Tap Refresh =====================
-    const APP_VERSION = "v14.11";
+    const APP_VERSION = "v14.12";
     (() => {
       try {
         const u = new URL(location.href);
