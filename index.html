@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v14.08)</title>
+  <title>領航者 (v14.09)</title>
   <script>
     (function () {
       try {
@@ -4287,11 +4287,26 @@
       border-color: #b91c1c;
       color: #ffffff;
     }
+    .h-cal-cell.has-store {
+      background: #2563eb;
+      border-color: #1d4ed8;
+      color: #ffffff;
+    }
+    .h-cal-cell.has-mixed {
+      background: linear-gradient(135deg, #dc2626 0%, #dc2626 49%, #2563eb 51%, #2563eb 100%);
+      border-color: #1d4ed8;
+      color: #ffffff;
+    }
     .h-cal-cell.is-today.has-holiday,
     .h-cal-cell.is-today.has-hl {
       background: #dc2626;
       border: 2px solid #2563eb;
       box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+    }
+    .h-cal-cell.is-today.has-store {
+      background: #2563eb;
+      border: 2px solid #0f2c4c;
+      box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.88);
     }
     .h-cal-cell.is-selected {
       box-shadow: 0 0 0 2px #0f2c4c;
@@ -4303,7 +4318,9 @@
       line-height: 1.1;
     }
     .h-cal-cell.has-holiday .h-cal-day,
-    .h-cal-cell.has-hl .h-cal-day {
+    .h-cal-cell.has-hl .h-cal-day,
+    .h-cal-cell.has-store .h-cal-day,
+    .h-cal-cell.has-mixed .h-cal-day {
       color: #ffffff;
     }
     .h-cal-tag {
@@ -4322,6 +4339,33 @@
     .h-cal-tag.is-hl {
       background: rgba(255, 255, 255, 0.94);
       color: #991b1b;
+    }
+    .h-cal-tag.is-store {
+      background: rgba(219, 234, 254, 0.95);
+      color: #1e3a8a;
+    }
+    .h-date-pill.is-store {
+      background: #dbeafe;
+      border-color: #60a5fa;
+      color: #1e3a8a;
+    }
+    .h-cal-legend {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #475569;
+      margin: -2px 0 6px;
+    }
+    .h-cal-legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-right: 4px;
+      vertical-align: -1px;
     }
     .h-empty-box {
       background: #ffffff;
@@ -6045,10 +6089,25 @@
       border-color: #ef4444;
       color: #ffffff;
     }
+    html[data-theme="dark"] .h-cal-cell.has-store {
+      background: #2563eb;
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+    html[data-theme="dark"] .h-cal-cell.has-mixed {
+      background: linear-gradient(135deg, #dc2626 0%, #dc2626 49%, #2563eb 51%, #2563eb 100%);
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
     html[data-theme="dark"] .h-cal-cell.is-today.has-holiday,
     html[data-theme="dark"] .h-cal-cell.is-today.has-hl {
       background: #dc2626;
       border: 2px solid #60a5fa;
+      box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.88);
+    }
+    html[data-theme="dark"] .h-cal-cell.is-today.has-store {
+      background: #2563eb;
+      border: 2px solid #93c5fd;
       box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.88);
     }
     html[data-theme="dark"] .h-cal-cell.is-selected {
@@ -6056,7 +6115,9 @@
     }
     html[data-theme="dark"] .h-cal-day { color: #f2f2f7; }
     html[data-theme="dark"] .h-cal-cell.has-holiday .h-cal-day,
-    html[data-theme="dark"] .h-cal-cell.has-hl .h-cal-day {
+    html[data-theme="dark"] .h-cal-cell.has-hl .h-cal-day,
+    html[data-theme="dark"] .h-cal-cell.has-store .h-cal-day,
+    html[data-theme="dark"] .h-cal-cell.has-mixed .h-cal-day {
       color: #ffffff;
     }
     html[data-theme="dark"] .h-cal-tag {
@@ -6066,6 +6127,18 @@
     html[data-theme="dark"] .h-cal-tag.is-hl {
       background: rgba(255, 255, 255, 0.94);
       color: #991b1b;
+    }
+    html[data-theme="dark"] .h-cal-tag.is-store {
+      background: rgba(219, 234, 254, 0.95);
+      color: #1e3a8a;
+    }
+    html[data-theme="dark"] .h-date-pill.is-store {
+      background: rgba(37, 99, 235, 0.28);
+      border-color: rgba(96, 165, 250, 0.72);
+      color: #bfdbfe;
+    }
+    html[data-theme="dark"] .h-cal-legend {
+      color: #98a2b3;
     }
     html[data-theme="dark"] .h-truck-chip {
       background: #2c2c2e;
@@ -7438,7 +7511,7 @@
       border: 1px solid rgba(255, 255, 255, 0.92);
       box-shadow: 0 12px 34px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95);
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       align-items: center;
       z-index: 420;
       transition: transform 0.22s ease, opacity 0.2s ease;
@@ -7449,6 +7522,7 @@
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
     .fgd-btn {
+      position: relative;
       border: none;
       background: transparent;
       color: #475569;
@@ -7465,6 +7539,27 @@
       cursor: pointer;
       touch-action: manipulation;
       transition: transform 0.12s, background 0.16s, color 0.16s;
+    }
+    .fgd-badge {
+      position: absolute;
+      top: 3px;
+      right: 6px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 900;
+      line-height: 16px;
+      text-align: center;
+      box-shadow: 0 1px 4px rgba(239, 68, 68, 0.45);
+      pointer-events: none;
+    }
+    .fgd-badge.is-all-marked {
+      background: #16a34a;
+      box-shadow: 0 1px 4px rgba(22, 163, 74, 0.45);
     }
     html[data-theme="dark"] .fgd-btn { color: #94a3b8; }
     .fgd-btn:active { transform: scale(0.92); }
@@ -7490,6 +7585,170 @@
       opacity: 0;
       pointer-events: none;
       transform: translate(-50%, 24px);
+    }
+
+    /* ========= v14.09 Daily Sundries (每日雜費) Modal ========= */
+    .sundries-sheet {
+      max-width: 720px;
+      max-height: 92vh;
+    }
+    .sundries-summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-bottom: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+    html[data-theme="dark"] .sundries-summary-bar {
+      background: #161c28;
+      border-bottom-color: #273244;
+    }
+    .sundry-filter-chip {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .sundry-filter-chip.active {
+      background: #0f2c4c;
+      border-color: #0f2c4c;
+      color: #ffffff;
+    }
+    html[data-theme="dark"] .sundry-filter-chip {
+      background: #1e293b;
+      border-color: #334155;
+      color: #cbd5e1;
+    }
+    html[data-theme="dark"] .sundry-filter-chip.active {
+      background: #0a84ff;
+      border-color: #0a84ff;
+      color: #ffffff;
+    }
+    .sundries-body {
+      padding: 12px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sundry-card {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: opacity 0.16s, border-color 0.16s;
+    }
+    .sundry-card.is-marked {
+      opacity: 0.62;
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+    html[data-theme="dark"] .sundry-card {
+      background: #1c2433;
+      border-color: #2d3a4f;
+    }
+    html[data-theme="dark"] .sundry-card.is-marked {
+      background: rgba(22, 101, 52, 0.22);
+      border-color: rgba(74, 222, 128, 0.45);
+    }
+    .sundry-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sundry-card-title {
+      font-size: 14.5px;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+    html[data-theme="dark"] .sundry-card-title { color: #f8fafc; }
+    .sundry-card-orders {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #1d4ed8;
+      margin-top: 2px;
+    }
+    html[data-theme="dark"] .sundry-card-orders { color: #60a5fa; }
+    .sundry-card-addr {
+      font-size: 12px;
+      color: #475569;
+      line-height: 1.38;
+    }
+    html[data-theme="dark"] .sundry-card-addr { color: #94a3b8; }
+    .sundry-tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .sundry-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 4px 9px;
+      border-radius: 8px;
+      line-height: 1.2;
+    }
+    .sundry-tag.t-disp  { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .sundry-tag.t-wm    { background: #f3e8ff; color: #7e22ce; border: 1px solid #d8b4fe; }
+    .sundry-tag.t-la    { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+    .sundry-tag.t-stair { background: #ffe4e6; color: #be123c; border: 1px solid #fda4af; }
+    .sundry-tag.t-fc    { background: #e0e7ff; color: #3730a3; border: 1px solid #a5b4fc; }
+    html[data-theme="dark"] .sundry-tag.t-disp  { background: rgba(220, 38, 38, 0.25); color: #fca5a5; border-color: rgba(248, 113, 113, 0.5); }
+    html[data-theme="dark"] .sundry-tag.t-wm    { background: rgba(147, 51, 234, 0.25); color: #d8b4fe; border-color: rgba(192, 132, 252, 0.5); }
+    html[data-theme="dark"] .sundry-tag.t-la    { background: rgba(217, 119, 6, 0.25); color: #fcd34d; border-color: rgba(251, 191, 36, 0.5); }
+    html[data-theme="dark"] .sundry-tag.t-stair { background: rgba(225, 29, 72, 0.25); color: #fda4af; border-color: rgba(251, 113, 133, 0.5); }
+    html[data-theme="dark"] .sundry-tag.t-fc    { background: rgba(79, 70, 229, 0.28); color: #c7d2fe; border-color: rgba(129, 140, 248, 0.5); }
+    .sundry-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed #e2e8f0;
+    }
+    html[data-theme="dark"] .sundry-card-foot { border-top-color: #2d3a4f; }
+    .sundry-mark-btn {
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 900;
+      padding: 6px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .sundry-mark-btn.is-marked {
+      background: #16a34a;
+      border-color: #15803d;
+      color: #ffffff;
+    }
+    html[data-theme="dark"] .sundry-mark-btn {
+      background: #111827;
+      border-color: #475569;
+      color: #e2e8f0;
+    }
+    html[data-theme="dark"] .sundry-mark-btn.is-marked {
+      background: #16a34a;
+      border-color: #22c55e;
+      color: #ffffff;
     }
     body.has-glass-dock main.container {
       padding-bottom: calc(96px + var(--safe-bottom)) !important;
@@ -7543,7 +7802,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v14.08，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v14.08 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v14.09，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v14.09 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -7777,6 +8036,11 @@
       <svg viewBox="0 0 24 24"><path d="M7 15l5 5 5-5M7 9l5-5 5 5"/></svg>
       <span>調單</span>
     </button>
+    <button type="button" class="fgd-btn" data-dock-act="sundries">
+      <svg viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
+      <span>雜費</span>
+      <span id="dockSundriesBadge" class="fgd-badge hidden">0</span>
+    </button>
     <button type="button" class="fgd-btn" data-dock-act="ikea">
       <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
       <span>IKEA</span>
@@ -7786,6 +8050,19 @@
       <span>設定</span>
     </button>
   </nav>
+
+  <!-- v14.09 Daily Sundries (每日雜費) Modal -->
+  <div id="sundriesOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="每日雜費清單">
+    <div class="modal-sheet sundries-sheet">
+      <div class="modal-head">
+        <button id="sundriesCloseBtn" type="button" class="btn btn-outline btn-sm">← 返回</button>
+        <div class="modal-head-title" id="sundriesModalTitle">💰 每日雜費</div>
+        <button id="sundriesCopyBtn" type="button" class="btn btn-primary btn-sm">📋 複製清單</button>
+      </div>
+      <div id="sundriesSummaryBar" class="sundries-summary-bar"></div>
+      <div id="sundriesBody" class="sundries-body"></div>
+    </div>
+  </div>
 
   <!-- Single-Order Streamlined Focus View Modal -->
   <div id="focusOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="單張專注貨品列表">
@@ -10195,18 +10472,100 @@
       if (ssXml) {
         for (const el of parseXmlDoc(ssXml).getElementsByTagName("*")) if (el.localName === "si") ss.push(extractRichText(el));
       }
-      // Parse xl/styles.xml custom zero-pad number formats (e.g. 00000000 or 000.000.00) to preserve leading zeros
+      // Parse xl/styles.xml custom zero-pad number formats + cell fill colors (for 假表 blue=門市 detection)
       const xfZeroFmt = [];
+      const xfFillHex = [];
+      const defaultThemeHex = [
+        "FFFFFF", "000000", "E7E6E6", "44546A",
+        "4472C4", "ED7D31", "A5A5A5", "FFC000",
+        "5B9BD5", "70AD47", "0563C1", "954F72",
+      ];
+      const themeHexList = defaultThemeHex.slice();
+      try {
+        const themeXml = await zip.readText("xl/theme/theme1.xml");
+        if (themeXml) {
+          const tDoc = parseXmlDoc(themeXml);
+          const clrNames = ["lt1", "dk1", "lt2", "dk2", "accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "hlink", "folHlink"];
+          for (const el of tDoc.getElementsByTagName("*")) {
+            const idx = clrNames.indexOf(el.localName);
+            if (idx < 0) continue;
+            for (const ch of el.children) {
+              const v = ch.getAttribute("lastClr") || ch.getAttribute("val");
+              if (v && /^[0-9a-fA-F]{6}$/.test(v)) { themeHexList[idx] = v.toUpperCase(); break; }
+            }
+          }
+        }
+      } catch (_e) {}
+
+      const EXCEL_INDEXED_BLUE = {
+        4: "0000FF", 12: "0000FF", 18: "000080", 23: "0066CC", 24: "CCCCFF",
+        30: "0066CC", 32: "000080", 37: "99CCFF", 40: "00CCFF", 41: "CCFFFF",
+        44: "99CCFF", 48: "3366FF", 49: "33CCCC", 54: "333399", 55: "666699",
+        56: "333399", 62: "333399",
+      };
+      function applyExcelTint(hex6, tint) {
+        const t = parseFloat(tint);
+        if (!Number.isFinite(t) || Math.abs(t) < 0.001) return hex6;
+        const r = parseInt(hex6.slice(0, 2), 16);
+        const g = parseInt(hex6.slice(2, 4), 16);
+        const b = parseInt(hex6.slice(4, 6), 16);
+        const adj = (c) => {
+          const v = t < 0 ? c * (1 + t) : c + (255 - c) * t;
+          return Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0");
+        };
+        return (adj(r) + adj(g) + adj(b)).toUpperCase();
+      }
+      function resolveColorElHex(cEl) {
+        if (!cEl) return "";
+        const rgb = cEl.getAttribute("rgb");
+        if (rgb) {
+          const clean = rgb.trim().toUpperCase();
+          if (/^[0-9A-F]{8}$/.test(clean)) return "#" + clean.slice(2);
+          if (/^[0-9A-F]{6}$/.test(clean)) return "#" + clean;
+        }
+        const th = cEl.getAttribute("theme");
+        if (th != null && th !== "") {
+          const ti = parseInt(th, 10);
+          if (Number.isFinite(ti) && themeHexList[ti]) {
+            return "#" + applyExcelTint(themeHexList[ti], cEl.getAttribute("tint"));
+          }
+        }
+        const ix = cEl.getAttribute("indexed");
+        if (ix != null && ix !== "") {
+          const ii = parseInt(ix, 10);
+          if (EXCEL_INDEXED_BLUE[ii]) return "#" + EXCEL_INDEXED_BLUE[ii];
+        }
+        return "";
+      }
+
       const stylesXml = await zip.readText("xl/styles.xml");
       if (stylesXml) {
         try {
           const sDoc = parseXmlDoc(stylesXml);
           const customFmtMap = new Map();
+          const fillHexList = [];
           for (const el of sDoc.getElementsByTagName("*")) {
             if (el.localName === "numFmt") {
               const fid = el.getAttribute("numFmtId");
               const fcode = el.getAttribute("formatCode") || "";
               if (fid != null && fcode) customFmtMap.set(fid, fcode);
+            } else if (el.localName === "fills") {
+              for (const fl of el.children) {
+                if (fl.localName !== "fill") continue;
+                let hex = "";
+                for (const pf of fl.children) {
+                  if (pf.localName !== "patternFill") continue;
+                  const pt = (pf.getAttribute("patternType") || "").toLowerCase();
+                  if (!pt || pt === "none" || pt === "gray125") continue;
+                  let fg = null, bg = null;
+                  for (const cc of pf.children) {
+                    if (cc.localName === "fgColor") fg = cc;
+                    else if (cc.localName === "bgColor") bg = cc;
+                  }
+                  hex = resolveColorElHex(fg) || resolveColorElHex(bg);
+                }
+                fillHexList.push(hex);
+              }
             }
           }
           for (const el of sDoc.getElementsByTagName("*")) {
@@ -10217,6 +10576,8 @@
                 const rawCode = customFmtMap.get(fid) || "";
                 const mainSec = rawCode.split(";")[0].replace(/\[[^\]]*\]/g, "").replace(/"[^"]*"/g, "").replace(/\\/g, "").trim();
                 xfZeroFmt.push(mainSec);
+                const fillId = parseInt(xf.getAttribute("fillId") || "0", 10);
+                xfFillHex.push((Number.isFinite(fillId) && fillHexList[fillId]) ? fillHexList[fillId] : "");
               }
               break;
             }
@@ -10240,8 +10601,9 @@
         const rows = [];
         for (const el of parseXmlDoc(xml).getElementsByTagName("*")) {
           if (el.localName !== "row") continue;
-          const rowArr = [], rowNum = parseInt(el.getAttribute("r") || "0", 10) || (rows.length + 1);
+          const rowArr = [], rowFills = [], rowNum = parseInt(el.getAttribute("r") || "0", 10) || (rows.length + 1);
           let nextCol = 0;
+          let hasAnyFill = false;
           for (const cEl of el.children) {
             if (cEl.localName !== "c") continue;
             const ref = cEl.getAttribute("r") || "", colIdx = ref ? colRefToIdx(ref) : nextCol;
@@ -10258,8 +10620,12 @@
             else if (type === "b" && vEl) val = vEl.textContent === "1" ? "TRUE" : "FALSE";
             else if (type !== "e" && vEl) val = applyExcelZeroPad(vEl.textContent || "", Number.isFinite(styleIdx) ? styleIdx : null);
             rowArr[colIdx] = val;
+            if (Number.isFinite(styleIdx) && xfFillHex[styleIdx]) {
+              rowFills[colIdx] = xfFillHex[styleIdx];
+              hasAnyFill = true;
+            }
           }
-          rows.push({ excelRow: rowNum, cells: rowArr });
+          rows.push(hasAnyFill ? { excelRow: rowNum, cells: rowArr, fills: rowFills } : { excelRow: rowNum, cells: rowArr });
         }
         return rows;
       }
@@ -10276,12 +10642,27 @@
     }
     async function readWithSheetJsFallback(arrayBuffer) {
       const XLSX = await loadScriptOnce("https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js");
-      const wb = XLSX.read(new Uint8Array(arrayBuffer), { type: "array", raw: true });
+      const wb = XLSX.read(new Uint8Array(arrayBuffer), { type: "array", raw: true, cellStyles: true });
       return {
         sheets: wb.SheetNames.map((name) => ({ name, path: name })),
         async loadSheetRows(sheetObj) {
-          return XLSX.utils.sheet_to_json(wb.Sheets[sheetObj.name], { header: 1, raw: true, defval: "" })
-            .map((arr, idx) => ({ excelRow: idx + 1, cells: arr.map((v) => (v == null ? "" : String(v))) }));
+          const ws = wb.Sheets[sheetObj.name];
+          const rawRows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: "" });
+          return rawRows.map((arr, idx) => {
+            const fills = [];
+            let hasAnyFill = false;
+            for (let c = 0; c < arr.length; c++) {
+              const cell = ws[XLSX.utils.encode_cell({ r: idx, c })];
+              const rgb = cell && cell.s && ((cell.s.fgColor && cell.s.fgColor.rgb) || (cell.s.bgColor && cell.s.bgColor.rgb));
+              if (rgb && /^[0-9a-fA-F]{6,8}$/.test(String(rgb))) {
+                const s = String(rgb).toUpperCase();
+                fills[c] = "#" + (s.length === 8 ? s.slice(2) : s);
+                hasAnyFill = true;
+              }
+            }
+            const cells = arr.map((v) => (v == null ? "" : String(v)));
+            return hasAnyFill ? { excelRow: idx + 1, cells, fills } : { excelRow: idx + 1, cells };
+          });
         },
       };
     }
@@ -14432,7 +14813,7 @@
     const FLEET_REPORT_URL = "https://forms.cloud.microsoft/pages/responsepage.aspx?id=xdbAniWKj0GzhBx3xVWEwjStreXN2GhCi8-th--4uotURFdCWEc3WkpCVk5VUzdPNERDV0JKVzhVMy4u&route=shorturl";
 
     function syncModalBodyLock() {
-      const open = Boolean(state.focusStopKey) || Boolean(state.stockModalOpen) || Boolean(state.reorderModalOpen) || Boolean(state.ikeaToolOpen) || Boolean(state.reportToolOpen) || Boolean(state.holidayModalOpen) || Boolean(state.layoutModalOpen);
+      const open = Boolean(state.focusStopKey) || Boolean(state.stockModalOpen) || Boolean(state.reorderModalOpen) || Boolean(state.ikeaToolOpen) || Boolean(state.reportToolOpen) || Boolean(state.holidayModalOpen) || Boolean(state.layoutModalOpen) || Boolean(state.sundriesModalOpen);
       document.body.classList.toggle("modal-open", open);
     }
 
@@ -18763,6 +19144,7 @@
         if (dock) {
           dock.classList.remove("hidden");
           document.body.classList.add("has-glass-dock");
+          if (typeof updateDockSundriesBadge === "function") updateDockSundriesBadge();
         }
         if (el.kpiStrip) {
           el.kpiStrip.querySelectorAll(".kpi").forEach((kEl) => {
@@ -19564,13 +19946,30 @@
       return "";
     }
 
+    function isExcelBlueHex(hex) {
+      const m = String(hex || "").trim().match(/^#?([0-9a-fA-F]{6})$/);
+      if (!m) return false;
+      const h = m[1];
+      const r = parseInt(h.slice(0, 2), 16);
+      const g = parseInt(h.slice(2, 4), 16);
+      const b = parseInt(h.slice(4, 6), 16);
+      return b >= 80 && (b - r) >= 20 && b >= g && r <= g + 10;
+    }
+
+    function isStoreHolidayEntry(e) {
+      if (!e) return false;
+      return e.kind === "store" || /門市/.test(String(e.type || ""));
+    }
+
     function parseHolidaySheetRows(rows, sheetName, fileName) {
       const { year: fbYear, month: fbMonth } = inferHolidayYearMonth(rows, sheetName, fileName);
       const rawEntries = [];
-      const addEntry = (truck, date, type) => {
+      const addEntry = (truck, date, type, kind = "leave") => {
         const t = cleanHolidayTruckLabel(truck);
         if (!t || !date) return;
-        rawEntries.push({ truck: t, date, type: String(type || "放假").trim() || "放假" });
+        const resolvedKind = (kind === "store" || /門市/.test(String(type || ""))) ? "store" : "leave";
+        const resolvedType = resolvedKind === "store" ? "門市" : (String(type || "放假").trim() || "放假");
+        rawEntries.push({ truck: t, date, type: resolvedType, kind: resolvedKind });
       };
 
       // ---- Strategy 1: Record Table (Truck col + Date col) ----
@@ -19595,10 +19994,13 @@
       if (recBest) {
         for (let i = recBest.headerIdx + 1; i < rows.length; i++) {
           const cells = rows[i].cells || [];
+          const fills = rows[i].fills || [];
           const d1 = parseHolidayDateVal(cells[recBest.dateCol], fbYear, fbMonth, false);
           const rawTruck = String(cells[recBest.truckCol] || "").trim();
           if (!d1 || !rawTruck) continue;
-          const typeVal = recBest.typeCol >= 0 ? String(cells[recBest.typeCol] || "").trim() : "放假";
+          const isBlueRow = isExcelBlueHex(fills[recBest.truckCol]) || isExcelBlueHex(fills[recBest.dateCol]) || (recBest.typeCol >= 0 && isExcelBlueHex(fills[recBest.typeCol]));
+          const typeVal = isBlueRow ? "門市" : (recBest.typeCol >= 0 ? String(cells[recBest.typeCol] || "").trim() : "放假");
+          const kindVal = isBlueRow ? "store" : "leave";
           const d2 = recBest.endDateCol >= 0 ? parseHolidayDateVal(cells[recBest.endDateCol], fbYear, fbMonth, false) : "";
           const trucksInCell = rawTruck.split(/[,，、/;\s]+/).map(cleanHolidayTruckLabel).filter(Boolean);
           const datesToAdd = [d1];
@@ -19611,7 +20013,7 @@
             }
           }
           for (const tk of trucksInCell) {
-            for (const dt of datesToAdd) addEntry(tk, dt, typeVal || "放假");
+            for (const dt of datesToAdd) addEntry(tk, dt, typeVal || "放假", kindVal);
           }
         }
       }
@@ -19652,13 +20054,19 @@
 
           for (let r = bestDateRowIdx + 1; r < rows.length; r++) {
             const cells = rows[r].cells || [];
+            const fills = rows[r].fills || [];
             const truckRaw = cleanHolidayTruckLabel(cells[truckCol]);
             if (!truckRaw) continue;
             // Skip weekday sub-header row (一 二 三 四 五 六 日)
             if (/^(?:星期|day|week|mon|tue|wed|thu|fri|sat|sun)$/i.test(truckRaw)) continue;
             for (const { col, date } of bestDateCols) {
-              const lv = classifyLeaveCell(cells[col]);
-              if (lv) addEntry(truckRaw, date, lv);
+              const cellTxt = String(cells[col] || "").trim();
+              if (isExcelBlueHex(fills[col]) || /門市/.test(cellTxt)) {
+                addEntry(truckRaw, date, "門市", "store");
+              } else {
+                const lv = classifyLeaveCell(cells[col]);
+                if (lv) addEntry(truckRaw, date, lv, "leave");
+              }
             }
           }
         }
@@ -19687,30 +20095,38 @@
           if (truckCols.length >= 2) {
             for (const { r, date } of dateRows) {
               const cells = rows[r].cells || [];
+              const fills = rows[r].fills || [];
               for (const { col, truck } of truckCols) {
-                const lv = classifyLeaveCell(cells[col]);
-                if (lv) addEntry(truck, date, lv);
+                const cellTxt = String(cells[col] || "").trim();
+                if (isExcelBlueHex(fills[col]) || /門市/.test(cellTxt)) {
+                  addEntry(truck, date, "門市", "store");
+                } else {
+                  const lv = classifyLeaveCell(cells[col]);
+                  if (lv) addEntry(truck, date, lv, "leave");
+                }
               }
             }
           } else {
-            // Cells right of the date list the off truck numbers directly (e.g. "727, 728" or one truck per cell)
+            // Cells right of the date list the off/store truck numbers directly (blue fill = 門市, otherwise 放假)
             for (const { r, dateCol, date } of dateRows) {
               const cells = rows[r].cells || [];
+              const fills = rows[r].fills || [];
               for (let c = dateCol + 1; c < cells.length; c++) {
                 const txt = String(cells[c] || "").trim();
                 if (!txt) continue;
+                const isBlue = isExcelBlueHex(fills[c]) || /門市/.test(txt);
                 const tokens = txt.split(/[,，、/;\s]+/).map(cleanHolidayTruckLabel).filter((x) => x && /\d{2,4}/.test(x));
-                for (const tk of tokens) addEntry(tk, date, "放假");
+                for (const tk of tokens) addEntry(tk, date, isBlue ? "門市" : "放假", isBlue ? "store" : "leave");
               }
             }
           }
         }
       }
 
-      // Deduplicate & sort
+      // Deduplicate & sort (allow same truck+date if kind differs, though normally unique)
       const dedupMap = new Map();
       for (const e of rawEntries) {
-        const key = `${e.truck}__${e.date}`;
+        const key = `${e.truck}__${e.date}__${e.kind || "leave"}`;
         if (!dedupMap.has(key)) dedupMap.set(key, e);
       }
       const entries = Array.from(dedupMap.values()).sort((a, b) => a.date.localeCompare(b.date) || a.truck.localeCompare(b.truck, undefined, { numeric: true }));
@@ -19722,7 +20138,7 @@
 
     function getTruckHolidayStats(truckKey, entries) {
       const today = getLocalTodayIso();
-      const list = (entries || []).filter((e) => e.truck === truckKey).sort((a, b) => a.date.localeCompare(b.date));
+      const list = (entries || []).filter((e) => e.truck === truckKey && !isStoreHolidayEntry(e)).sort((a, b) => a.date.localeCompare(b.date));
       const upcoming = list.filter((e) => e.date >= today);
       const next = upcoming.length ? upcoming[0] : null;
       const daysLeft = next ? diffCalendarDays(today, next.date) : null;
@@ -19912,21 +20328,35 @@
       }
 
       let cellsHtml = WK_ZH.map((w) => `<div class="h-cal-dow">${w}</div>`).join("");
+      const anyStoreInData = (data.entries || []).some((e) => isStoreHolidayEntry(e));
       for (let b = 0; b < firstDow; b++) cellsHtml += `<div class="h-cal-cell empty"></div>`;
       for (let d = 1; d <= daysInMonth; d++) {
         const iso = validIsoDate(cy, cm, d);
         const list = dayMap.get(iso) || [];
-        const hasHoliday = list.length > 0;
+        const leaveList = list.filter((x) => !isStoreHolidayEntry(x));
+        const storeList = list.filter((x) => isStoreHolidayEntry(x));
+        const hasLeave = leaveList.length > 0;
+        const hasStore = storeList.length > 0;
         const hlList = list.filter((x) => isTruckHighlighted(x.truck));
         const otherList = list.filter((x) => !isTruckHighlighted(x.truck));
-        const cls = `h-cal-cell${iso === today ? " is-today" : ""}${hasHoliday ? " has-holiday" : ""}${hlList.length ? " has-hl" : ""}${state.holidayCalSelectedDate === iso ? " is-selected" : ""}`;
+        let fillCls = "";
+        if (hasLeave && hasStore) fillCls = " has-mixed";
+        else if (hasLeave) fillCls = ` has-holiday${hlList.some((x) => !isStoreHolidayEntry(x)) ? " has-hl" : ""}`;
+        else if (hasStore) fillCls = " has-store";
+        const cls = `h-cal-cell${iso === today ? " is-today" : ""}${fillCls}${state.holidayCalSelectedDate === iso ? " is-selected" : ""}`;
         let tagsHtml = "";
+        const renderTag = (x, isHl) => {
+          const isSt = isStoreHolidayEntry(x);
+          const tagCls = isSt ? "h-cal-tag is-store" : (isHl ? "h-cal-tag is-hl" : "h-cal-tag");
+          const lbl = isSt ? `${x.truck}門市` : x.truck;
+          return `<span class="${tagCls}">${htmlEsc(lbl)}</span>`;
+        };
         if (hlList.length) {
-          tagsHtml += hlList.slice(0, 2).map((x) => `<span class="h-cal-tag is-hl">${htmlEsc(x.truck)}</span>`).join("");
+          tagsHtml += hlList.slice(0, 2).map((x) => renderTag(x, true)).join("");
         }
         if (otherList.length) {
           if (!hlList.length && otherList.length <= 2) {
-            tagsHtml += otherList.map((x) => `<span class="h-cal-tag">${htmlEsc(x.truck)}</span>`).join("");
+            tagsHtml += otherList.map((x) => renderTag(x, false)).join("");
           } else {
             tagsHtml += `<span class="h-cal-tag">+${otherList.length}車</span>`;
           }
@@ -19937,6 +20367,12 @@
       let selDetailHtml = "";
       if (state.holidayCalSelectedDate && state.holidayCalSelectedDate.startsWith(state.holidayCalMonth + "-")) {
         const selList = (dayMap.get(state.holidayCalSelectedDate) || []).slice().sort((a, b) => (isTruckHighlighted(a.truck) ? 0 : 1) - (isTruckHighlighted(b.truck) ? 0 : 1));
+        const selLeaveCnt = selList.filter((e) => !isStoreHolidayEntry(e)).length;
+        const selStoreCnt = selList.filter((e) => isStoreHolidayEntry(e)).length;
+        const selBadgeParts = [];
+        if (selLeaveCnt > 0) selBadgeParts.push(`${selLeaveCnt} 車放假`);
+        if (selStoreCnt > 0) selBadgeParts.push(`${selStoreCnt} 車門市`);
+        const selBadgeTxt = selBadgeParts.length ? selBadgeParts.join(" · ") : "0 車";
         const selDate = state.holidayCalSelectedDate;
         const dDiff = diffCalendarDays(today, selDate);
         const relLbl = dDiff === 0 ? "今日" : (dDiff > 0 ? `${dDiff}日後` : `${Math.abs(dDiff)}日前`);
@@ -19944,19 +20380,25 @@
           `<div class="h-truck-card" style="margin-top:8px;">` +
             `<div class="h-truck-head">` +
               `<div class="h-truck-title">📅 ${selDate} (星期${isoWeekdayZh(selDate)}・${relLbl})</div>` +
-              `<span class="meta-tag">${selList.length} 車放假</span>` +
+              `<span class="meta-tag">${htmlEsc(selBadgeTxt)}</span>` +
             `</div>` +
             `<div class="h-dates-wrap">` +
               (selList.length
                 ? selList.map((e) => {
                     const hl = isTruckHighlighted(e.truck);
-                    return `<span class="h-date-pill${hl ? " is-hl-item" : ""}">${hl ? "⭐ " : ""}${htmlEsc(e.truck)}${e.type && e.type !== "放假" ? ` (${htmlEsc(e.type)})` : ""}</span>`;
+                    const isSt = isStoreHolidayEntry(e);
+                    const pillCls = `h-date-pill${isSt ? " is-store" : (hl ? " is-hl-item" : "")}`;
+                    const prefix = isSt ? "🏪 " : (hl ? "⭐ " : "");
+                    return `<span class="${pillCls}">${prefix}${htmlEsc(e.truck)}${e.type && e.type !== "放假" ? ` (${htmlEsc(e.type)})` : ""}</span>`;
                   }).join("")
-                : `<span style="font-size:12.5px;color:#64748b;">當日無符合篩選嘅放假車輛</span>`) +
+                : `<span style="font-size:12.5px;color:#64748b;">當日無符合篩選嘅放假或門市車輛</span>`) +
             `</div>` +
           `</div>`;
       }
 
+      const legendHtml = anyStoreInData
+        ? `<div class="h-cal-legend"><span><i class="h-cal-legend-dot" style="background:#dc2626;"></i>放假</span><span><i class="h-cal-legend-dot" style="background:#2563eb;"></i>門市</span></div>`
+        : "";
       mainViewHtml =
         `<div class="h-cal-box">` +
           `<div class="h-cal-nav">` +
@@ -19964,6 +20406,7 @@
             `<span class="h-cal-nav-title">${cy}年${cm}月</span>` +
             `<button type="button" class="btn btn-outline btn-sm" id="hCalNextBtn"${mIdx >= months.length - 1 ? " disabled" : ""}>下月 ▶</button>` +
           `</div>` +
+          legendHtml +
           `<div class="h-cal-grid">${cellsHtml}</div>` +
         `</div>` +
         selDetailHtml;
@@ -20122,6 +20565,7 @@
         sheetName: sheetObj.name,
         sheetNames: wb.sheets.map((s) => s.name),
         importedAt: Date.now(),
+        colorParsedV1: true,
         entries: parsed.entries,
         trucks: parsed.trucks,
         months: parsed.months,
@@ -20445,6 +20889,21 @@
       pruneAndLoadHolidayArchiveIndex().then(() => {
         if (state.holidayModalOpen) renderHolidayModal({ preserveInput: true });
       });
+      if (state.holidayData && !state.holidayData.colorParsedV1) {
+        loadHolidayWorkbookBytes().then(async (saved) => {
+          if (!saved || !saved.data) return;
+          try {
+            const wb = await parseExcelArrayBuffer(saved.data.slice().buffer, saved.name);
+            const refreshed = await loadHolidaySheetByName(wb, state.holidayData.sheetName || saved.sheetName, saved.name);
+            if (refreshed && refreshed.entries.length) {
+              state.holidayData = refreshed;
+              saveHolidayDataToStorage(refreshed);
+              updateTopbarHolidayPill();
+              if (state.holidayModalOpen) renderHolidayModal({ preserveInput: true });
+            }
+          } catch (_e) {}
+        });
+      }
       if (typeof syncFromGoogleDrive === "function" && getDriveSyncUrl()) {
         syncFromGoogleDrive({ silent: true, focusHoliday: true });
       }
@@ -22533,6 +22992,237 @@
           if (btn) btn.click();
         });
       }
+      // ===================== v14.09 Daily Sundries (每日雜費) Engine =====================
+      const STORAGE_SUNDRY_MARK_PFX = "dispatch_v14_sundry_mark_";
+      let sundryFilterCat = "ALL";
+
+      function getSundryMarkStorageKey() {
+        const b = state.baseModel;
+        if (!b) return "";
+        return `${STORAGE_SUNDRY_MARK_PFX}${b.serviceDate || "nodate"}_${b.truck || "notruck"}`;
+      }
+      function loadSundryMarkedSet() {
+        const k = getSundryMarkStorageKey();
+        if (!k) return new Set();
+        try {
+          const arr = JSON.parse(safeStorageGet(k) || "[]");
+          return new Set(Array.isArray(arr) ? arr : []);
+        } catch (_e) { return new Set(); }
+      }
+      function saveSundryMarkedSet(set) {
+        const k = getSundryMarkStorageKey();
+        if (!k) return;
+        try { safeStorageSet(k, JSON.stringify(Array.from(set))); } catch (_e) {}
+      }
+
+      function analyzeStopSundries(stop) {
+        if (!stop) return null;
+        const cats = [];
+        const tags = [];
+        const dispStats = getDispDismOrderAndPieceStats(stop.items || []);
+        if (stop.hasDISP || stop.hasDISM || dispStats) {
+          cats.push("DISP");
+          const lbl = dispStats ? fmtSvcQtyLabel("DISP/DISM", dispStats) : (stop.hasDISP && stop.hasDISM ? "DISP/DISM" : (stop.hasDISP ? "DISP" : "DISM"));
+          tags.push({ cat: "DISP", cls: "t-disp", label: `♻️ ${lbl}`, plain: lbl });
+        }
+        const wmStats = getServiceOrderAndPieceStats(stop.items || [], "WM");
+        if (stop.hasWM || wmStats) {
+          cats.push("WM");
+          const lbl = wmStats ? fmtSvcQtyLabel("WM 吊櫃", wmStats) : "WM 吊櫃";
+          tags.push({ cat: "WM", cls: "t-wm", label: `🧰 ${lbl}`, plain: lbl });
+        }
+        const laStats = getServiceOrderAndPieceStats(stop.items || [], "LA");
+        if (stop.hasLA || laStats) {
+          cats.push("LA");
+          const lbl = laStats ? fmtSvcQtyLabel("LA 裝燈", laStats) : "LA 裝燈";
+          tags.push({ cat: "LA", cls: "t-la", label: `💡 ${lbl}`, plain: lbl });
+        }
+        if ((Number(stop.stair) || 0) > 0) {
+          cats.push("STAIR");
+          const lbl = `樓梯 ×${stop.stair}`;
+          tags.push({ cat: "STAIR", cls: "t-stair", label: `🪜 ${lbl}`, plain: lbl });
+        }
+        const stopFc = Number(stop.asmTimeSum) || 0;
+        const maxOrdFc = (stop.orders || []).reduce((mx, o) => Math.max(mx, Number(o.asmTimeSum) || 0), 0);
+        if (stopFc > 200 || maxOrdFc > 200) {
+          cats.push("FC200");
+          const lbl = `FreeCap ${stopFc > 200 ? stopFc : maxOrdFc} (>200)`;
+          tags.push({ cat: "FC200", cls: "t-fc", label: `⚡ ${lbl}`, plain: lbl });
+        }
+        if (!cats.length) return null;
+        return { stop, cats, tags };
+      }
+
+      function getDailySundriesList() {
+        if (!state.baseModel) return [];
+        const { display } = getDisplayStops(state.baseModel, state.orderedKeys, state.doneSet);
+        const out = [];
+        for (const s of display) {
+          const info = analyzeStopSundries(s);
+          if (info) out.push(info);
+        }
+        return out;
+      }
+
+      function updateDockSundriesBadge() {
+        const badge = document.getElementById("dockSundriesBadge");
+        if (!badge) return;
+        const list = getDailySundriesList();
+        if (!list.length) {
+          badge.classList.add("hidden");
+          badge.textContent = "0";
+          return;
+        }
+        const marked = loadSundryMarkedSet();
+        const unmarkedCnt = list.filter((x) => !marked.has(x.stop.key)).length;
+        badge.classList.remove("hidden");
+        if (unmarkedCnt === 0) {
+          badge.textContent = "✓";
+          badge.classList.add("is-all-marked");
+        } else {
+          badge.textContent = String(unmarkedCnt);
+          badge.classList.remove("is-all-marked");
+        }
+      }
+      window.updateDockSundriesBadge = updateDockSundriesBadge;
+
+      function renderSundriesModal() {
+        const ov = document.getElementById("sundriesOverlay");
+        const bar = document.getElementById("sundriesSummaryBar");
+        const body = document.getElementById("sundriesBody");
+        const titleEl = document.getElementById("sundriesModalTitle");
+        if (!ov || !bar || !body) return;
+        const list = getDailySundriesList();
+        const marked = loadSundryMarkedSet();
+        const markedCnt = list.filter((x) => marked.has(x.stop.key)).length;
+        if (titleEl) titleEl.textContent = `💰 每日雜費 (${markedCnt}/${list.length})`;
+
+        const counts = { ALL: list.length, DISP: 0, WM: 0, LA: 0, STAIR: 0, FC200: 0 };
+        for (const x of list) {
+          for (const c of x.cats) if (counts[c] != null) counts[c]++;
+        }
+        const catDefs = [
+          { id: "ALL",   label: `全部 (${counts.ALL})` },
+          { id: "DISP",  label: `DISP/DISM (${counts.DISP})` },
+          { id: "WM",    label: `WM (${counts.WM})` },
+          { id: "LA",    label: `LA (${counts.LA})` },
+          { id: "STAIR", label: `樓梯 (${counts.STAIR})` },
+          { id: "FC200", label: `>200 FC (${counts.FC200})` },
+        ];
+        if (sundryFilterCat !== "ALL" && !counts[sundryFilterCat]) sundryFilterCat = "ALL";
+        bar.innerHTML = catDefs
+          .filter((d) => d.id === "ALL" || counts[d.id] > 0)
+          .map((d) => `<button type="button" class="sundry-filter-chip${sundryFilterCat === d.id ? " active" : ""}" data-sundry-cat="${d.id}">${htmlEsc(d.label)}</button>`)
+          .join("");
+        bar.querySelectorAll("[data-sundry-cat]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            sundryFilterCat = btn.getAttribute("data-sundry-cat") || "ALL";
+            renderSundriesModal();
+          });
+        });
+
+        const shown = sundryFilterCat === "ALL" ? list : list.filter((x) => x.cats.includes(sundryFilterCat));
+        if (!shown.length) {
+          body.innerHTML = `<div style="text-align:center;padding:34px 12px;color:#64748b;font-weight:800;font-size:14px;">🎉 今日暫時無需要 mark 嘅雜費單！</div>`;
+          updateDockSundriesBadge();
+          return;
+        }
+        body.innerHTML = shown.map(({ stop, tags }) => {
+          const isM = marked.has(stop.key);
+          const ordNos = (stop.orders || []).map((o) => o.orderNo).filter(Boolean).join(" / ");
+          return (
+            `<div class="sundry-card${isM ? " is-marked" : ""}" data-sundry-key="${htmlEsc(stop.key)}">` +
+              `<div class="sundry-card-top">` +
+                `<div>` +
+                  `<div class="sundry-card-title">#${stop.seqNo}｜${htmlEsc(stop.geo.label)} <span style="font-size:12px;font-weight:700;color:#64748b;">(${htmlEsc(stop.slotZh)})</span></div>` +
+                  (ordNos ? `<div class="sundry-card-orders">${htmlEsc(ordNos)}</div>` : "") +
+                `</div>` +
+                `<button type="button" class="sundry-mark-btn${isM ? " is-marked" : ""}" data-sundry-mark="${htmlEsc(stop.key)}">${isM ? "✅ 已 Mark" : "☐ Mark 雜費"}</button>` +
+              `</div>` +
+              `<div class="sundry-card-addr">${htmlEsc(stop.addr)}${stop.addrZh ? `（${htmlEsc(stop.addrZh)}）` : ""}</div>` +
+              `<div class="sundry-tags-row">${tags.map((t) => `<span class="sundry-tag ${t.cls}">${htmlEsc(t.label)}</span>`).join("")}</div>` +
+              `<div class="sundry-card-foot">` +
+                `<button type="button" class="btn btn-outline btn-sm" data-sundry-copy="${htmlEsc(ordNos || stop.geo.label)}">📋 複製單號</button>` +
+                `<button type="button" class="btn btn-outline btn-sm" data-sundry-jump="${htmlEsc(stop.key)}">跳轉該單 →</button>` +
+              `</div>` +
+            `</div>`
+          );
+        }).join("");
+
+        body.querySelectorAll("[data-sundry-mark]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const sk = btn.getAttribute("data-sundry-mark");
+            if (!sk) return;
+            const cur = loadSundryMarkedSet();
+            if (cur.has(sk)) cur.delete(sk); else cur.add(sk);
+            saveSundryMarkedSet(cur);
+            renderSundriesModal();
+            updateDockSundriesBadge();
+          });
+        });
+        body.querySelectorAll("[data-sundry-copy]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const txt = btn.getAttribute("data-sundry-copy") || "";
+            if (txt) copyText(txt, `已複製單號：${txt}`);
+          });
+        });
+        body.querySelectorAll("[data-sundry-jump]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const sk = btn.getAttribute("data-sundry-jump");
+            closeSundriesModal();
+            if (sk) {
+              const card = document.querySelector(`[data-stop-card="1"][data-stop-key="${CSS.escape(sk)}"]`);
+              if (card) {
+                card.scrollIntoView({ behavior: "smooth", block: "center" });
+                card.classList.remove("jump-flash");
+                void card.offsetWidth;
+                card.classList.add("jump-flash");
+              }
+            }
+          });
+        });
+        updateDockSundriesBadge();
+      }
+
+      function openSundriesModal() {
+        const ov = document.getElementById("sundriesOverlay");
+        if (!ov) return;
+        state.sundriesModalOpen = true;
+        ov.classList.remove("hidden");
+        syncModalBodyLock();
+        renderSundriesModal();
+      }
+      function closeSundriesModal() {
+        const ov = document.getElementById("sundriesOverlay");
+        state.sundriesModalOpen = false;
+        if (ov) ov.classList.add("hidden");
+        syncModalBodyLock();
+      }
+      window.openSundriesModal = openSundriesModal;
+      window.closeSundriesModal = closeSundriesModal;
+
+      const sOv = document.getElementById("sundriesOverlay");
+      const sClose = document.getElementById("sundriesCloseBtn");
+      const sCopy = document.getElementById("sundriesCopyBtn");
+      if (sClose) sClose.addEventListener("click", closeSundriesModal);
+      if (sOv) sOv.addEventListener("click", (e) => { if (e.target === sOv) closeSundriesModal(); });
+      if (sCopy) {
+        sCopy.addEventListener("click", () => {
+          const list = getDailySundriesList();
+          if (!list.length) { showToast("今日暫無雜費單可複製"); return; }
+          const b = state.baseModel;
+          const header = `【每日雜費】${b && b.serviceDate ? b.serviceDate : getLocalTodayIso()}｜車號 ${b ? b.truck : ""}（共 ${list.length} 單）`;
+          const lines = list.map(({ stop, tags }, i) => {
+            const ordNos = (stop.orders || []).map((o) => o.orderNo).filter(Boolean).join(" / ");
+            return `${i + 1}. #${stop.seqNo} ${stop.geo.label}｜${ordNos}\n   ${tags.map((t) => t.plain).join("、")}`;
+          });
+          copyText([header, ...lines].join("\n"), `已複製 ${list.length} 單每日雜費清單`);
+        });
+      }
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && state.sundriesModalOpen) closeSundriesModal();
+      });
+
       const dock = document.getElementById("floatingGlassDock");
       if (dock) {
         dock.querySelectorAll("[data-dock-act]").forEach((btn) => {
@@ -22541,6 +23231,7 @@
             if (act === "top") window.scrollTo({ top: 0, behavior: "smooth" });
             else if (act === "stock" && typeof openStockModal === "function") openStockModal();
             else if (act === "reorder" && typeof openReorderModal === "function") openReorderModal();
+            else if (act === "sundries") openSundriesModal();
             else if (act === "ikea" && typeof openIkeaToolModal === "function") openIkeaToolModal();
             else if (act === "settings" && typeof openLayoutModal === "function") openLayoutModal("route");
           });
@@ -22549,7 +23240,7 @@
     })();
 
     // ===================== v14.02 Automatic Background Update & One-Tap Refresh =====================
-    const APP_VERSION = "v14.08";
+    const APP_VERSION = "v14.09";
     (() => {
       try {
         const u = new URL(location.href);
