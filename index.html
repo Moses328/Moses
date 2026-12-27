@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v14.06)</title>
+  <title>領航者 (v14.07)</title>
   <script>
     (function () {
       try {
@@ -3483,6 +3483,35 @@
     .report-tool-sheet.is-swiping { will-change: transform; transition: none !important; }
     .report-tool-sheet.is-returning { will-change: transform; transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
     .report-tool-sheet.is-closing { will-change: transform; transition: transform 0.18s ease-out; }
+    .report-tool-sheet.is-shot-mode {
+      background: #ffffff;
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    .report-tool-sheet.is-shot-mode .ikea-tool-head,
+    .report-tool-sheet.is-shot-mode #reportHelperBar,
+    .report-tool-sheet.is-shot-mode #reportCfgPanel {
+      display: none !important;
+    }
+    .report-tool-sheet.is-shot-mode .sheet-swipe-edge {
+      background: transparent !important;
+    }
+    .report-tool-sheet.is-shot-mode .sheet-swipe-edge::after {
+      opacity: 0 !important;
+    }
+    .report-shot-exit-zone {
+      display: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: calc(env(safe-area-inset-top, 0px) + 34px);
+      z-index: 40;
+      background: transparent;
+      pointer-events: auto;
+    }
+    .report-tool-sheet.is-shot-mode .report-shot-exit-zone {
+      display: block;
+    }
     @media (min-width: 900px) {
       .report-tool-sheet {
         max-width: 1040px;
@@ -7514,7 +7543,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v14.06，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v14.06 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v14.07，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v14.07 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -7835,6 +7864,7 @@
   <div id="reportToolOverlay" class="modal-overlay report-tool-overlay hidden" role="dialog" aria-modal="true" aria-label="車隊匯報">
     <div class="modal-sheet report-tool-sheet">
       <div class="sheet-swipe-edge" data-swipe-edge="report" title="向右滑動退出" aria-label="向右滑動退出"></div>
+      <div id="reportShotExitZone" class="report-shot-exit-zone" aria-label="雙擊頂部還原工具欄"></div>
       <div class="ikea-tool-head">
         <button id="reportToolBackBtn" type="button" class="ikea-head-btn back">← 返回</button>
         <div id="reportToolTitle" class="ikea-tool-title">🚨 車隊匯報・揀選貨品</div>
@@ -16969,6 +16999,7 @@
         `<div class="report-helper-top">` +
           statusHtml +
           `<div class="report-helper-actions">` +
+            `<button type="button" id="reportShotModeBtn" class="report-kb-btn" aria-label="隱藏頂欄以便純淨截圖">📸 純淨截圖</button>` +
             `<button type="button" id="reportDismissKbBtn" class="report-kb-btn" aria-label="收起鍵盤">⌨️ 收鍵盤</button>` +
             `<a class="btn btn-outline btn-sm" style="min-height:28px;padding:2px 8px;font-size:11.5px;" href="${htmlEsc(targetUrl)}" target="_blank" rel="noopener noreferrer">↗ 外開表單</a>` +
           `</div>` +
@@ -16980,6 +17011,13 @@
           `<button type="button" class="report-copy-chip" data-rcopy="all">📋 複製全部</button>` +
         `</div>`;
 
+      const shotBtn = el.reportHelperBar.querySelector("#reportShotModeBtn");
+      if (shotBtn) {
+        shotBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          setReportShotMode(true);
+        });
+      }
       const kbBtn = el.reportHelperBar.querySelector("#reportDismissKbBtn");
       if (kbBtn) {
         kbBtn.addEventListener("click", (e) => {
@@ -17006,8 +17044,19 @@
       }
     }
 
+    function setReportShotMode(enabled) {
+      state.reportShotMode = Boolean(enabled);
+      const sheet = el.reportToolOverlay && el.reportToolOverlay.querySelector(".report-tool-sheet");
+      if (sheet) sheet.classList.toggle("is-shot-mode", state.reportShotMode);
+      if (state.reportShotMode) {
+        dismissReportKeyboard();
+        showToast("已隱藏頂欄｜截圖後雙擊頂部或左邊右滑還原", 1500);
+      }
+    }
+
     function openReportToolModal(stopKey) {
       stopActiveVoiceRec(true);
+      setReportShotMode(false);
       const resolvedKey = (stopKey && stopKey !== "1") ? stopKey : (state.focusStopKey || "");
       state.reportStopKey = resolvedKey;
       state.reportQtyMap = new Map();
@@ -22240,11 +22289,33 @@
       renderReportPickView();
     });
     el.reportEnterFormBtn.addEventListener("click", enterReportFormView);
+    (() => {
+      const exitZone = document.getElementById("reportShotExitZone");
+      if (!exitZone) return;
+      let lastTap = 0;
+      exitZone.addEventListener("click", () => {
+        if (!state.reportShotMode) return;
+        const now = Date.now();
+        if (now - lastTap <= 450) {
+          lastTap = 0;
+          setReportShotMode(false);
+        } else {
+          lastTap = now;
+        }
+      });
+    })();
     attachLeftToRightSwipe({
       overlay: el.reportToolOverlay,
       sheet: el.reportToolOverlay.querySelector(".report-tool-sheet"),
       isOpenFn: () => state.reportToolOpen,
-      onClose: closeReportToolModal,
+      onClose: () => {
+        if (state.reportShotMode) {
+          setReportShotMode(false);
+          resetReportSheetMotion();
+          return;
+        }
+        closeReportToolModal();
+      },
       setTimer: (t) => { reportSwipeCloseTimer = t; },
     });
     el.reportToolOverlay.addEventListener("click", (e) => { if (e.target === el.reportToolOverlay) closeReportToolModal(); });
@@ -22253,6 +22324,7 @@
       if (e.key === "Escape") {
         if (voiceRecState) stopActiveVoiceRec(true);
         else if (dragState) finishDrag(false);
+        else if (state.reportToolOpen && state.reportShotMode) setReportShotMode(false);
         else if (state.reportToolOpen) closeReportToolModal();
         else if (state.holidayModalOpen) closeHolidayModal();
         else if (state.ikeaToolOpen) closeIkeaToolModal();
@@ -22456,7 +22528,7 @@
     })();
 
     // ===================== v14.02 Automatic Background Update & One-Tap Refresh =====================
-    const APP_VERSION = "v14.06";
+    const APP_VERSION = "v14.07";
     (() => {
       try {
         const u = new URL(location.href);
