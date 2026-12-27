@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v14.10)</title>
+  <title>領航者 (v14.11)</title>
   <script>
     (function () {
       try {
@@ -7802,7 +7802,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v14.10，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v14.10 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v14.11，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v14.11 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -23229,13 +23229,7 @@
             const sk = btn.getAttribute("data-sundry-jump");
             closeSundriesModal();
             if (sk) {
-              const card = document.querySelector(`[data-stop-card="1"][data-stop-key="${CSS.escape(sk)}"]`);
-              if (card) {
-                card.scrollIntoView({ behavior: "smooth", block: "center" });
-                card.classList.remove("jump-flash");
-                void card.offsetWidth;
-                card.classList.add("jump-flash");
-              }
+              requestAnimationFrame(() => setTimeout(() => jumpToStopByKey(sk), 40));
             }
           });
         });
@@ -23298,7 +23292,7 @@
     })();
 
     // ===================== v14.02 Automatic Background Update & One-Tap Refresh =====================
-    const APP_VERSION = "v14.10";
+    const APP_VERSION = "v14.11";
     (() => {
       try {
         const u = new URL(location.href);
