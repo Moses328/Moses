@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v14.09)</title>
+  <title>領航者 (v14.10)</title>
   <script>
     (function () {
       try {
@@ -7802,7 +7802,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v14.09，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v14.09 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v14.10，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v14.10 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -10544,11 +10544,21 @@
           const sDoc = parseXmlDoc(stylesXml);
           const customFmtMap = new Map();
           const fillHexList = [];
+          const fontHexList = [];
           for (const el of sDoc.getElementsByTagName("*")) {
             if (el.localName === "numFmt") {
               const fid = el.getAttribute("numFmtId");
               const fcode = el.getAttribute("formatCode") || "";
               if (fid != null && fcode) customFmtMap.set(fid, fcode);
+            } else if (el.localName === "fonts") {
+              for (const fn of el.children) {
+                if (fn.localName !== "font") continue;
+                let fHex = "";
+                for (const fc of fn.children) {
+                  if (fc.localName === "color") { fHex = resolveColorElHex(fc); break; }
+                }
+                fontHexList.push(fHex);
+              }
             } else if (el.localName === "fills") {
               for (const fl of el.children) {
                 if (fl.localName !== "fill") continue;
@@ -10577,7 +10587,10 @@
                 const mainSec = rawCode.split(";")[0].replace(/\[[^\]]*\]/g, "").replace(/"[^"]*"/g, "").replace(/\\/g, "").trim();
                 xfZeroFmt.push(mainSec);
                 const fillId = parseInt(xf.getAttribute("fillId") || "0", 10);
-                xfFillHex.push((Number.isFinite(fillId) && fillHexList[fillId]) ? fillHexList[fillId] : "");
+                const fontId = parseInt(xf.getAttribute("fontId") || "0", 10);
+                const flH = (Number.isFinite(fillId) && fillHexList[fillId]) ? fillHexList[fillId] : "";
+                const fnH = (Number.isFinite(fontId) && fontHexList[fontId]) ? fontHexList[fontId] : "";
+                xfFillHex.push(flH || fnH || "");
               }
               break;
             }
@@ -19953,7 +19966,7 @@
       const r = parseInt(h.slice(0, 2), 16);
       const g = parseInt(h.slice(2, 4), 16);
       const b = parseInt(h.slice(4, 6), 16);
-      return b >= 80 && (b - r) >= 20 && b >= g && r <= g + 10;
+      return b >= 80 && (b - r) >= 18 && b >= g - 15 && r <= g + 15;
     }
 
     function isStoreHolidayEntry(e) {
@@ -20565,7 +20578,7 @@
         sheetName: sheetObj.name,
         sheetNames: wb.sheets.map((s) => s.name),
         importedAt: Date.now(),
-        colorParsedV1: true,
+        colorParsedV2: true,
         entries: parsed.entries,
         trucks: parsed.trucks,
         months: parsed.months,
@@ -20889,15 +20902,20 @@
       pruneAndLoadHolidayArchiveIndex().then(() => {
         if (state.holidayModalOpen) renderHolidayModal({ preserveInput: true });
       });
-      if (state.holidayData && !state.holidayData.colorParsedV1) {
+      if (state.holidayData && !state.holidayData.colorParsedV2) {
         loadHolidayWorkbookBytes().then(async (saved) => {
           if (!saved || !saved.data) return;
           try {
-            const wb = await parseExcelArrayBuffer(saved.data.slice().buffer, saved.name);
+            const u8 = toUint8Copy(saved.data);
+            if (!u8 || u8.byteLength < 32) return;
+            const isLegacyXls = /\.xls$/i.test(saved.name || "") && !/\.xlsx$/i.test(saved.name || "");
+            const wb = isLegacyXls ? await readWithSheetJsFallback(u8.buffer) : await readXlsxWorkbook(u8.buffer);
+            state.holidayWb = wb;
             const refreshed = await loadHolidaySheetByName(wb, state.holidayData.sheetName || saved.sheetName, saved.name);
             if (refreshed && refreshed.entries.length) {
               state.holidayData = refreshed;
               saveHolidayDataToStorage(refreshed);
+              await saveHolidayToArchive(refreshed);
               updateTopbarHolidayPill();
               if (state.holidayModalOpen) renderHolidayModal({ preserveInput: true });
             }
@@ -23015,51 +23033,91 @@
         try { safeStorageSet(k, JSON.stringify(Array.from(set))); } catch (_e) {}
       }
 
-      function analyzeStopSundries(stop) {
-        if (!stop) return null;
-        const cats = [];
-        const tags = [];
-        const dispStats = getDispDismOrderAndPieceStats(stop.items || []);
-        if (stop.hasDISP || stop.hasDISM || dispStats) {
-          cats.push("DISP");
-          const lbl = dispStats ? fmtSvcQtyLabel("DISP/DISM", dispStats) : (stop.hasDISP && stop.hasDISM ? "DISP/DISM" : (stop.hasDISP ? "DISP" : "DISM"));
-          tags.push({ cat: "DISP", cls: "t-disp", label: `♻️ ${lbl}`, plain: lbl });
-        }
-        const wmStats = getServiceOrderAndPieceStats(stop.items || [], "WM");
-        if (stop.hasWM || wmStats) {
-          cats.push("WM");
-          const lbl = wmStats ? fmtSvcQtyLabel("WM 吊櫃", wmStats) : "WM 吊櫃";
-          tags.push({ cat: "WM", cls: "t-wm", label: `🧰 ${lbl}`, plain: lbl });
-        }
-        const laStats = getServiceOrderAndPieceStats(stop.items || [], "LA");
-        if (stop.hasLA || laStats) {
-          cats.push("LA");
-          const lbl = laStats ? fmtSvcQtyLabel("LA 裝燈", laStats) : "LA 裝燈";
-          tags.push({ cat: "LA", cls: "t-la", label: `💡 ${lbl}`, plain: lbl });
-        }
-        if ((Number(stop.stair) || 0) > 0) {
-          cats.push("STAIR");
-          const lbl = `樓梯 ×${stop.stair}`;
-          tags.push({ cat: "STAIR", cls: "t-stair", label: `🪜 ${lbl}`, plain: lbl });
-        }
-        const stopFc = Number(stop.asmTimeSum) || 0;
-        const maxOrdFc = (stop.orders || []).reduce((mx, o) => Math.max(mx, Number(o.asmTimeSum) || 0), 0);
-        if (stopFc > 200 || maxOrdFc > 200) {
-          cats.push("FC200");
-          const lbl = `FreeCap ${stopFc > 200 ? stopFc : maxOrdFc} (>200)`;
-          tags.push({ cat: "FC200", cls: "t-fc", label: `⚡ ${lbl}`, plain: lbl });
-        }
-        if (!cats.length) return null;
-        return { stop, cats, tags };
-      }
-
       function getDailySundriesList() {
         if (!state.baseModel) return [];
         const { display } = getDisplayStops(state.baseModel, state.orderedKeys, state.doneSet);
         const out = [];
-        for (const s of display) {
-          const info = analyzeStopSundries(s);
-          if (info) out.push(info);
+        for (const stop of display) {
+          const orders = Array.isArray(stop.orders) ? stop.orders : [];
+          let anyOrderHasStair = false;
+          let anyOrderHasFc200 = false;
+          const stopEntries = [];
+
+          for (const ord of orders) {
+            const items = Array.isArray(ord.items) ? ord.items : [];
+            const cats = [];
+            const tags = [];
+            const dispStats = getDispDismOrderAndPieceStats(items);
+            const ordHasDisp = items.some((x) => x.hasDISP);
+            const ordHasDism = items.some((x) => x.hasDISM);
+            if (ordHasDisp || ordHasDism || dispStats) {
+              cats.push("DISP");
+              const lbl = dispStats ? fmtSvcQtyLabel("DISP/DISM", dispStats) : (ordHasDisp && ordHasDism ? "DISP/DISM" : (ordHasDisp ? "DISP" : "DISM"));
+              tags.push({ cat: "DISP", cls: "t-disp", label: `♻️ ${lbl}`, plain: lbl });
+            }
+            const wmStats = getServiceOrderAndPieceStats(items, "WM");
+            if (items.some((x) => x.hasWM) || wmStats) {
+              cats.push("WM");
+              const lbl = wmStats ? fmtSvcQtyLabel("WM 吊櫃", wmStats) : "WM 吊櫃";
+              tags.push({ cat: "WM", cls: "t-wm", label: `🧰 ${lbl}`, plain: lbl });
+            }
+            const laStats = getServiceOrderAndPieceStats(items, "LA");
+            if (items.some((x) => x.hasLA) || laStats) {
+              cats.push("LA");
+              const lbl = laStats ? fmtSvcQtyLabel("LA 裝燈", laStats) : "LA 裝燈";
+              tags.push({ cat: "LA", cls: "t-la", label: `💡 ${lbl}`, plain: lbl });
+            }
+            const ordStair = items.reduce((mx, x) => Math.max(mx, Number(x.stair) || 0), 0);
+            if (ordStair > 0) {
+              anyOrderHasStair = true;
+              cats.push("STAIR");
+              const lbl = `樓梯 ×${ordStair}`;
+              tags.push({ cat: "STAIR", cls: "t-stair", label: `🪜 ${lbl}`, plain: lbl });
+            }
+            const ordFc = Number(ord.asmTimeSum) || 0;
+            if (ordFc > 200) {
+              anyOrderHasFc200 = true;
+              cats.push("FC200");
+              const lbl = `FreeCap ${ordFc} (>200)`;
+              tags.push({ cat: "FC200", cls: "t-fc", label: `⚡ ${lbl}`, plain: lbl });
+            }
+            if (cats.length) {
+              stopEntries.push({
+                entryKey: `${stop.key}__${ord.orderNo || ""}`,
+                stop,
+                orderNo: ord.orderNo || "",
+                cats,
+                tags,
+              });
+            }
+          }
+
+          // Fallback for stop-level stair or combined multi-order FreeCap > 200
+          const extraCats = [];
+          const extraTags = [];
+          if (!anyOrderHasStair && (Number(stop.stair) || 0) > 0) {
+            extraCats.push("STAIR");
+            const lbl = `樓梯 ×${stop.stair}`;
+            extraTags.push({ cat: "STAIR", cls: "t-stair", label: `🪜 ${lbl}`, plain: lbl });
+          }
+          const stopFc = Number(stop.asmTimeSum) || 0;
+          if (!anyOrderHasFc200 && stopFc > 200) {
+            extraCats.push("FC200");
+            const lbl = `同址合單 FreeCap ${stopFc} (>200)`;
+            extraTags.push({ cat: "FC200", cls: "t-fc", label: `⚡ ${lbl}`, plain: lbl });
+          }
+          if (extraCats.length) {
+            const allOrdNos = orders.map((o) => o.orderNo).filter(Boolean).join(" / ");
+            stopEntries.push({
+              entryKey: `${stop.key}__STOP`,
+              stop,
+              orderNo: allOrdNos,
+              cats: extraCats,
+              tags: extraTags,
+            });
+          }
+
+          for (const e of stopEntries) out.push(e);
         }
         return out;
       }
@@ -23074,7 +23132,7 @@
           return;
         }
         const marked = loadSundryMarkedSet();
-        const unmarkedCnt = list.filter((x) => !marked.has(x.stop.key)).length;
+        const unmarkedCnt = list.filter((x) => !marked.has(x.entryKey) && !marked.has(x.stop.key)).length;
         badge.classList.remove("hidden");
         if (unmarkedCnt === 0) {
           badge.textContent = "✓";
@@ -23094,7 +23152,7 @@
         if (!ov || !bar || !body) return;
         const list = getDailySundriesList();
         const marked = loadSundryMarkedSet();
-        const markedCnt = list.filter((x) => marked.has(x.stop.key)).length;
+        const markedCnt = list.filter((x) => marked.has(x.entryKey) || marked.has(x.stop.key)).length;
         if (titleEl) titleEl.textContent = `💰 每日雜費 (${markedCnt}/${list.length})`;
 
         const counts = { ALL: list.length, DISP: 0, WM: 0, LA: 0, STAIR: 0, FC200: 0 };
@@ -23127,17 +23185,17 @@
           updateDockSundriesBadge();
           return;
         }
-        body.innerHTML = shown.map(({ stop, tags }) => {
-          const isM = marked.has(stop.key);
-          const ordNos = (stop.orders || []).map((o) => o.orderNo).filter(Boolean).join(" / ");
+        body.innerHTML = shown.map(({ entryKey, stop, orderNo, tags }) => {
+          const isM = marked.has(entryKey) || marked.has(stop.key);
+          const ordNos = orderNo || (stop.orders || []).map((o) => o.orderNo).filter(Boolean).join(" / ");
           return (
-            `<div class="sundry-card${isM ? " is-marked" : ""}" data-sundry-key="${htmlEsc(stop.key)}">` +
+            `<div class="sundry-card${isM ? " is-marked" : ""}" data-sundry-key="${htmlEsc(entryKey)}">` +
               `<div class="sundry-card-top">` +
                 `<div>` +
                   `<div class="sundry-card-title">#${stop.seqNo}｜${htmlEsc(stop.geo.label)} <span style="font-size:12px;font-weight:700;color:#64748b;">(${htmlEsc(stop.slotZh)})</span></div>` +
                   (ordNos ? `<div class="sundry-card-orders">${htmlEsc(ordNos)}</div>` : "") +
                 `</div>` +
-                `<button type="button" class="sundry-mark-btn${isM ? " is-marked" : ""}" data-sundry-mark="${htmlEsc(stop.key)}">${isM ? "✅ 已 Mark" : "☐ Mark 雜費"}</button>` +
+                `<button type="button" class="sundry-mark-btn${isM ? " is-marked" : ""}" data-sundry-mark="${htmlEsc(entryKey)}">${isM ? "✅ 已 Mark" : "☐ Mark 雜費"}</button>` +
               `</div>` +
               `<div class="sundry-card-addr">${htmlEsc(stop.addr)}${stop.addrZh ? `（${htmlEsc(stop.addrZh)}）` : ""}</div>` +
               `<div class="sundry-tags-row">${tags.map((t) => `<span class="sundry-tag ${t.cls}">${htmlEsc(t.label)}</span>`).join("")}</div>` +
@@ -23151,10 +23209,10 @@
 
         body.querySelectorAll("[data-sundry-mark]").forEach((btn) => {
           btn.addEventListener("click", () => {
-            const sk = btn.getAttribute("data-sundry-mark");
-            if (!sk) return;
+            const ek = btn.getAttribute("data-sundry-mark");
+            if (!ek) return;
             const cur = loadSundryMarkedSet();
-            if (cur.has(sk)) cur.delete(sk); else cur.add(sk);
+            if (cur.has(ek)) cur.delete(ek); else cur.add(ek);
             saveSundryMarkedSet(cur);
             renderSundriesModal();
             updateDockSundriesBadge();
@@ -23212,8 +23270,8 @@
           if (!list.length) { showToast("今日暫無雜費單可複製"); return; }
           const b = state.baseModel;
           const header = `【每日雜費】${b && b.serviceDate ? b.serviceDate : getLocalTodayIso()}｜車號 ${b ? b.truck : ""}（共 ${list.length} 單）`;
-          const lines = list.map(({ stop, tags }, i) => {
-            const ordNos = (stop.orders || []).map((o) => o.orderNo).filter(Boolean).join(" / ");
+          const lines = list.map(({ stop, orderNo, tags }, i) => {
+            const ordNos = orderNo || (stop.orders || []).map((o) => o.orderNo).filter(Boolean).join(" / ");
             return `${i + 1}. #${stop.seqNo} ${stop.geo.label}｜${ordNos}\n   ${tags.map((t) => t.plain).join("、")}`;
           });
           copyText([header, ...lines].join("\n"), `已複製 ${list.length} 單每日雜費清單`);
@@ -23240,7 +23298,7 @@
     })();
 
     // ===================== v14.02 Automatic Background Update & One-Tap Refresh =====================
-    const APP_VERSION = "v14.09";
+    const APP_VERSION = "v14.10";
     (() => {
       try {
         const u = new URL(location.href);
