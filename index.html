@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <title>領航者 (v14.12)</title>
+  <title>領航者 (v14.13)</title>
   <script>
     (function () {
       try {
@@ -7806,7 +7806,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v14.12，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v14.12 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
+        <h1 id="appVersionRefresh" class="brand-refresh-trigger" role="button" tabindex="0" title="輕觸檢查並載入最新版本" aria-label="領航者 v14.13，輕觸檢查並載入最新版本">領航者 <span class="brand-ver"><span id="appVerDot" class="brand-ver-dot hidden" aria-hidden="true"></span>v14.13 <span class="brand-ver-ico" aria-hidden="true">↻</span></span></h1>
         <p class="hidden">@排單路線優化 → 電話已打變灰防重覆 → 錄音轉約客時間（12:00-12:30）→ SR/ASA 免點貨 → 上貨／落貨 → 拖動排序</p>
       </div>
       <div class="badges-row">
@@ -15263,7 +15263,7 @@
       const isActive = isSvc && state.svcFilter === k.svcKey;
       const interCls = isSvc ? ` svc-interactive${isActive ? " is-active-filter" : ""}` : "";
       const dataAttr = isSvc
-        ? ` data-svc-kpi="${k.svcKey}" data-svc-count="${k.count}" title="點選篩選；長按 1 秒跳轉至該服務單"`
+        ? ` data-svc-kpi="${k.svcKey}" data-svc-count="${k.count}" role="button" tabindex="0" title="點選篩選；長按 1 秒跳轉至該服務單"`
         : (k.isStockKpi ? ` data-open-stock-kpi="1" role="button" tabindex="0" title="點選開啟出車點貨清單"` : "");
       return `<div class="kpi ${k.cls || ""}${interCls}"${dataAttr}><div class="kpi-label">${htmlEsc(k.lbl)}</div><div class="kpi-val">${htmlEsc(k.val)}</div></div>`;
     }
@@ -19632,14 +19632,24 @@
         kpiEl.addEventListener("click", () => {
           if (longPressed) { longPressed = false; return; }
           if (cnt <= 0) { showToast(`本車無 ${svcNameMap[svcKey] || svcKey} 服務單`); return; }
-          if (state.svcFilter === svcKey) {
+          const turningOn = state.svcFilter !== svcKey;
+          if (!turningOn) {
             state.svcFilter = "ALL";
             state.svcJumpIdx = 0;
+            renderResultPanel();
+            showToast("已顯示全部站點");
           } else {
             state.svcFilter = svcKey;
             state.svcJumpIdx = 0;
+            renderResultPanel();
+            const matchedCnt = displayStops.filter((s) => stopHasSvc(s, svcKey)).length;
+            showToast(`🔎 已篩選 ${svcNameMap[svcKey] || svcKey}（共 ${matchedCnt} 站）`);
+            requestAnimationFrame(() => {
+              if (el.svcFilterBanner && !el.svcFilterBanner.classList.contains("hidden")) {
+                scrollTargetWithFlash(el.svcFilterBanner, { alignExact: true });
+              }
+            });
           }
-          renderResultPanel();
         });
       });
 
@@ -23320,7 +23330,7 @@
     })();
 
     // ===================== v14.02 Automatic Background Update & One-Tap Refresh =====================
-    const APP_VERSION = "v14.12";
+    const APP_VERSION = "v14.13";
     (() => {
       try {
         const u = new URL(location.href);
